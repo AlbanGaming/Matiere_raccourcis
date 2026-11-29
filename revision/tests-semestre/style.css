@@ -115,6 +115,7 @@ pre.code input.bad { border: 1.5px solid var(--r-red); background: var(--r-red-s
 
 /* carnet d'erreurs, signalement */
 .tag.due { background: var(--r-orange-soft); color: var(--r-orange); border-color: transparent; }
+.tag.cas { background: var(--r-violet-soft); color: var(--r-violet); border-color: transparent; }
 .btn.mini { padding: 3px 10px; font-size: 12px; margin-left: 6px; vertical-align: middle; }
 .card.carnet { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: space-between; border-left: 4px solid var(--r-orange); }
 .card.carnet b:first-child { font-family: var(--r-font-display); font-size: 1.08rem; display: block; }

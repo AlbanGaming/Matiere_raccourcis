@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git — cas pratiques et solutions · Révision</title>
+<meta name="description" content="Décris ta situation Git, trouve les commandes adaptées : plus de 100 cas pratiques (annuler, branches, conflits, rebase, stash…).">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmI5MjNjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzI0MTBjIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9InVybCgjZykiLz48ZyBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNC41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMCAxMyBWNDEiLz48cGF0aCBkPSJNMzggMTkgQzM4IDMwIDIwIDI4IDIwIDM3Ii8+PGNpcmNsZSBjeD0iNDEiIGN5PSI0NCIgcj0iOSIvPjxwYXRoIGQ9Ik00OCA1MSBMNTUgNTgiLz48L2c+PGcgZmlsbD0iI2ZmZiI+PGNpcmNsZSBjeD0iMjAiIGN5PSIxMyIgcj0iNS41Ii8+PGNpcmNsZSBjeD0iMzgiIGN5PSIxOSIgcj0iNS41Ii8+PC9nPjwvc3ZnPg==">
+<script src="../scripts/theme.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; line-height: 1.55; font-size: 16.5px; }
+a { color: var(--r-accent); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.hero { padding: 30px 0 24px; background: var(--r-surface); }
+.back { font: 600 14px var(--r-font-body); text-decoration: none; color: var(--r-text-2); }
+.back:hover { color: var(--r-accent); }
+.eyebrow { margin: 16px 0 8px; font: 600 13px/1 var(--r-font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--r-text-3); }
+.hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.05; }
+.hero .lead { max-width: 66ch; color: var(--r-text-2); font-size: 1.05rem; margin: 10px 0 18px; }
+/* recherche */
+.search { position: relative; }
+.search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; stroke: var(--r-text-3); fill: none; stroke-width: 2; pointer-events: none; }
+.search input { width: 100%; font: 500 1.12rem var(--r-font-body); padding: 16px 48px 16px 50px; border-radius: 14px; border: 2px solid var(--r-border); background: var(--r-bg); color: var(--r-text); outline: none; transition: border-color .15s, box-shadow .15s; }
+.search input:focus { border-color: var(--r-accent); box-shadow: 0 0 0 4px var(--r-accent-soft); }
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.search .clear { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--r-text-3); font-size: 22px; cursor: pointer; padding: 4px 8px; display: none; }
+.search.has .clear { display: block; }
+.examples { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; align-items: center; }
+.examples span { font: 600 12px var(--r-font-mono); color: var(--r-text-3); text-transform: uppercase; letter-spacing: .04em; margin-right: 2px; }
+.ex { font: 500 13.5px var(--r-font-body); padding: 5px 11px; border-radius: 99px; border: 1px solid var(--r-border); background: var(--r-surface-2); color: var(--r-text-2); cursor: pointer; }
+.ex:hover { border-color: var(--r-accent); color: var(--r-accent); }
+.ex.sos { border-color: color-mix(in srgb, var(--r-red) 40%, var(--r-border)); }
+/* onglets */
+.tabs { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--r-surface) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--r-border); border-bottom: 1px solid var(--r-border); }
+.tabs .wrap { display: flex; gap: 4px; align-items: center; }
+.tab { padding: 13px 14px; font: 600 15px var(--r-font-body); color: var(--r-text-2); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.tab.on { color: var(--r-accent); border-bottom-color: var(--r-accent); }
+.tabs .count { margin-left: auto; font: 500 13px var(--r-font-mono); color: var(--r-text-3); }
+main { padding: 24px 0 110px; }
+/* filtres */
+.filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--r-font-body); padding: 5px 11px; border-radius: 99px; border: 1px solid var(--r-border); background: var(--r-surface); color: var(--r-text-2); cursor: pointer; }
+.chip.on { background: var(--r-accent-soft); border-color: var(--r-accent); color: var(--r-accent); }
+.chip .n { font: 500 11px var(--r-font-mono); color: var(--r-text-3); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--r-accent)); display: inline-block; flex: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .86rem; color: var(--r-text-3); margin: 6px 0 20px; }
+.legend b { font-weight: 600; }
+.c-blue { --c: var(--r-blue); } .c-cyan { --c: var(--r-cyan); } .c-red { --c: var(--r-red); } .c-green { --c: var(--r-green); } .c-orange { --c: var(--r-orange); }
+.c-violet { --c: var(--r-violet); } .c-teal { --c: var(--r-teal); } .c-amber { --c: var(--r-amber); } .c-pink { --c: var(--r-pink); }
+.grp { display: flex; align-items: center; gap: 8px; font: 600 13px var(--r-font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--r-text-3); margin: 30px 0 10px; }
+.grp:first-child { margin-top: 6px; }
+.info { color: var(--r-text-2); margin: 4px 0 14px; }
+.info .why { color: var(--r-text-3); font-size: .9rem; }
+/* cartes de cas */
+.case { background: var(--r-surface); border: 1px solid var(--r-border); border-left: 4px solid var(--c); border-radius: var(--r-radius-lg); margin: 10px 0; scroll-margin-top: 70px; }
+.case > button.head { all: unset; box-sizing: border-box; display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 14px 16px; cursor: pointer; }
+.case > button.head:focus-visible { outline: 2px solid var(--r-accent); outline-offset: -2px; border-radius: var(--r-radius-lg); }
+.case .ttl { flex: 1; min-width: 0; }
+.case h3 { margin: 0; font: 650 1.08rem/1.3 var(--r-font-display); }
+.case h3 mark { background: var(--r-mark-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
+.case .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font: 600 11.5px var(--r-font-mono); padding: 2px 8px; border-radius: 99px; border: 1px solid var(--r-border); color: var(--r-text-2); }
+.tag.cmd { color: var(--r-accent); }
+.risk-0 { color: var(--r-green); background: var(--r-green-soft); border-color: transparent; }
+.risk-1 { color: var(--r-amber); background: var(--r-amber-soft); border-color: transparent; }
+.risk-2 { color: var(--r-red); background: var(--r-red-soft); border-color: transparent; }
+.case .chev { flex: none; width: 22px; height: 22px; margin-top: 2px; transition: transform .2s; stroke: var(--r-text-3); fill: none; stroke-width: 2; }
+.case.open .chev { transform: rotate(180deg); }
+.case .body { display: none; padding: 0 16px 16px; }
+.case.open .body { display: block; }
+.case .body > p { margin: 0 0 10px; max-width: 80ch; }
+.score { height: 4px; border-radius: 4px; background: var(--r-border); width: 54px; margin-top: 9px; flex: none; overflow: hidden; }
+.score i { display: block; height: 100%; background: var(--r-accent); }
+/* bloc de commandes */
+.sol { border: 1px solid var(--r-border); border-radius: var(--r-radius); background: var(--r-surface-2); overflow: hidden; margin: 10px 0; }
+.sol .ln { display: flex; align-items: baseline; gap: 8px; padding: 2px 12px; font: 14px/1.7 var(--r-font-mono); white-space: pre-wrap; word-break: break-word; }
+.sol .ln:first-child { padding-top: 9px; } .sol .ln:last-child { padding-bottom: 9px; }
+.sol .ln.cm { color: var(--r-text-3); }
+.sol .ln.run { cursor: pointer; }
+.sol .ln.run:hover { background: color-mix(in srgb, var(--r-accent) 8%, transparent); }
+.sol .ln .pr { color: var(--r-text-3); user-select: none; }
+.sol .ln .g { color: var(--r-accent); font-weight: 700; }
+.sol .ln .ph { color: var(--r-orange); font-style: italic; }
+.sol .ln .c2 { color: var(--r-text-3); }
+.sol .ln .cp { margin-left: auto; font: 600 11px var(--r-font-body); color: var(--r-text-3); opacity: 0; flex: none; }
+.sol .ln.run:hover .cp { opacity: 1; }
+.sol .ln.done .cp { opacity: 1; color: var(--r-green); }
+.warn { border-left: 4px solid var(--r-red); background: var(--r-red-soft); padding: 9px 14px; border-radius: 0 var(--r-radius) var(--r-radius) 0; margin: 10px 0; font-size: .95rem; }
+.see { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .9rem; color: var(--r-text-3); margin-top: 10px; }
+.see a { font: 500 13px var(--r-font-body); text-decoration: none; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--r-border); color: var(--r-text-2); }
+.see a:hover { border-color: var(--r-accent); color: var(--r-accent); }
+.actions { display: flex; gap: 12px; margin-top: 10px; font-size: .85rem; }
+.actions button { all: unset; cursor: pointer; color: var(--r-text-3); font-weight: 600; }
+.actions button:hover { color: var(--r-accent); }
+code { font-family: var(--r-font-mono); font-size: .9em; background: var(--r-surface-2); border: 1px solid var(--r-border); padding: 1px 5px; border-radius: 5px; }
+.empty { text-align: center; padding: 40px 10px; color: var(--r-text-2); }
+.empty b { display: block; font: 700 1.2rem var(--r-font-display); color: var(--r-text); margin-bottom: 6px; }
+/* commandes */
+.cmdbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; align-items: center; }
+.cmdbar a.chip { text-decoration: none; }
+.cmdbar span { font-size: .9rem; color: var(--r-text-3); }
+.cmdgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.cmdcard { background: var(--r-surface); border: 1px solid var(--r-border); border-radius: var(--r-radius-lg); padding: 14px 16px; scroll-margin-top: 70px; }
+.cmdcard.hl { border-color: var(--r-accent); box-shadow: 0 0 0 3px var(--r-accent-soft); }
+.cmdcard h3 { margin: 0 0 4px; font: 700 1.05rem var(--r-font-mono); }
+.cmdcard h3 .g { color: var(--r-accent); }
+.cmdcard p { margin: 0 0 8px; font-size: .93rem; color: var(--r-text-2); }
+.cmdcard ul { margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+.cmdcard li { padding: 3px 0; border-top: 1px dashed var(--r-border); }
+.cmdcard li a { text-decoration: none; color: var(--r-text); }
+.cmdcard li a:hover { color: var(--r-accent); }
+.cmdcard li code { font-size: .78rem; color: var(--r-text-3); background: none; border: 0; padding: 0; }
+.cmdcard .more { all: unset; cursor: pointer; font-size: .85rem; color: var(--r-accent); font-weight: 600; margin-top: 4px; }
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: var(--r-text); color: var(--r-bg); padding: 8px 16px; border-radius: 99px; font: 600 14px var(--r-font-body); opacity: 0; transition: .2s; pointer-events: none; z-index: 60; }
+.toast.on { opacity: 1; transform: translateX(-50%); }
+@media (max-width: 640px) { .wrap { padding: 0 14px; } .filters, .examples { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; } .filters > *, .examples > * { flex: none; } .legend { display: none; } .hero .lead { font-size: .98rem; } .search input { font-size: 1rem; padding: 14px 42px 14px 44px; } .search svg { left: 13px; } .tabs .count { display: none; } .score { display: none; } }
+@media print { .tabs, .search, .examples, .actions { display: none; } .case .body { display: block; } }
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <a class="back" href="revision_git_S1.html">← Cours Git : les bases</a>
+  <p class="eyebrow">BUT Informatique · Outils du développeur</p>
+  <h1>Git : cas pratiques et solutions</h1>
+  <p class="lead">Décris ta situation avec tes mots : la recherche propose les commandes adaptées, avec l'explication et les pièges. Clique sur une commande pour la copier.</p>
+  <div class="search" id="sbox">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ex. : j'ai commité sur main au lieu de ma branche" aria-label="Décris ta situation">
+    <button class="clear" id="clr" aria-label="Effacer">×</button>
+  </div>
+  <div class="examples" id="ex"></div>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <button class="tab on" data-v="cas">Situations</button><button class="tab" data-v="cmd">Par commande</button>
+  <span class="count" id="cnt"></span>
+</div></nav>
+<main><div class="wrap" id="app"></div></main>
+<div class="toast" id="toast"></div>
+<script>
+/* Description courte de chaque commande (onglet « Par commande ») */
+const CMDS = {
+  init: 'Crée un dépôt Git dans le dossier courant.',
+  clone: 'Copie un dépôt distant (fichiers + historique) sur ta machine.',
+  config: 'Règle Git : identité, éditeur, alias, comportements par défaut.',
+  help: 'Affiche la documentation d\'une commande.',
+  status: 'Montre l\'état des fichiers : modifiés, indexés, non suivis.',
+  add: 'Ajoute des modifications à l\'index (le prochain commit).',
+  commit: 'Enregistre l\'index comme un nouveau commit.',
+  restore: 'Restaure des fichiers (copie de travail ou index) depuis un commit.',
+  reset: 'Déplace la branche courante vers un autre commit (soft, mixed, hard).',
+  revert: 'Crée un commit qui annule un commit précédent, sans réécrire l\'historique.',
+  rm: 'Supprime un fichier du dépôt, ou seulement du suivi avec --cached.',
+  mv: 'Renomme ou déplace un fichier suivi.',
+  clean: 'Supprime les fichiers non suivis.',
+  log: 'Affiche l\'historique des commits, avec de nombreux filtres.',
+  show: 'Affiche le détail d\'un commit, d\'un tag ou d\'un fichier à une époque donnée.',
+  diff: 'Compare la copie de travail, l\'index, des commits ou des branches.',
+  blame: 'Indique, pour chaque ligne, le dernier commit qui l\'a modifiée.',
+  grep: 'Cherche un texte dans les fichiers suivis.',
+  shortlog: 'Résume l\'historique par auteur.',
+  reflog: 'Journal de tous les déplacements de HEAD : la boîte noire pour retrouver un commit.',
+  fsck: 'Vérifie le dépôt et retrouve des objets perdus.',
+  branch: 'Liste, crée, renomme ou supprime des branches.',
+  switch: 'Change de branche (ou en crée une avec -c).',
+  checkout: 'Ancienne commande « à tout faire » : changer de branche, restaurer un fichier.',
+  merge: 'Fusionne une branche dans la branche courante.',
+  mergetool: 'Ouvre un outil graphique pour résoudre les conflits.',
+  rebase: 'Rejoue des commits sur une autre base ; -i pour réécrire l\'historique.',
+  'cherry-pick': 'Copie un ou plusieurs commits précis sur la branche courante.',
+  stash: 'Met de côté les modifications non commitées.',
+  remote: 'Gère les dépôts distants (origin, upstream…).',
+  fetch: 'Télécharge les nouveautés du distant sans rien fusionner.',
+  pull: 'fetch + merge (ou rebase) : met la branche courante à jour.',
+  push: 'Envoie les commits locaux vers le dépôt distant.',
+  tag: 'Crée, liste ou supprime des étiquettes de version.',
+  archive: 'Exporte les fichiers suivis dans un zip ou un tar.',
+  bisect: 'Recherche dichotomique du commit qui a introduit un bug.',
+  worktree: 'Ouvre une autre branche dans un second dossier de travail.',
+  submodule: 'Gère des dépôts Git inclus dans le dépôt.',
+  'format-patch': 'Transforme des commits en fichiers patch.',
+  am: 'Applique des patchs créés par format-patch, en gardant auteur et message.',
+  apply: 'Applique un fichier de différences (diff) aux fichiers.',
+  'check-ignore': 'Explique quelle règle .gitignore ignore un fichier.',
+  'ls-files': 'Liste les fichiers suivis par Git.',
+  'count-objects': 'Mesure la taille du dépôt.',
+  gc: 'Compacte et nettoie le dépôt.',
+  'filter-repo': 'Outil externe (à installer) pour réécrire tout l\'historique : purger un fichier, un secret.',
+  lfs: 'Extension Git LFS : stocke les gros fichiers en dehors de l\'historique.',
+};
+
+/* =================================================================
+   CAS PRATIQUES GIT
+   id   : identifiant (lien #cas/id)
+   c    : catégorie (voir CATS)
+   l    : risque 0 sans risque · 1 attention · 2 destructif / réécrit l'historique partagé
+   t    : la situation, telle qu'on la décrirait
+   k    : autres façons de la décrire (séparées par |), pour la recherche
+   d    : explication (HTML)
+   s    : solution : une ligne par commande, # = commentaire, <x> = à remplacer
+   w    : piège ou avertissement (HTML, facultatif)
+   see  : cas liés
+   ================================================================= */
+const CATS = {
+  start:   { n: 'Démarrer & configurer', c: 'blue' },
+  commit:  { n: 'Commits & index', c: 'cyan' },
+  undo:    { n: 'Annuler & réparer', c: 'red' },
+  branch:  { n: 'Branches', c: 'green' },
+  merge:   { n: 'Fusion & conflits', c: 'orange' },
+  history: { n: 'Réécrire l\'historique', c: 'violet' },
+  remote:  { n: 'Dépôt distant & équipe', c: 'teal' },
+  stash:   { n: 'Mettre de côté (stash)', c: 'amber' },
+  inspect: { n: 'Inspecter & chercher', c: 'pink' },
+  files:   { n: 'Fichiers & .gitignore', c: 'cyan' },
+  tags:    { n: 'Versions & tags', c: 'amber' },
+  adv:     { n: 'Outils avancés', c: 'violet' },
+};
+
+const CAS = [
+/* ---------------- DÉMARRER ---------------- */
+{ id: 'init', c: 'start', l: 0, t: 'Mettre un projet existant sous Git',
+  k: 'créer un dépôt|initialiser git dans mon dossier|commencer un nouveau projet avec git|transformer un dossier en dépôt',
+  d: '<code>git init</code> crée le dossier caché <code>.git</code> qui contiendra tout l\'historique. Pense à créer le <code>.gitignore</code> <b>avant</b> le premier <code>git add .</code>.',
+  s: `cd mon-projet
+git init
+# créer le .gitignore d'abord (vendor/, node_modules/, .env…)
+git add .
+git commit -m "project: initial commit"`,
+  see: ['gitignore', 'first-push'] },
+
+{ id: 'clone', c: 'start', l: 0, t: 'Récupérer un projet depuis GitHub ou GitLab',
+  k: 'télécharger un dépôt|copier le projet d\'un camarade|cloner un repo|avoir le projet du groupe sur mon pc',
+  d: '<code>git clone</code> copie tout le dépôt (fichiers + historique) et configure le distant <code>origin</code> automatiquement.',
+  s: `git clone <url-du-depot>
+git clone <url-du-depot> mon-dossier   # dans un dossier au nom choisi
+cd <dossier>`,
+  see: ['ssh-auth', 'submodule', 'shallow'] },
+
+{ id: 'first-push', c: 'start', l: 0, t: 'Publier mon dépôt local sur un dépôt GitHub vide',
+  k: 'mettre mon projet sur github|premier push|lier mon dossier à un dépôt en ligne|ajouter un remote|envoyer mon projet sur gitlab',
+  d: 'Crée le dépôt sur GitHub <b>sans</b> README (sinon les historiques ne correspondent pas), puis relie ton dépôt local.',
+  s: `git remote add origin <url-du-depot>
+git branch -M main          # s'assurer que la branche s'appelle main
+git push -u origin main     # -u : retenir origin/main pour les prochains push`,
+  w: 'Si le dépôt en ligne contient déjà un README, tu tomberas sur « unrelated histories » : voir le cas correspondant.',
+  see: ['unrelated', 'set-upstream'] },
+
+{ id: 'config', c: 'start', l: 0, t: 'Configurer mon nom et mon e-mail',
+  k: 'première configuration de git|please tell me who you are|author identity unknown|régler mon identité',
+  d: 'Chaque commit enregistre un nom et un e-mail. Utilise l\'e-mail de ton compte GitHub/GitLab pour que tes commits soient reliés à ton profil.',
+  s: `git config --global user.name "Prénom Nom"
+git config --global user.email "moi@exemple.fr"
+git config --list            # vérifier`,
+  see: ['wrong-author', 'default-branch'] },
+
+{ id: 'wrong-author', c: 'start', l: 1, t: 'Mes commits ont le mauvais nom ou le mauvais e-mail',
+  k: 'mauvais auteur sur mes commits|commits pas reliés à mon compte github|j\'ai commité avec l\'e-mail perso|changer l\'auteur d\'un commit',
+  d: 'Corrige d\'abord la config (éventuellement juste pour ce dépôt, sans <code>--global</code>), puis réécris l\'auteur du dernier commit.',
+  s: `git config user.email "bon@email.fr"          # pour ce dépôt seulement
+git commit --amend --reset-author --no-edit   # corrige le dernier commit
+# plusieurs commits : git rebase -i <id> puis "edit" sur chacun`,
+  w: 'Modifier un commit déjà poussé réécrit l\'historique : il faudra un <code>git push --force-with-lease</code>.',
+  see: ['config', 'force-push'] },
+
+{ id: 'vim', c: 'start', l: 0, t: 'Git a ouvert un éditeur bizarre (Vim) et je ne sais pas en sortir',
+  k: 'bloqué dans vim|comment quitter l\'éditeur|écran noir avec des tildes|merge message éditeur|changer l\'éditeur de git|nano',
+  d: 'Sans <code>-m</code>, Git ouvre un éditeur pour le message. Dans Vim : <b>Échap</b> puis <code>:wq</code> + Entrée pour valider, <code>:q!</code> pour abandonner. Pour ne plus jamais le revoir, choisis VS Code comme éditeur.',
+  s: `# dans Vim : Échap, puis :wq et Entrée
+git config --global core.editor "code --wait"   # VS Code comme éditeur`,
+  see: ['commit-body'] },
+
+{ id: 'default-branch', c: 'start', l: 0, t: 'Utiliser main au lieu de master',
+  k: 'ma branche s\'appelle master|renommer master en main|branche par défaut',
+  d: 'Les anciens réglages créent <code>master</code>. On peut changer le défaut pour les nouveaux dépôts et renommer la branche existante.',
+  s: `git config --global init.defaultBranch main   # nouveaux dépôts
+git branch -m master main                     # dépôt existant`,
+  see: ['rename-branch'] },
+
+{ id: 'alias', c: 'start', l: 0, t: 'Créer des raccourcis pour les commandes que je tape souvent',
+  k: 'alias git|taper moins|raccourci commande|git st',
+  d: 'Un alias remplace une commande longue par un mot court.',
+  s: `git config --global alias.st status
+git config --global alias.lg "log --oneline --graph --all --decorate"
+git lg     # utilise l'alias`,
+  see: ['log-graph'] },
+
+{ id: 'crlf', c: 'start', l: 0, t: 'Avertissement « LF will be replaced by CRLF » (fins de ligne Windows)',
+  k: 'warning crlf|fins de ligne|tous les fichiers apparaissent modifiés sous windows|lf crlf',
+  d: 'Windows et Linux ne terminent pas les lignes pareil. On laisse Git convertir, et un fichier <code>.gitattributes</code> fixe la règle pour toute l\'équipe.',
+  s: `git config --global core.autocrlf true    # sous Windows
+git config --global core.autocrlf input   # sous Linux / macOS
+# .gitattributes à la racine du dépôt :
+# * text=auto`,
+  see: ['phantom-changes'] },
+
+{ id: 'ssh-auth', c: 'start', l: 0, t: 'Le push demande un mot de passe qui ne marche plus (authentification)',
+  k: 'authentication failed|permission denied publickey|password authentication was removed|identifiants refusés|clé ssh|token github',
+  d: 'GitHub n\'accepte plus le mot de passe du compte en ligne de commande. Deux solutions : un <b>token</b> (à coller à la place du mot de passe) ou, plus pratique, une <b>clé SSH</b>.',
+  s: `ssh-keygen -t ed25519 -C "moi@exemple.fr"   # crée la clé (Entrée partout)
+# copier ~/.ssh/id_ed25519.pub dans GitHub > Settings > SSH keys
+ssh -T git@github.com                      # tester
+git remote set-url origin git@github.com:<user>/<depot>.git`,
+  see: ['remote-url'] },
+
+{ id: 'help', c: 'start', l: 0, t: 'Voir l\'aide ou les options d\'une commande',
+  k: 'documentation git|options d\'une commande|manuel',
+  d: '<code>-h</code> affiche un résumé dans le terminal, <code>git help</code> ouvre la documentation complète.',
+  s: `git commit -h
+git help rebase`,
+  see: [] },
+
+/* ---------------- COMMITS ---------------- */
+{ id: 'basic-commit', c: 'commit', l: 0, t: 'Enregistrer mes modifications (le cycle de base)',
+  k: 'faire un commit|sauvegarder mon travail dans git|ajouter et commiter|valider mes changements',
+  d: 'On regarde l\'état, on choisit ce qui part dans le commit (index), puis on commite avec un message clair.',
+  s: `git status
+git add <fichier>          # ou git add . pour tout
+git commit -m "feature: add login form"
+git push`,
+  see: ['partial-add', 'see-staged', 'split-work'] },
+
+{ id: 'partial-add', c: 'commit', l: 0, t: 'Ne commiter qu\'une partie des modifications d\'un fichier',
+  k: 'ajouter seulement certaines lignes|commit partiel|j\'ai modifié deux choses dans le même fichier|choisir les morceaux',
+  d: '<code>git add -p</code> te montre chaque bloc modifié (« hunk ») et te demande : <code>y</code> oui, <code>n</code> non, <code>s</code> découper en plus petit, <code>q</code> quitter.',
+  s: `git add -p <fichier>
+git diff --staged      # vérifier ce qui sera commité
+git commit -m "bug: fix price rounding"`,
+  see: ['split-work', 'see-staged'] },
+
+{ id: 'split-work', c: 'commit', l: 0, t: 'J\'ai fait plusieurs choses différentes et je veux plusieurs commits',
+  k: 'séparer mon travail en plusieurs commits|un commit par fonctionnalité|trop de modifications pour un seul commit',
+  d: 'Un commit = une modification logique. Ajoute les fichiers groupe par groupe et commite à chaque fois.',
+  s: `git add src/Entity/Customer.php
+git commit -m "feature: make Customer entity"
+git add migrations/
+git commit -m "db: make migration"
+git add -p src/Controller/HomeController.php   # une partie seulement
+git commit -m "bug: fix home redirect"`,
+  see: ['partial-add', 'split-commit'] },
+
+{ id: 'see-staged', c: 'commit', l: 0, t: 'Voir exactement ce qui va partir dans le prochain commit',
+  k: 'vérifier avant de commiter|voir les fichiers indexés|différence entre modifié et indexé|staged',
+  d: '<code>git diff</code> montre ce qui n\'est <b>pas</b> encore indexé, <code>git diff --staged</code> ce qui <b>est</b> indexé (donc ce que contiendra le commit).',
+  s: `git status -s          # résumé court
+git diff               # modifs non indexées
+git diff --staged      # modifs indexées = le prochain commit`,
+  see: ['status-codes'] },
+
+{ id: 'add-all', c: 'commit', l: 0, t: 'Ajouter tous les changements, y compris les fichiers supprimés',
+  k: 'indexer aussi les fichiers supprimés|git add point ne prend pas les fichiers supprimés|tout indexer|commit -a',
+  d: '<code>git add -A</code> prend tout : nouveaux, modifiés et supprimés. <code>git commit -am</code> est un raccourci, mais il <b>ignore les nouveaux fichiers</b>.',
+  s: `git add -A
+git commit -m "feature: manage data for Customer and Employee"
+# raccourci (fichiers déjà suivis uniquement) :
+git commit -am "bug: fix typo in navbar"`,
+  see: ['basic-commit'] },
+
+{ id: 'commit-body', c: 'commit', l: 0, t: 'Écrire un message de commit avec un titre et une explication',
+  k: 'message sur plusieurs lignes|corps du message de commit|expliquer pourquoi dans le commit',
+  d: 'La première ligne reste courte (type: description). Le corps, après une ligne vide, explique le <b>pourquoi</b>.',
+  s: `git commit -m "bug: fix User properties visibility" -m "Properties were public and exposed in the API."
+# ou git commit sans -m pour écrire dans l'éditeur`,
+  see: ['vim', 'amend-msg'] },
+
+{ id: 'empty-commit', c: 'commit', l: 0, t: 'Relancer l\'intégration continue sans modifier le code',
+  k: 'commit vide|redéclencher la ci|relancer le pipeline',
+  d: 'Un commit vide suffit à déclencher un nouveau pipeline.',
+  s: `git commit --allow-empty -m "project: trigger CI"
+git push`,
+  see: [] },
+
+/* ---------------- ANNULER & RÉPARER ---------------- */
+{ id: 'discard-file', c: 'undo', l: 2, t: 'Annuler mes modifications sur un fichier (pas encore ajoutées)',
+  k: 'revenir à la version du dernier commit|jeter mes changements|j\'ai cassé un fichier je veux revenir en arrière|annuler les modifs non commitées',
+  d: 'Le fichier redevient identique au dernier commit. Pour tout le dossier : <code>git restore .</code>',
+  s: `git restore <fichier>
+git restore .                 # tous les fichiers modifiés
+# ancienne syntaxe : git checkout -- <fichier>`,
+  w: 'Les modifications annulées sont <b>perdues définitivement</b> (elles n\'ont jamais été commitées). En cas de doute, <code>git stash</code> d\'abord.',
+  see: ['unstage', 'stash-basic'] },
+
+{ id: 'unstage', c: 'undo', l: 0, t: 'Retirer un fichier ajouté par erreur avec git add',
+  k: 'annuler un git add|défaire un add|enlever un fichier du commit avant de commiter|retirer un fichier de l\'index|désindexer|enlever un fichier du prochain commit|j\'ai fait git add de trop|unstage',
+  d: 'Le fichier sort de l\'index mais tes modifications restent dans le fichier.',
+  s: `git restore --staged <fichier>
+git restore --staged .        # tout désindexer
+# ancienne syntaxe : git reset HEAD <fichier>`,
+  see: ['discard-file', 'see-staged'] },
+
+{ id: 'amend-msg', c: 'undo', l: 1, t: 'Corriger le message de mon dernier commit',
+  k: 'changer le message du commit|modifier le message de commit|faute dans le message de commit|mauvais message|renommer le dernier commit|changer le titre du commit',
+  d: '<code>--amend</code> remplace le dernier commit par un nouveau.',
+  s: `git commit --amend -m "feature: make Data controller"
+# déjà poussé (et sur TA branche uniquement) :
+git push --force-with-lease`,
+  w: 'Ne modifie pas un commit déjà récupéré par tes camarades sur une branche partagée.',
+  see: ['reword-old', 'force-push'] },
+
+{ id: 'amend-forgot', c: 'undo', l: 1, t: 'J\'ai oublié un fichier dans mon dernier commit',
+  k: 'ajouter un fichier au commit précédent|compléter le dernier commit|commit incomplet',
+  d: 'On ajoute le fichier oublié et on l\'intègre au dernier commit sans changer le message.',
+  s: `git add <fichier-oublie>
+git commit --amend --no-edit`,
+  w: 'Même règle : si le commit est déjà poussé, il faudra forcer le push.',
+  see: ['amend-msg', 'fixup'] },
+
+{ id: 'undo-last-keep', c: 'undo', l: 1, t: 'Annuler mon dernier commit mais garder mes modifications',
+  k: 'annuler le dernier commit|supprimer le dernier commit sans perdre mon travail|défaire le commit sans perdre le code|j\'ai commité trop tôt|supprimer le commit garder les fichiers|uncommit',
+  d: 'La branche recule d\'un commit, les fichiers ne bougent pas. <code>--soft</code> laisse les modifications <b>indexées</b>, sans option (<code>--mixed</code>) elles sont <b>non indexées</b>.',
+  s: `git reset --soft HEAD~1     # modifs gardées et indexées
+git reset HEAD~1            # modifs gardées, non indexées
+git reset --soft HEAD~3     # les 3 derniers commits`,
+  w: 'Commit déjà poussé et partagé ? Utilise plutôt <code>git revert</code>.',
+  see: ['revert-pushed', 'undo-last-hard', 'undo-amend'] },
+
+{ id: 'undo-last-hard', c: 'undo', l: 2, t: 'Supprimer complètement mon dernier commit et ses modifications',
+  k: 'effacer le dernier commit|revenir au commit d\'avant en jetant tout|reset hard',
+  d: 'La branche recule et les fichiers reprennent l\'état du commit précédent.',
+  s: `git reset --hard HEAD~1`,
+  w: 'Les modifications du commit disparaissent des fichiers (récupérables quelques semaines via <code>git reflog</code>). Le travail <b>non commité</b> est perdu, lui, pour de bon.',
+  see: ['undo-last-keep', 'lost-commit'] },
+
+{ id: 'revert-pushed', c: 'undo', l: 0, t: 'Annuler un commit déjà poussé',
+  k: 'annuler un commit poussé|annuler un commit déjà push sur github|un commit sur main a introduit un bug|annuler un commit partagé sans réécrire l\'historique|revert',
+  d: '<code>git revert</code> crée un <b>nouveau commit</b> qui fait l\'inverse. L\'historique n\'est pas réécrit : c\'est la bonne méthode sur une branche partagée.',
+  s: `git log --oneline           # repérer l'identifiant
+git revert <id>
+git push`,
+  see: ['revert-merge', 'revert-range', 'undo-last-keep'] },
+
+{ id: 'revert-merge', c: 'undo', l: 0, t: 'Annuler un merge déjà poussé',
+  k: 'défaire une fusion poussée|la branche fusionnée casse tout|revert d\'un merge',
+  d: 'Un commit de fusion a deux parents : <code>-m 1</code> dit de garder le premier (la branche dans laquelle on a fusionné, souvent main).',
+  s: `git log --oneline --graph
+git revert -m 1 <id-du-merge>
+git push`,
+  w: 'Plus tard, re-fusionner la même branche ne remettra pas les anciens commits : il faudra d\'abord « revert le revert ».',
+  see: ['revert-pushed', 'abort-merge'] },
+
+{ id: 'revert-range', c: 'undo', l: 0, t: 'Annuler plusieurs commits déjà poussés',
+  k: 'revert de plusieurs commits|annuler les trois derniers commits poussés|revenir en arrière sur une série',
+  d: '<code>--no-commit</code> prépare toutes les annulations, puis on fait un seul commit.',
+  s: `git revert --no-commit <plus-ancien>^..<plus-recent>
+git commit -m "bug: revert broken payment feature"
+git push`,
+  see: ['revert-pushed'] },
+
+{ id: 'old-file', c: 'undo', l: 1, t: 'Récupérer un fichier tel qu\'il était dans un ancien commit',
+  k: 'revenir à la version d\'avant d\'un fichier|annuler les modifications d\'un fichier déjà commité|remettre l\'ancienne version d\'un fichier|restaurer un fichier d\'hier|version précédente d\'un fichier',
+  d: 'Seul ce fichier revient à l\'ancienne version, le reste du projet ne bouge pas. Il faut ensuite le commiter.',
+  s: `git log --oneline -- <fichier>             # commits qui l'ont modifié
+git restore --source=<id> <fichier>
+# ancienne syntaxe : git checkout <id> -- <fichier>
+git commit -am "bug: restore previous version of <fichier>"`,
+  see: ['file-history', 'deleted-file'] },
+
+{ id: 'file-from-branch', c: 'undo', l: 1, t: 'Récupérer un fichier depuis une autre branche',
+  k: 'checkout d\'un fichier depuis une autre branche|prendre la version d\'un fichier sur main|reprendre un fichier d\'une branche à l\'autre',
+  d: 'Seul ce fichier prend la version de l\'autre branche ; tu restes sur ta branche.',
+  s: `git restore --source=<autre-branche> <fichier>
+# ancienne syntaxe : git checkout <autre-branche> -- <fichier>
+git commit -am "feature: get <fichier> from <autre-branche>"`,
+  w: 'Tes modifications non commitées sur ce fichier sont remplacées.',
+  see: ['old-file', 'cherry-pick'] },
+
+{ id: 'deleted-file', c: 'undo', l: 0, t: 'J\'ai supprimé un fichier par erreur',
+  k: 'fichier effacé|récupérer un fichier supprimé|fichier disparu',
+  d: 'Pas encore commité : il suffit de le restaurer. Déjà commité : on retrouve le commit qui l\'a supprimé et on le récupère juste avant.',
+  s: `git restore <fichier>                          # suppression pas commitée
+git log --oneline --diff-filter=D -- <fichier>  # quel commit l'a supprimé ?
+git restore --source=<id>~1 <fichier>          # version d'avant ce commit`,
+  see: ['old-file'] },
+
+{ id: 'clean', c: 'undo', l: 2, t: 'Supprimer tous les fichiers non suivis (fichiers générés, tests…)',
+  k: 'nettoyer le dossier|enlever les fichiers untracked|supprimer les fichiers que git ne suit pas',
+  d: 'Toujours faire un essai à blanc (<code>-n</code>) avant : la liste montre ce qui sera supprimé.',
+  s: `git clean -n        # ESSAI : liste ce qui serait supprimé
+git clean -fd       # supprime fichiers et dossiers non suivis
+git clean -fdx      # en plus les fichiers ignorés (vendor/, .env !)`,
+  w: 'Les fichiers non suivis n\'ont jamais été dans Git : une fois supprimés, ils sont perdus.',
+  see: ['reset-remote'] },
+
+{ id: 'reset-remote', c: 'undo', l: 2, t: 'Repartir exactement de la version du dépôt distant',
+  k: 'remettre ma branche au même niveau que origin|mettre mon local exactement comme le distant|écraser ma version locale|tout jeter et reprendre ce qu\'il y a sur github|mon dépôt local est cassé|synchroniser avec le serveur en perdant mes changements',
+  d: 'Ta branche devient identique à celle du serveur. Tes commits et modifications locales disparaissent.',
+  s: `git fetch origin
+git reset --hard origin/main
+git clean -fd          # si besoin : fichiers non suivis aussi`,
+  w: 'Destructif : vérifie avec <code>git status</code> et <code>git log origin/main..HEAD</code> que tu ne jettes rien d\'utile.',
+  see: ['clean', 'diverged'] },
+
+{ id: 'lost-commit', c: 'undo', l: 0, t: 'J\'ai perdu des commits après un reset ou un rebase',
+  k: 'mes commits ont disparu|reset hard par erreur|récupérer un commit perdu|annuler un reset|reflog',
+  d: '<code>git reflog</code> liste tous les endroits où HEAD est passé, même ceux qui ne sont plus dans aucune branche. On y retrouve l\'identifiant d\'avant la bêtise.',
+  s: `git reflog                       # repérer la ligne d'avant l'erreur
+git branch sauvetage <id>        # le plus sûr : une branche dessus
+# ou remettre la branche courante à cet endroit :
+git reset --hard <id>`,
+  see: ['deleted-branch', 'undo-amend'] },
+
+{ id: 'deleted-branch', c: 'undo', l: 0, t: 'J\'ai supprimé une branche par erreur',
+  k: 'récupérer une branche supprimée|branch -D par erreur|restaurer une branche',
+  d: 'À la suppression, Git affiche « Deleted branch x (was abc1234) ». Cet identifiant suffit. Sinon, il est dans le reflog.',
+  s: `git reflog                    # chercher le dernier commit de la branche
+git branch <nom> <id>`,
+  see: ['lost-commit'] },
+
+{ id: 'undo-amend', c: 'undo', l: 1, t: 'Annuler un --amend raté',
+  k: 'j\'ai amend le mauvais commit|revenir avant le amend',
+  d: '<code>HEAD@{1}</code> désigne l\'endroit où était HEAD juste avant la dernière opération.',
+  s: `git reset --soft HEAD@{1}`,
+  see: ['lost-commit'] },
+
+{ id: 'hard-uncommitted', c: 'undo', l: 2, t: 'J\'ai fait reset --hard sur du travail jamais commité',
+  k: 'perdu mes modifications non commitées|récupérer après restore|git restore a effacé mon travail',
+  d: 'Honnêtement : ce qui n\'a <b>jamais été ajouté ni commité</b> n\'est pas récupérable par Git. Ce qui avait été <b>ajouté</b> (<code>git add</code>) peut l\'être : Git a gardé le contenu.',
+  s: `git fsck --lost-found
+# les contenus retrouvés sont dans .git/lost-found/other/
+# sinon : historique local de l'éditeur (VS Code : Timeline)`,
+  see: ['stash-basic'] },
+];
+
+CAS.push(
+/* ---------------- BRANCHES ---------------- */
+{ id: 'new-branch', c: 'branch', l: 0, t: 'Créer une branche pour une nouvelle fonctionnalité',
+  k: 'créer une branche pour corriger un bug|branche de correction|commencer une nouvelle tâche|travailler sans toucher à main|nouvelle branche feature',
+  d: 'On part toujours d\'un <code>main</code> à jour, puis on crée la branche et on s\'y place.',
+  s: `git switch main
+git pull
+git switch -c feature/42-login
+# ancienne syntaxe : git checkout -b feature/42-login`,
+  see: ['pr-workflow', 'list-branches'] },
+
+{ id: 'list-branches', c: 'branch', l: 0, t: 'Voir les branches qui existent (locales et distantes)',
+  k: 'lister les branches|sur quelle branche je suis|branches du serveur|quelle branche suit quoi',
+  d: 'L\'étoile marque la branche courante. <code>-vv</code> montre aussi la branche distante suivie et l\'avance/le retard.',
+  s: `git branch          # locales
+git branch -a       # locales + distantes
+git branch -vv      # avec suivi et [ahead 2, behind 1]`,
+  see: ['fetch-see', 'merged'] },
+
+{ id: 'switch', c: 'branch', l: 0, t: 'Changer de branche',
+  k: 'aller sur une autre branche|basculer sur main|passer sur la branche de',
+  d: 'Si tu as des modifications non commitées qui entrent en conflit avec l\'autre branche, Git refuse : commite ou mets-les de côté.',
+  s: `git switch <branche>
+git switch -          # revenir à la branche précédente
+# ancienne syntaxe : git checkout <branche>`,
+  see: ['stash-basic', 'track-remote'] },
+
+{ id: 'wrong-branch-uncommitted', c: 'branch', l: 0, t: 'J\'ai commencé à coder sur la mauvaise branche (rien commité)',
+  k: 'j\'ai codé sur main sans créer de branche|je code sur main au lieu de ma branche|déplacer mes modifications sur une autre branche|oublié de créer la branche',
+  d: 'Les modifications non commitées ne sont attachées à aucune branche : elles te suivent quand tu changes de branche.',
+  s: `git switch -c feature/<nom>       # nouvelle branche : les modifs suivent
+# vers une branche existante, si switch refuse :
+git stash
+git switch <bonne-branche>
+git stash pop`,
+  see: ['commit-on-main', 'stash-basic'] },
+
+{ id: 'commit-on-main', c: 'branch', l: 1, t: 'J\'ai commité sur main au lieu de ma branche (pas encore poussé)',
+  k: 'j\'ai commité sur la mauvaise branche|commit sur la mauvaise branche|oublié de créer une branche avant de commiter|déplacer mes commits vers une nouvelle branche',
+  d: 'On crée la branche à l\'endroit actuel (elle garde les commits), puis on fait reculer <code>main</code>.',
+  s: `git branch feature/<nom>      # la branche garde les commits
+git reset --hard HEAD~1        # main recule (HEAD~2 pour 2 commits…)
+git switch feature/<nom>`,
+  w: 'Fais bien le <code>git branch</code> <b>avant</b> le reset, et seulement si les commits n\'ont pas été poussés sur main.',
+  see: ['commit-wrong-existing', 'wrong-branch-uncommitted'] },
+
+{ id: 'commit-wrong-existing', c: 'branch', l: 1, t: 'Déplacer un commit vers une autre branche déjà existante',
+  k: 'mon commit doit aller sur une autre branche|déplacer un commit vers une autre branche|commit sur la branche d\'un collègue par erreur',
+  d: 'On copie le commit sur la bonne branche avec <code>cherry-pick</code>, puis on le retire de la mauvaise.',
+  s: `git log --oneline -1            # noter l'identifiant
+git switch <bonne-branche>
+git cherry-pick <id>
+git switch <mauvaise-branche>
+git reset --hard HEAD~1         # si pas encore poussé`,
+  see: ['cherry-pick', 'commit-on-main'] },
+
+{ id: 'pushed-wrong-branch', c: 'branch', l: 1, t: 'J\'ai poussé un commit sur la mauvaise branche',
+  k: 'push sur la mauvaise branche|commit envoyé sur main par erreur|poussé sur la branche d\'un autre',
+  d: 'On recopie le commit sur la bonne branche, puis on l\'enlève de la mauvaise. Branche partagée (main) : on l\'annule avec <code>revert</code>. Branche à toi seul : on peut la faire reculer et forcer.',
+  s: `git switch <bonne-branche>
+git cherry-pick <id>
+git push
+git switch <mauvaise-branche>
+git revert <id>                      # branche partagée
+git push
+# ou, branche à toi seul :
+git reset --hard HEAD~1
+git push --force-with-lease`,
+  see: ['commit-wrong-existing', 'revert-pushed', 'force-push'] },
+
+{ id: 'rename-branch', c: 'branch', l: 1, t: 'Renommer une branche',
+  k: 'faute dans le nom de branche|changer le nom d\'une branche|nom de branche qui ne respecte pas la convention',
+  d: 'En local, c\'est immédiat. Si elle est déjà en ligne, on pousse le nouveau nom et on supprime l\'ancien.',
+  s: `git branch -m <nouveau-nom>              # branche courante
+git branch -m <ancien> <nouveau>         # une autre branche
+git push -u origin <nouveau-nom>
+git push origin --delete <ancien-nom>`,
+  see: ['delete-branch'] },
+
+{ id: 'delete-branch', c: 'branch', l: 1, t: 'Supprimer une branche (locale et en ligne)',
+  k: 'nettoyer les vieilles branches|supprimer une branche fusionnée|effacer une branche sur github',
+  d: '<code>-d</code> refuse si la branche n\'est pas fusionnée (protection). <code>-D</code> force.',
+  s: `git branch -d feature/<nom>             # locale, si fusionnée
+git branch -D feature/<nom>             # locale, forcer
+git push origin --delete feature/<nom>  # sur le distant`,
+  see: ['merged', 'prune', 'deleted-branch'] },
+
+{ id: 'track-remote', c: 'branch', l: 0, t: 'Récupérer et travailler sur la branche d\'un camarade',
+  k: 'avoir la branche de mon collègue en local|branche distante introuvable|tester la branche de quelqu\'un',
+  d: 'Après un <code>fetch</code>, <code>git switch</code> crée automatiquement une branche locale qui suit la branche distante du même nom.',
+  s: `git fetch
+git switch <sa-branche>
+# équivalent explicite :
+git switch -c <sa-branche> origin/<sa-branche>`,
+  see: ['pr-local', 'list-branches'] },
+
+{ id: 'prune', c: 'branch', l: 0, t: 'Nettoyer les branches distantes qui n\'existent plus',
+  k: 'branches supprimées sur github toujours visibles|origin/ branches fantômes|gone',
+  d: '<code>--prune</code> retire les références vers des branches supprimées sur le serveur. Les branches locales marquées <code>gone</code> peuvent ensuite être supprimées.',
+  s: `git fetch --prune
+git branch -vv                  # repérer les [origin/x: gone]
+git config --global fetch.prune true   # automatique à chaque fetch`,
+  see: ['delete-branch'] },
+
+{ id: 'compare-branches', c: 'branch', l: 0, t: 'Voir ce qui diffère entre deux branches',
+  k: 'comparer deux branches|quels commits sont sur ma branche et pas sur main|différence entre deux branches|ce que ma branche apporte',
+  d: '<code>A..B</code> : commits de B absents de A. <code>A...B</code> avec diff : changements de B depuis leur ancêtre commun (ce que montrerait la pull request).',
+  s: `git log main..feature/<nom> --oneline
+git diff main...feature/<nom> --stat
+git diff main...feature/<nom>`,
+  see: ['diff-versions'] },
+
+{ id: 'branch-from-commit', c: 'branch', l: 0, t: 'Créer une branche à partir d\'un ancien commit',
+  k: 'repartir d\'un vieux commit|branche depuis une ancienne version|corriger une ancienne version',
+  d: 'On donne le point de départ en plus du nom.',
+  s: `git log --oneline
+git switch -c fix/<nom> <id>
+git switch -c hotfix/1.0.1 v1.0.0     # depuis un tag`,
+  see: ['checkout-version', 'detached'] },
+
+{ id: 'detached', c: 'branch', l: 0, t: 'Je suis en « detached HEAD »',
+  k: 'tête détachée|head detached at|je ne suis sur aucune branche|mes commits ne sont sur aucune branche',
+  d: 'Tu es sur un commit précis et pas sur une branche (après un checkout d\'un id ou d\'un tag). Pas grave : si tu as commité, crée une branche pour garder ces commits, sinon reviens simplement sur une branche.',
+  s: `git switch -c sauvetage      # garder ce que tu as fait ici
+git switch main              # ou simplement repartir`,
+  see: ['lost-commit', 'checkout-version'] },
+
+{ id: 'orphan', c: 'branch', l: 0, t: 'Créer une branche vide, sans historique (gh-pages, doc)',
+  k: 'branche sans historique|branche gh-pages|repartir de zéro dans le même dépôt',
+  d: 'Une branche orpheline n\'a aucun commit parent.',
+  s: `git switch --orphan gh-pages
+# ajouter les fichiers voulus, puis :
+git add .
+git commit -m "project: init gh-pages"`,
+  see: [] },
+
+{ id: 'merged', c: 'branch', l: 0, t: 'Savoir quelles branches sont déjà fusionnées',
+  k: 'branches à supprimer|branches pas encore intégrées|quelles branches restent à merger',
+  d: 'Pratique avant un grand ménage.',
+  s: `git branch --merged main       # supprimables sans risque
+git branch --no-merged main    # contiennent encore du travail`,
+  see: ['delete-branch'] },
+
+/* ---------------- FUSION & CONFLITS ---------------- */
+{ id: 'merge-feature', c: 'merge', l: 0, t: 'Intégrer ma branche dans main',
+  k: 'fusionner ma branche|merger ma fonctionnalité|mettre ma branche dans main',
+  d: 'On se place sur la branche qui <b>reçoit</b>, on la met à jour, puis on fusionne.',
+  s: `git switch main
+git pull
+git merge feature/<nom>
+git push`,
+  see: ['conflict', 'no-ff', 'squash-merge', 'pr-workflow'] },
+
+{ id: 'conflict', c: 'merge', l: 0, t: 'J\'ai un conflit de fusion',
+  k: 'CONFLICT merge conflict|automatic merge failed|les marqueurs <<<<<<< ======= >>>>>>>|résoudre un conflit|both modified',
+  d: 'Git n\'a pas su choisir entre deux modifications des mêmes lignes. Dans chaque fichier en conflit : garde la bonne version, supprime les marqueurs <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, puis indique que c\'est réglé.',
+  s: `git status                    # fichiers "both modified"
+# éditer chaque fichier, enlever les marqueurs
+git add <fichier>
+git commit                    # termine le merge
+# pendant un rebase : git rebase --continue
+# pendant un cherry-pick : git cherry-pick --continue`,
+  see: ['abort-merge', 'ours-theirs', 'mergetool'] },
+
+{ id: 'abort-merge', c: 'merge', l: 0, t: 'Abandonner une fusion (ou un rebase) qui part en vrille',
+  k: 'annuler le merge en cours|trop de conflits je veux revenir avant|arrêter le rebase|annuler le cherry-pick',
+  d: 'Tout revient à l\'état d\'avant la commande.',
+  s: `git merge --abort
+git rebase --abort
+git cherry-pick --abort`,
+  see: ['conflict', 'revert-merge'] },
+
+{ id: 'ours-theirs', c: 'merge', l: 0, t: 'Garder entièrement une des deux versions d\'un fichier en conflit',
+  k: 'prendre leur version|garder ma version|accepter toutes les modifications de l\'autre branche|ours theirs',
+  d: 'Pendant un <b>merge</b> : <code>--ours</code> = ta branche actuelle, <code>--theirs</code> = la branche fusionnée.',
+  s: `git checkout --theirs <fichier>    # garder leur version
+git checkout --ours <fichier>      # garder la mienne
+git add <fichier>`,
+  w: 'Piège : pendant un <b>rebase</b>, c\'est inversé (ours = la branche sur laquelle on rebase, theirs = tes commits).',
+  see: ['conflict'] },
+
+{ id: 'mergetool', c: 'merge', l: 0, t: 'Résoudre les conflits plus facilement',
+  k: 'outil visuel pour les conflits|voir la version d\'origine dans le conflit|vs code conflit',
+  d: 'VS Code propose « Accept Current / Incoming / Both » au-dessus de chaque conflit. Le style <code>zdiff3</code> ajoute la version d\'origine entre les deux, ce qui aide à comprendre qui a changé quoi.',
+  s: `git config --global merge.conflictstyle zdiff3
+git mergetool                  # ouvre l'outil configuré`,
+  see: ['conflict'] },
+
+{ id: 'no-ff', c: 'merge', l: 0, t: 'Garder une trace visible de chaque fusion (commit de merge)',
+  k: 'éviter le fast-forward|toujours un commit de fusion|voir les branches dans le graphe',
+  d: 'Sans divergence, Git fait une avance rapide : la branche disparaît du graphe. <code>--no-ff</code> force un commit de fusion.',
+  s: `git switch main
+git merge --no-ff feature/<nom>`,
+  see: ['merge-feature', 'squash-merge'] },
+
+{ id: 'squash-merge', c: 'merge', l: 0, t: 'Fusionner toute une branche en un seul commit',
+  k: 'un seul commit pour toute la fonctionnalité|écraser les commits de la branche à la fusion|squash merge',
+  d: 'Les changements de la branche arrivent dans l\'index, et tu fais un unique commit.',
+  s: `git switch main
+git merge --squash feature/<nom>
+git commit -m "feature: add login page"`,
+  see: ['squash-commits', 'no-ff'] },
+
+{ id: 'update-branch', c: 'merge', l: 0, t: 'Mettre ma branche à jour avec les nouveautés de main',
+  k: 'ma branche est en retard sur main|récupérer les derniers changements de main dans ma branche|rattraper main',
+  d: 'Deux méthodes. <b>Merge</b> : sûr, ajoute un commit de fusion. <b>Rebase</b> : historique linéaire, mais seulement si la branche n\'est pas partagée.',
+  s: `git switch feature/<nom>
+git fetch
+git merge origin/main          # méthode merge
+# ou
+git rebase origin/main         # méthode rebase (branche perso)`,
+  see: ['rebase-main', 'conflict'] },
+
+{ id: 'cherry-pick', c: 'merge', l: 0, t: 'Récupérer un seul commit d\'une autre branche',
+  k: 'copier un commit précis|appliquer une correction d\'une branche sur une autre|cherry pick',
+  d: 'Le commit est recopié (nouvel identifiant) sur la branche courante. <code>-x</code> ajoute au message l\'identifiant d\'origine.',
+  s: `git switch <branche-cible>
+git cherry-pick <id>
+git cherry-pick -x <id>           # garder la trace de l'origine
+git cherry-pick <id1> <id2>       # plusieurs commits`,
+  see: ['commit-wrong-existing', 'conflict'] },
+
+{ id: 'unrelated', c: 'merge', l: 1, t: 'Erreur « refusing to merge unrelated histories »',
+  k: 'fatal refusing to merge unrelated histories|dépôt créé avec un readme sur github|pull impossible premier push',
+  d: 'Les deux dépôts ont chacun un premier commit différent (souvent : README créé sur GitHub + <code>git init</code> local). On autorise la fusion une fois.',
+  s: `git pull origin main --allow-unrelated-histories
+# régler les conflits éventuels (README…)
+git push -u origin main`,
+  see: ['first-push'] },
+
+/* ---------------- RÉÉCRIRE L'HISTORIQUE ---------------- */
+{ id: 'rebase-main', c: 'history', l: 2, t: 'Rebaser ma branche sur main pour avoir un historique linéaire',
+  k: 'rebase|rejouer mes commits au-dessus de main|historique propre sans commit de merge',
+  d: 'Tes commits sont recopiés au-dessus du dernier commit de main (nouveaux identifiants).',
+  s: `git switch feature/<nom>
+git fetch
+git rebase origin/main
+# conflit : régler, git add, git rebase --continue
+git push --force-with-lease     # si la branche était déjà en ligne`,
+  w: 'Règle d\'or : on ne rebase jamais une branche sur laquelle d\'autres travaillent.',
+  see: ['update-branch', 'force-push', 'abort-merge'] },
+
+{ id: 'squash-commits', c: 'history', l: 1, t: 'Regrouper mes derniers commits en un seul',
+  k: 'fusionner plusieurs commits|nettoyer mes commits avant la pull request|trop de petits commits wip|squash',
+  d: 'Le rebase interactif ouvre la liste des commits : on garde le premier en <code>pick</code> et on passe les suivants en <code>squash</code> (garde les messages) ou <code>fixup</code> (les jette).',
+  s: `git rebase -i HEAD~3
+# pick   a1b2c3 feature: make login form
+# fixup  d4e5f6 wip
+# fixup  789abc forgot a file
+# méthode simple : tout défaire puis recommiter
+git reset --soft HEAD~3
+git commit -m "feature: make login form"`,
+  w: 'Seulement sur des commits pas encore partagés (ou sur ta branche perso, avec force-with-lease).',
+  see: ['squash-merge', 'fixup', 'force-push'] },
+
+{ id: 'reword-old', c: 'history', l: 1, t: 'Modifier le message d\'un ancien commit',
+  k: 'corriger le message d\'un commit plus ancien|renommer un vieux commit|message qui ne respecte pas la convention',
+  d: 'Dans le rebase interactif, remplace <code>pick</code> par <code>reword</code> (ou <code>r</code>) devant le commit : Git te demandera le nouveau message.',
+  s: `git rebase -i HEAD~5
+# reword a1b2c3 feat add stuff`,
+  see: ['amend-msg'] },
+
+{ id: 'drop-reorder', c: 'history', l: 1, t: 'Supprimer ou réordonner un commit au milieu de l\'historique',
+  k: 'enlever un commit précis|retirer un commit du milieu|changer l\'ordre des commits',
+  d: 'Dans le rebase interactif : <code>drop</code> supprime le commit, déplacer les lignes change l\'ordre.',
+  s: `git rebase -i <id>~1
+# drop a1b2c3 debug: console.log everywhere`,
+  w: 'Commit déjà partagé ? Préfère <code>git revert</code>.',
+  see: ['revert-pushed'] },
+
+{ id: 'fixup', c: 'history', l: 1, t: 'Corriger un ancien commit (pas le dernier)',
+  k: 'ajouter une correction à un commit plus ancien|amend d\'un ancien commit|autosquash',
+  d: '<code>--fixup</code> crée un commit marqué « à fusionner avec tel commit », et <code>--autosquash</code> le range automatiquement à sa place.',
+  s: `git add <fichier>
+git commit --fixup <id>
+git rebase -i --autosquash <id>~1`,
+  see: ['amend-forgot', 'squash-commits'] },
+
+{ id: 'split-commit', c: 'history', l: 1, t: 'Découper un commit trop gros en plusieurs',
+  k: 'séparer un commit|un commit contient deux choses différentes|diviser un commit',
+  d: 'On s\'arrête sur le commit (<code>edit</code>), on le défait en gardant les fichiers, puis on recommite par morceaux.',
+  s: `git rebase -i <id>~1      # mettre "edit" devant le commit
+git reset HEAD~1
+git add -p
+git commit -m "feature: make Customer entity"
+git add -p
+git commit -m "db: make migration"
+git rebase --continue`,
+  see: ['partial-add', 'split-work'] },
+
+{ id: 'secret', c: 'history', l: 2, t: 'J\'ai commité un mot de passe, une clé API ou le fichier .env',
+  k: 'fuite de secret|token sur github|mot de passe dans l\'historique|supprimer un fichier de tout l\'historique|.env commité',
+  d: '<b>1. Change le secret</b> (mot de passe, clé, token) : une fois poussé, il faut le considérer comme public. <b>2.</b> Retire le fichier du suivi et ajoute-le au <code>.gitignore</code>. <b>3.</b> Pas encore poussé : <code>--amend</code> suffit. Déjà poussé : il faut purger l\'historique avec l\'outil <code>git filter-repo</code> (à installer).',
+  s: `git rm --cached .env
+echo ".env" >> .gitignore
+git add .gitignore
+git commit --amend --no-edit          # si c'était le dernier commit, pas poussé
+# déjà poussé : purger tout l'historique (outil à installer)
+git filter-repo --path .env --invert-paths
+git remote add origin <url-du-depot>     # filter-repo retire le distant
+git push --force --all`,
+  w: 'Réécrit tout l\'historique : préviens ton équipe, chacun devra re-cloner. Et le secret doit être changé quoi qu\'il arrive.',
+  see: ['gitignore', 'ignore-tracked', 'big-file'] },
+
+{ id: 'big-file', c: 'history', l: 2, t: 'J\'ai commité un énorme fichier et le push est refusé',
+  k: 'file exceeds github file size limit|fichier trop gros|vidéo ou zip dans le dépôt|large files detected',
+  d: 'GitHub refuse les fichiers de plus de 100 Mo. Il faut retirer le fichier <b>des commits</b>, pas seulement du dossier. Pour les gros fichiers légitimes (assets de jeu…), utiliser Git LFS.',
+  s: `git rm --cached <gros-fichier>
+git commit --amend --no-edit              # s'il est dans le dernier commit
+# sinon, dans tout l'historique :
+git filter-repo --path <gros-fichier> --invert-paths
+git remote add origin <url-du-depot>
+git push --force --all
+# pour versionner proprement de gros fichiers :
+git lfs install
+git lfs track "*.psd"`,
+  see: ['secret', 'repo-size'] },
+
+{ id: 'pull-rebase', c: 'history', l: 0, t: 'Éviter les commits « Merge branch \'main\' of… » à chaque pull',
+  k: 'pull crée des commits de merge inutiles|historique pollué par des merges|pull rebase',
+  d: '<code>git pull --rebase</code> replace tes commits locaux au-dessus de ceux récupérés, sans commit de fusion.',
+  s: `git pull --rebase
+git config --global pull.rebase true    # par défaut`,
+  see: ['push-rejected', 'diverged'] },
+
+{ id: 'force-push', c: 'history', l: 2, t: 'Je dois forcer le push après un rebase ou un amend',
+  k: 'push refusé après rebase|non fast forward après amend|push force|force with lease',
+  d: 'L\'historique local a été réécrit, le serveur refuse donc un push normal. <code>--force-with-lease</code> force, mais refuse si quelqu\'un a poussé entre-temps (contrairement à <code>--force</code> qui écrase tout).',
+  s: `git push --force-with-lease`,
+  w: 'Jamais sur <code>main</code> ou une branche partagée sans prévenir l\'équipe.',
+  see: ['rebase-main', 'amend-msg'] },
+);
+
+CAS.push(
+/* ---------------- DISTANT & ÉQUIPE ---------------- */
+{ id: 'push-rejected', c: 'remote', l: 0, t: 'Mon push est refusé : « Updates were rejected » / « fetch first »',
+  k: 'rejected non-fast-forward|failed to push some refs|quelqu\'un a poussé avant moi|le serveur a des commits que je n\'ai pas',
+  d: 'Un camarade a poussé avant toi. Il faut d\'abord intégrer son travail, puis repousser. Surtout pas de <code>--force</code>.',
+  s: `git pull --rebase      # ou git pull
+# régler les conflits éventuels
+git push`,
+  see: ['pull-rebase', 'diverged', 'conflict'] },
+
+{ id: 'pull-blocked', c: 'remote', l: 0, t: 'git pull refuse : « your local changes would be overwritten »',
+  k: 'pull impossible à cause de mes modifications|please commit your changes or stash them before you merge|mettre à jour sans perdre mon travail',
+  d: 'Tu as des modifications non commitées sur des fichiers que le pull veut changer. Commite-les, ou mets-les de côté le temps du pull.',
+  s: `git stash
+git pull
+git stash pop       # régler les conflits éventuels`,
+  see: ['stash-basic', 'stash-conflict'] },
+
+{ id: 'set-upstream', c: 'remote', l: 0, t: 'Erreur « The current branch has no upstream branch »',
+  k: 'premier push d\'une nouvelle branche|no upstream branch|set-upstream|la branche n\'existe pas sur github',
+  d: 'La branche n\'existe pas encore sur le serveur. <code>-u</code> la crée et retient le lien pour les prochains <code>push</code>/<code>pull</code>.',
+  s: `git push -u origin <branche>
+git config --global push.autoSetupRemote true   # plus jamais cette erreur`,
+  see: ['new-branch', 'first-push'] },
+
+{ id: 'remote-url', c: 'remote', l: 0, t: 'Changer l\'adresse du dépôt distant',
+  k: 'dépôt renommé ou déplacé|passer de https à ssh|repository not found|mauvais remote',
+  d: '<code>git remote -v</code> affiche les adresses actuelles.',
+  s: `git remote -v
+git remote set-url origin <nouvelle-url>`,
+  see: ['ssh-auth', 'two-remotes'] },
+
+{ id: 'fork-sync', c: 'remote', l: 0, t: 'Mettre à jour mon fork avec le dépôt d\'origine',
+  k: 'synchroniser un fork|upstream|récupérer les nouveautés du projet original',
+  d: 'On ajoute le dépôt d\'origine comme second distant (<code>upstream</code>), puis on fusionne sa branche principale.',
+  s: `git remote add upstream <url-du-depot-original>
+git fetch upstream
+git switch main
+git merge upstream/main
+git push`,
+  see: ['two-remotes'] },
+
+{ id: 'fetch-see', c: 'remote', l: 0, t: 'Voir ce que les autres ont poussé sans toucher à mon travail',
+  k: 'fetch|regarder les nouveautés avant de pull|différence entre fetch et pull|qu\'est-ce qui a changé sur le serveur',
+  d: '<code>fetch</code> télécharge sans rien fusionner : ta branche ne bouge pas. Tu peux ensuite regarder, puis décider.',
+  s: `git fetch
+git log HEAD..origin/main --oneline    # commits que je n'ai pas
+git diff HEAD...origin/main --stat`,
+  see: ['push-rejected', 'compare-branches'] },
+
+{ id: 'pr-workflow', c: 'remote', l: 0, t: 'Proposer ma fonctionnalité en pull request (merge request)',
+  k: 'pull request|merge request|faire valider mon code par l\'équipe|workflow de groupe|travailler à plusieurs sur un projet',
+  d: 'Le circuit classique d\'un projet de groupe : une branche par tâche, une pull request, une relecture, puis fusion.',
+  s: `git switch main && git pull
+git switch -c feature/42-login
+# … commits …
+git push -u origin feature/42-login
+# ouvrir la pull request sur GitHub / GitLab
+# après la fusion :
+git switch main && git pull
+git branch -d feature/42-login`,
+  see: ['new-branch', 'update-branch', 'pr-local'] },
+
+{ id: 'pr-local', c: 'remote', l: 0, t: 'Tester la pull request d\'un camarade sur ma machine',
+  k: 'récupérer une pull request en local|relire une merge request|essayer le code de la pr',
+  d: 'Si sa branche est sur le même dépôt, un simple <code>fetch</code> + <code>switch</code> suffit. Sinon (fork), on récupère la PR par son numéro.',
+  s: `git fetch origin pull/<numero>/head:pr-<numero>               # GitHub
+git fetch origin merge-requests/<numero>/head:mr-<numero>     # GitLab
+git switch pr-<numero>`,
+  see: ['track-remote'] },
+
+{ id: 'two-remotes', c: 'remote', l: 0, t: 'Pousser sur deux dépôts distants (GitHub et GitLab)',
+  k: 'deux remotes|miroir github gitlab|envoyer sur deux serveurs',
+  d: 'Un dépôt peut avoir plusieurs distants, chacun avec son nom.',
+  s: `git remote add gitlab <url-gitlab>
+git push origin main
+git push gitlab main`,
+  see: ['remote-url'] },
+
+{ id: 'diverged', c: 'remote', l: 1, t: '« Your branch and \'origin/main\' have diverged »',
+  k: 'branches divergentes|have diverged|need to specify how to reconcile divergent branches|ahead and behind',
+  d: 'Tu as des commits locaux et le serveur en a d\'autres. Choisis : intégrer les deux (rebase ou merge), ou abandonner tes commits locaux.',
+  s: `git pull --rebase                 # garder les deux, historique linéaire
+git pull --no-rebase              # garder les deux, avec un merge
+git reset --hard origin/main      # jeter MES commits locaux (destructif)`,
+  see: ['pull-rebase', 'reset-remote'] },
+
+/* ---------------- STASH ---------------- */
+{ id: 'stash-basic', c: 'stash', l: 0, t: 'Mettre mon travail de côté pour changer de branche',
+  k: 'stash|ranger mes modifications temporairement|urgence sur main alors que je n\'ai pas fini|sauvegarder sans commiter',
+  d: 'Le stash range tes modifications non commitées et remet le dossier propre. <code>pop</code> les ressort.',
+  s: `git stash push -m "wip login form"
+git switch main
+# … correction urgente …
+git switch feature/<nom>
+git stash pop`,
+  see: ['stash-untracked', 'stash-list', 'pull-blocked'] },
+
+{ id: 'stash-untracked', c: 'stash', l: 0, t: 'Le stash n\'a pas pris mes nouveaux fichiers',
+  k: 'stash ignore les fichiers non suivis|nouveaux fichiers restés après stash|stash untracked',
+  d: 'Par défaut, le stash ne prend que les fichiers déjà suivis. <code>-u</code> inclut les nouveaux.',
+  s: `git stash -u`,
+  see: ['stash-basic'] },
+
+{ id: 'stash-list', c: 'stash', l: 0, t: 'Voir et récupérer un ancien stash',
+  k: 'liste des stash|appliquer un stash précis|supprimer un stash|plusieurs stash',
+  d: '<code>apply</code> ressort un stash en le gardant dans la liste, <code>pop</code> le ressort et le supprime.',
+  s: `git stash list
+git stash show -p stash@{1}     # voir son contenu
+git stash apply stash@{1}
+git stash drop stash@{1}        # le supprimer`,
+  see: ['stash-branch'] },
+
+{ id: 'stash-branch', c: 'stash', l: 0, t: 'Transformer un stash en vraie branche',
+  k: 'le stash mérite une branche|stash qui ne s\'applique plus|stash branch',
+  d: 'Crée une branche depuis le commit où le stash avait été fait et y applique le stash : pas de conflit possible.',
+  s: `git stash branch feature/<nom> stash@{0}`,
+  see: ['stash-list'] },
+
+{ id: 'stash-conflict', c: 'stash', l: 0, t: 'git stash pop provoque un conflit',
+  k: 'conflit après stash pop|stash ne s\'applique pas',
+  d: 'Règle le conflit comme d\'habitude. En cas de conflit, le stash n\'est <b>pas</b> supprimé : fais-le à la main une fois réglé.',
+  s: `# régler les fichiers en conflit
+git add <fichier>
+git stash drop`,
+  see: ['conflict'] },
+
+/* ---------------- INSPECTER & CHERCHER ---------------- */
+{ id: 'log-graph', c: 'inspect', l: 0, t: 'Voir l\'historique sous forme de graphe',
+  k: 'visualiser les branches|arbre des commits|historique lisible|log one line',
+  d: 'Une ligne par commit, avec les branches dessinées.',
+  s: `git log --oneline --graph --all --decorate
+git log -5                     # les 5 derniers en détail`,
+  see: ['alias'] },
+
+{ id: 'blame', c: 'inspect', l: 0, t: 'Savoir qui a modifié une ligne, et quand',
+  k: 'qui a écrit ce code|auteur d\'une ligne|blame|depuis quand cette ligne existe',
+  d: '<code>blame</code> annote chaque ligne avec le dernier commit qui l\'a modifiée.',
+  s: `git blame <fichier>
+git blame -L 10,20 <fichier>        # lignes 10 à 20
+git log -L 10,20:<fichier>          # toute l'histoire de ces lignes`,
+  see: ['find-code'] },
+
+{ id: 'find-code', c: 'inspect', l: 0, t: 'Retrouver le commit qui a ajouté ou supprimé un bout de code',
+  k: 'quand cette fonction a été supprimée|chercher dans l\'historique du code|pickaxe|qui a enlevé ce code',
+  d: '<code>-S</code> cherche les commits où le nombre d\'occurrences d\'un texte change (ajout ou suppression). <code>git grep</code> cherche dans les fichiers actuels.',
+  s: `git log -S "calculateTotal" --oneline
+git log -G "price\\s*\\*" --oneline      # avec une regex
+git grep -n "calculateTotal"            # dans le code actuel`,
+  see: ['search-msg', 'bisect'] },
+
+{ id: 'search-msg', c: 'inspect', l: 0, t: 'Retrouver un commit par son message',
+  k: 'chercher un commit|commit avec le mot|trouver le commit de la migration',
+  d: '<code>-i</code> ignore la casse.',
+  s: `git log --grep="migration" -i --oneline
+git log --author="Alice" --oneline`,
+  see: ['find-code', 'stats'] },
+
+{ id: 'file-history', c: 'inspect', l: 0, t: 'Voir l\'historique d\'un fichier',
+  k: 'toutes les modifications d\'un fichier|historique d\'un fichier renommé|evolution d\'un fichier',
+  d: '<code>--follow</code> continue l\'historique même si le fichier a été renommé.',
+  s: `git log --follow --oneline -- <fichier>
+git log --follow -p -- <fichier>     # avec le détail des changements`,
+  see: ['old-file', 'blame'] },
+
+{ id: 'show-commit', c: 'inspect', l: 0, t: 'Voir ce que contient un commit précis',
+  k: 'voir un ancien commit en détail|détail d\'un commit|fichiers modifiés par un commit|voir un fichier dans une ancienne version',
+  d: '<code>id:chemin</code> affiche un fichier tel qu\'il était dans ce commit, sans rien modifier.',
+  s: `git show <id>
+git show <id> --stat              # juste la liste des fichiers
+git show <id>:src/Kernel.php      # le fichier à cette époque`,
+  see: ['diff-versions'] },
+
+{ id: 'diff-versions', c: 'inspect', l: 0, t: 'Comparer deux commits ou deux versions',
+  k: 'différence entre deux commits|ce qui a changé entre v1 et v2|diff entre deux tags',
+  d: 'On peut comparer des identifiants, des branches ou des tags, et filtrer sur un fichier.',
+  s: `git diff <id1> <id2>
+git diff v1.0.0 v1.1.0 --stat
+git diff <id1> <id2> -- <fichier>`,
+  see: ['compare-branches', 'show-commit'] },
+
+{ id: 'bisect', c: 'inspect', l: 0, t: 'Trouver le commit qui a introduit un bug',
+  k: 'ça marchait avant|régression|quel commit a cassé le projet|bisect|recherche dichotomique',
+  d: 'Git coupe l\'historique en deux à chaque étape : tu testes et tu dis <code>good</code> ou <code>bad</code>. Sur 1 000 commits, une dizaine de tests suffisent.',
+  s: `git bisect start
+git bisect bad                 # la version actuelle est cassée
+git bisect good v1.0.0         # celle-ci marchait
+# tester, puis : git bisect good  ou  git bisect bad
+git bisect reset               # fin : retour à la normale
+# automatique avec un script de test :
+git bisect run php bin/phpunit`,
+  see: ['find-code'] },
+
+{ id: 'stats', c: 'inspect', l: 0, t: 'Voir qui a fait combien de commits (projet de groupe)',
+  k: 'qui a fait le plus de commits|qui a le plus travaillé|participation de chaque membre|nombre de commits par personne|contribution au projet|shortlog',
+  d: 'Pratique pour un bilan de projet. Le nombre de commits ne dit pas tout sur le travail fourni, attention aux conclusions.',
+  s: `git shortlog -sn
+git shortlog -sn --since="1 month ago"
+git log --author="Alice" --oneline`,
+  see: ['by-date'] },
+
+{ id: 'by-date', c: 'inspect', l: 0, t: 'Voir les commits d\'une période (cette semaine, depuis lundi…)',
+  k: 'commits de la semaine|historique depuis une date|ce que j\'ai fait hier|log since',
+  d: 'Les dates acceptent un format libre en anglais ou ISO.',
+  s: `git log --since="1 week ago" --oneline
+git log --since="2026-11-01" --until="2026-11-15" --oneline
+git log --since=yesterday --author="Alice"`,
+  see: ['stats'] },
+
+{ id: 'status-codes', c: 'inspect', l: 0, t: 'Comprendre ce que dit git status',
+  k: 'untracked|changes not staged|changes to be committed|ahead of origin|lettres M A D ?? de status -s',
+  d: '<b>Untracked</b> : fichier inconnu de Git. <b>Changes not staged</b> : modifié, pas ajouté. <b>Changes to be committed</b> : dans l\'index. <b>ahead of \'origin/main\' by 2</b> : 2 commits à pousser. En format court : <code>??</code> non suivi, <code>A</code> ajouté, <code>M</code> modifié (colonne de gauche = indexé, de droite = non indexé), <code>D</code> supprimé.',
+  s: `git status
+git status -s`,
+  see: ['see-staged'] },
+
+/* ---------------- FICHIERS ---------------- */
+{ id: 'gitignore', c: 'files', l: 0, t: 'Ignorer des fichiers (vendor, node_modules, .env…)',
+  k: 'créer un gitignore|ne pas envoyer certains fichiers|exclure un dossier|fichiers à ne pas versionner',
+  d: 'Un fichier <code>.gitignore</code> à la racine, une règle par ligne. Il ne concerne que les fichiers <b>pas encore suivis</b>.',
+  s: `# contenu de .gitignore :
+# /vendor/
+# /node_modules/
+# .env.local
+# *.log
+git add .gitignore
+git commit -m "project: add gitignore"`,
+  see: ['ignore-tracked', 'why-ignored', 'secret'] },
+
+{ id: 'ignore-tracked', c: 'files', l: 0, t: 'Mon .gitignore ne marche pas : le fichier est toujours suivi',
+  k: 'mon gitignore ne marche pas|le gitignore ne fonctionne pas|gitignore ignoré|fichier encore dans git malgré le gitignore|arrêter de suivre un dossier déjà commité|rm cached',
+  d: 'Le fichier était déjà commité avant l\'ajout de la règle. On le retire du suivi (il reste sur ton disque).',
+  s: `git rm --cached <fichier>
+git rm -r --cached <dossier>/
+git commit -m "project: stop tracking <fichier>"`,
+  see: ['gitignore', 'why-ignored'] },
+
+{ id: 'why-ignored', c: 'files', l: 0, t: 'Comprendre pourquoi un fichier est ignoré',
+  k: 'fichier ignoré sans raison|quelle règle ignore ce fichier|git add ne prend pas mon fichier',
+  d: 'Affiche le fichier .gitignore et la ligne responsables.',
+  s: `git check-ignore -v <fichier>`,
+  see: ['gitignore'] },
+
+{ id: 'rename-file', c: 'files', l: 0, t: 'Renommer ou déplacer un fichier',
+  k: 'déplacer un fichier dans un autre dossier|changer la casse d\'un nom de fichier|renommer user.php en User.php',
+  d: '<code>git mv</code> renomme et indexe en une fois. Sous Windows, changer seulement la casse passe inaperçu sans lui.',
+  s: `git mv <ancien> <nouveau>
+git mv user.php User.php      # changement de casse
+git commit -m "bug: rename user.php to User.php"`,
+  see: ['file-history'] },
+
+{ id: 'empty-dir', c: 'files', l: 0, t: 'Git n\'enregistre pas mon dossier vide',
+  k: 'dossier vide absent du dépôt|gitkeep|garder un dossier vide',
+  d: 'Git suit des fichiers, pas des dossiers. Convention : y placer un fichier vide <code>.gitkeep</code>.',
+  s: `touch uploads/.gitkeep
+git add uploads/.gitkeep`,
+  see: [] },
+
+{ id: 'phantom-changes', c: 'files', l: 0, t: 'Git voit des fichiers modifiés alors que je n\'ai rien changé',
+  k: 'fichiers qui apparaissent modifiés sans raison|git dit que j\'ai modifié des fichiers que je n\'ai pas touchés|old mode 100644 new mode 100755|tous les fichiers modifiés|changements fantômes|permissions',
+  d: 'Deux causes fréquentes : les <b>droits d\'exécution</b> (« old mode / new mode ») ou les <b>fins de ligne</b>.',
+  s: `git diff                        # regarder le type de changement
+git config core.fileMode false  # ignorer les changements de droits
+# fins de ligne : voir le cas CRLF`,
+  see: ['crlf'] },
+
+{ id: 'ls-files', c: 'files', l: 0, t: 'Lister les fichiers suivis par Git',
+  k: 'quels fichiers sont dans le dépôt|fichiers versionnés|vérifier que .env n\'est pas suivi',
+  d: 'Utile pour vérifier qu\'un fichier sensible n\'est pas suivi.',
+  s: `git ls-files
+git ls-files | grep .env`,
+  see: ['ignore-tracked'] },
+
+/* ---------------- VERSIONS & TAGS ---------------- */
+{ id: 'tag', c: 'tags', l: 0, t: 'Marquer une version (v1.0.0) et la publier',
+  k: 'mettre une étiquette sur une version|créer un tag|release|numéroter une version|livrer une version',
+  d: 'Un tag annoté (<code>-a</code>) garde l\'auteur, la date et un message. Les tags ne partent pas avec un <code>git push</code> normal.',
+  s: `git tag -a v1.0.0 -m "First release"
+git push origin v1.0.0
+git push --tags          # tous les tags`,
+  see: ['tag-old', 'tag-delete'] },
+
+{ id: 'tag-old', c: 'tags', l: 0, t: 'Mettre un tag sur un ancien commit',
+  k: 'oublié de taguer une version|tag sur un commit précédent',
+  d: 'On précise l\'identifiant du commit.',
+  s: `git tag -a v0.9.0 <id> -m "Beta"
+git push origin v0.9.0`,
+  see: ['tag'] },
+
+{ id: 'tag-delete', c: 'tags', l: 1, t: 'Supprimer ou corriger un tag',
+  k: 'mauvais tag|tag sur le mauvais commit|déplacer un tag',
+  d: 'On supprime le tag en local et sur le serveur, puis on le recrée au bon endroit.',
+  s: `git tag -d v1.0.0
+git push origin --delete v1.0.0
+git tag -a v1.0.0 <bon-id> -m "First release"
+git push origin v1.0.0`,
+  see: ['tag'] },
+
+{ id: 'checkout-version', c: 'tags', l: 0, t: 'Revenir voir le code d\'une ancienne version',
+  k: 'tester une ancienne version|voir le projet tel qu\'il était|retourner temporairement en arrière',
+  d: 'Tu te places sur le commit (HEAD détachée) sans rien modifier, puis tu reviens.',
+  s: `git switch --detach v1.0.0     # ou un identifiant de commit
+# … regarder, tester …
+git switch -                   # revenir`,
+  see: ['detached', 'branch-from-commit'] },
+
+{ id: 'archive', c: 'tags', l: 0, t: 'Créer un zip du projet à rendre (sans le dossier .git)',
+  k: 'exporter le projet|rendu de projet en zip|livrer le code sans historique',
+  d: 'Seuls les fichiers suivis sont inclus : pas de vendor/, pas de .env.',
+  s: `git archive --format=zip -o rendu.zip HEAD
+git archive --format=zip -o rendu-v1.zip v1.0.0`,
+  see: ['ls-files'] },
+
+/* ---------------- OUTILS AVANCÉS ---------------- */
+{ id: 'worktree', c: 'adv', l: 0, t: 'Travailler sur deux branches en même temps',
+  k: 'deux branches ouvertes à la fois|corriger un bug sans quitter ma branche|worktree',
+  d: 'Un worktree est un second dossier de travail relié au même dépôt, sur une autre branche. Plus besoin de stash.',
+  s: `git worktree add ../projet-hotfix hotfix/<nom>
+git worktree list
+git worktree remove ../projet-hotfix`,
+  see: ['stash-basic'] },
+
+{ id: 'submodule', c: 'adv', l: 0, t: 'Après un clone, le dossier d\'un sous-module est vide',
+  k: 'submodule vide|dépendance git dans un dossier|sous-module',
+  d: 'Les sous-modules ne sont pas téléchargés par défaut.',
+  s: `git clone --recurse-submodules <url-du-depot>
+# déjà cloné :
+git submodule update --init --recursive`,
+  see: ['clone'] },
+
+{ id: 'patch', c: 'adv', l: 0, t: 'Transmettre mes modifications sans accès au dépôt (patch)',
+  k: 'envoyer un patch|appliquer des modifications reçues par mail|format patch',
+  d: '<code>format-patch</code> crée un fichier par commit, que l\'autre applique avec <code>git am</code> (garde l\'auteur et le message).',
+  s: `git format-patch -1 HEAD          # dernier commit → 0001-….patch
+git am 0001-*.patch               # chez l'autre
+git diff > modifs.patch           # modifs non commitées
+git apply modifs.patch`,
+  see: [] },
+
+{ id: 'repo-size', c: 'adv', l: 0, t: 'Le dépôt est très lourd ou très lent',
+  k: 'dépôt trop gros|clone qui prend des heures|taille du dossier .git',
+  d: 'On mesure, puis on compacte. Si le poids vient de gros fichiers dans l\'historique, voir le cas « énorme fichier ».',
+  s: `git count-objects -vH
+git gc
+git clone --depth 1 <url-du-depot>     # seulement la dernière version`,
+  see: ['big-file', 'shallow'] },
+
+{ id: 'shallow', c: 'adv', l: 0, t: 'Cloner seulement la dernière version d\'un gros projet',
+  k: 'clone rapide|sans tout l\'historique|clone superficiel|depth',
+  d: 'Pratique pour juste tester un projet. On peut récupérer l\'historique complet plus tard.',
+  s: `git clone --depth 1 <url-du-depot>
+git fetch --unshallow        # plus tard, tout l'historique`,
+  see: ['clone'] },
+
+{ id: 'hooks', c: 'adv', l: 0, t: 'Lancer les tests automatiquement avant chaque commit',
+  k: 'pre-commit hook|empêcher un commit si les tests échouent|vérifier le message de commit automatiquement',
+  d: 'Un hook est un script dans <code>.git/hooks/</code>. S\'il échoue, le commit est annulé.',
+  s: `# .git/hooks/pre-commit :
+# #!/bin/sh
+# php bin/phpunit || exit 1
+chmod +x .git/hooks/pre-commit
+git commit --no-verify -m "…"     # passer outre, exceptionnellement`,
+  see: [] },
+);
+
+/* =================================================================
+   MOTEUR DE RECHERCHE (100 % navigateur)
+   1. normalise : minuscules, sans accents, expressions courantes
+   2. découpe en mots, enlève les mots vides, racinise (commité → commit)
+   3. ramène les synonymes à un même concept (annuler = défaire = revenir…)
+   4. score BM25 par champ (titre, formulations, commandes, explication)
+   5. tolère les fautes de frappe et les mots incomplets
+   ================================================================= */
+const Search = (() => {
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`]/g, ' ').replace(/œ/g, 'oe');
+
+  /* expressions de plusieurs mots → un seul concept */
+  const PHRASES = [
+    ['mettre de cote', ' stash '], ['mis de cote', ' stash '], ['par erreur', ' erreur '], ['sans faire expres', ' erreur '], ['sans le vouloir', ' erreur '], ['au lieu de', ' erreur '],
+    ['mot de passe', ' secret '], ['cle api', ' secret '], ['pull request', ' pullrequest '], ['merge request', ' pullrequest '], ['pull requests', ' pullrequest '],
+    ['tete detachee', ' detached '], ['head detache', ' detached '], ['detached head', ' detached '], ['mettre a jour', ' maj '], ['mis a jour', ' maj '], ['a jour', ' maj '],
+    ['en ligne', ' distant '], ['marche plus', ' bug '], ['ne marche pas', ' bug '], ['marche pas', ' bug '], ['fonctionne plus', ' bug '], ['ne fonctionne pas', ' bug '], ['fonctionne pas', ' bug '], ['n existe plus', ' perdu '], ['plus la', ' perdu '],
+    ['en arriere', ' annuler '], ['retour arriere', ' annuler '], ['fin de ligne', ' crlf '], ['fins de ligne', ' crlf '], ['cle ssh', ' ssh '],
+    ['fast forward', ' fastforward '], ['non fast forward', ' rejected '], ['plusieurs commits', ' plusieurs commit '],
+  ];
+  const STOP = new Set(('a au aux avec ce ces cet cette ca d dans de des du elle en est et etre il ils j je l la le les leur lui m ma me mes mon n ne nous on ou par pas pour qu que s sa se ses si son sur t ta te tes ton tu un une vos votre vous y '
+    + 'plus ai as avait avais avoir ete fait faire fais suis sont comment quoi veux voudrais faut peux peut dois doit quand alors comme mais donc car tres bien encore toujours tout tous toute toutes git aussi meme moi toi '
+    + 'the to a an of in on is it my i how do does can what').split(' '));
+
+  const stem = w => {
+    if (w.length <= 3 || /^\d/.test(w)) return w;
+    if (/[sx]$/.test(w) && w.length > 4) w = w.slice(0, -1);
+    for (const suf of ['ement', 'ation', 'euse', 'ee', 'er', 'ez', 'e', 'ait', 'ais', 'ant'])
+      if (w.endsWith(suf) && w.length - suf.length >= 4) { w = w.slice(0, -suf.length); break; }
+    return w;
+  };
+
+  /* synonymes : chaque groupe devient un seul concept (#nom) */
+  const SYN = {
+    annul: 'annuler defaire undo revenir retour reculer rollback',
+    suppr: 'supprimer effacer enlever retirer virer delete remove jeter detruire rm',
+    commit: 'commit commiter commite commits committer committed valider',
+    branch: 'branche branch branches',
+    push: 'push pousser pousse envoyer envoye publier upload pushed',
+    pull: 'pull puller tirer',
+    recup: 'recuperer retrouver restaurer sauver sauvetage ravoir recover restore reparer',
+    maj: 'maj update synchroniser synchro actualiser sync rattraper retard',
+    erreur: 'erreur tromper trompe mauvais mauvaise faute oups accident accidentellement involontairement rate oublie oublier',
+    message: 'message titre libelle msg',
+    fichier: 'fichier file fichiers',
+    conflit: 'conflit conflict conflits',
+    merge: 'fusion fusionner merge merger integrer integration fusionne',
+    rebase: 'rebase rebaser rebased',
+    distant: 'distant remote github gitlab serveur origin origine repo repository',
+    perdu: 'perdu perdre disparu disparaitre introuvable',
+    modif: 'modification modif modifications changement changements modifier modifie',
+    switch: 'switch basculer checkout',
+    histo: 'historique log history',
+    ignore: 'ignorer gitignore ignore ignores',
+    renom: 'renommer rename renomme',
+    version: 'version tag release etiquette tags',
+    ancien: 'ancien ancienne vieux vieille precedent precedente old anterieur',
+    secret: 'secret password token credentials env',
+    stash: 'stash remiser ranger',
+    graph: 'graphe graph arbre visualiser',
+    qui: 'auteur author blame qui',
+    bug: 'bug regression casse plante crash',
+    vide: 'vide empty',
+    gros: 'gros grosse lourd volumineux enorme taille large',
+    refus: 'refuse refuser rejete rejected denied interdit bloque impossible echoue failed',
+    clone: 'cloner clone telecharger',
+    creer: 'creer nouveau nouvelle demarrer commencer init initialiser',
+    add: 'ajouter add indexer stager staging index indexe staged',
+    squash: 'squash regrouper combiner rassembler ecraser',
+    split: 'decouper separer diviser split',
+    force: 'forcer force forced',
+    partie: 'partie morceau partiel hunk certaines lignes',
+    compar: 'comparer difference diff differer differences ecart',
+    cherch: 'chercher rechercher trouver find search localiser',
+    fork: 'fork forker upstream',
+    vim: 'vim vi editeur nano emacs',
+    collegue: 'collegue camarade equipe groupe binome coequipier quelqu',
+    dernier: 'dernier derniere last recent',
+    pr: 'pullrequest pr relecture review',
+    detach: 'detached detache detachee',
+    suivi: 'suivre suivi suivis suive suit track tracked tracking',
+  };
+  const CANON = new Map();
+  for (const [k, words] of Object.entries(SYN)) for (const w of words.split(' ')) CANON.set(stem(norm(w)), '#' + k);
+
+  const terms = text => {
+    let s = ' ' + norm(text).replace(/[^a-z0-9#]+/g, ' ') + ' ';
+    for (const [a, b] of PHRASES) s = s.split(' ' + a + ' ').join(' ' + b.trim() + ' ');
+    const out = [];
+    for (const w of s.split(' ')) {
+      if (!w || STOP.has(w)) continue;
+      const st = stem(w);
+      out.push(CANON.get(st) || st);
+    }
+    return out;
+  };
+
+  const lev = (a, b, max) => {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let best = i;
+      for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); best = Math.min(best, cur[j]); }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  };
+
+  const FIELDS = { t: 3, k: 2.2, s: 1.3, d: 0.8, c: 0.6 };
+  let DOCS = [], DF = new Map(), AVG = {}, N = 0, VOCAB = [];
+
+  function index(items, getFields) {
+    DOCS = items.map(it => {
+      const f = getFields(it), doc = { it, f: {}, len: {}, raw: norm(f.t + ' | ' + f.k) };
+      for (const k in FIELDS) { const tt = terms(f[k] || ''), m = new Map(); tt.forEach(x => m.set(x, (m.get(x) || 0) + 1)); doc.f[k] = m; doc.len[k] = tt.length; }
+      return doc;
+    });
+    N = DOCS.length; DF = new Map();
+    DOCS.forEach(d => new Set(Object.values(d.f).flatMap(m => [...m.keys()])).forEach(x => DF.set(x, (DF.get(x) || 0) + 1)));
+    for (const k in FIELDS) AVG[k] = DOCS.reduce((a, d) => a + d.len[k], 0) / N || 1;
+    VOCAB = [...DF.keys()].filter(x => x[0] !== '#');
+  }
+
+  /* un mot inconnu → mots proches du vocabulaire (faute de frappe, mot en cours de frappe) */
+  function expand(q) {
+    if (DF.has(q)) return [[q, 1]];
+    if (q[0] === '#' || q.length < 3) return [];
+    const best = new Map(), put = (t, w) => { if (DF.has(t) && (best.get(t) || 0) < w) best.set(t, w); };
+    const max = q.length >= 8 ? 2 : 1;
+    for (const v of VOCAB) {
+      if (v.startsWith(q) && v.length > q.length) put(v, 0.65);
+      else if (q.length >= 4) { const d = lev(q, v, max); if (d <= max) put(v, d === 1 ? 0.75 : 0.55); }
+    }
+    /* fautes sur un synonyme connu : anuler → annuler, comit → commit */
+    for (const [k, c] of CANON) {
+      if (k.startsWith(q) && k.length > q.length) put(c, 0.65);
+      else if (q.length >= 4) { const d = lev(q, k, max); if (d <= max) put(c, d === 1 ? 0.8 : 0.6); }
+    }
+    return [...best].sort((a, b) => b[1] - a[1] || DF.get(b[0]) - DF.get(a[0])).slice(0, 4);
+  }
+
+  function query(text) {
+    const qt = [...new Set(terms(text))];
+    if (!qt.length) return { results: [], terms: [] };
+    const exp = qt.map(q => ({ q, alts: expand(q) }));
+    const known = exp.filter(e => e.alts.length);
+    const nq = norm(text).replace(/[^a-z0-9]+/g, ' ').trim();
+    const k1 = 1.2, b = 0.6;
+    const res = [];
+    for (const d of DOCS) {
+      let score = 0, hit = 0; const why = new Set();
+      for (const e of known) {
+        let best = 0, bestTerm = null;
+        for (const [term, w] of e.alts) {
+          const idf = Math.log(1 + (N - DF.get(term) + 0.5) / (DF.get(term) + 0.5));
+          let s = 0;
+          for (const k in FIELDS) { const tf = d.f[k].get(term) || 0; if (tf) s += FIELDS[k] * tf * (k1 + 1) / (tf + k1 * (1 - b + b * d.len[k] / AVG[k])); }
+          s *= idf * w;
+          if (s > best) { best = s; bestTerm = term; }
+        }
+        if (best > 0) { score += best; hit++; why.add(bestTerm); }
+      }
+      if (!score) continue;
+      score *= 0.3 + 0.7 * hit / Math.max(1, known.length);
+      if (nq.split(' ').length >= 2 && d.raw.includes(nq)) score *= 1.5;
+      res.push({ it: d.it, score, why });
+    }
+    res.sort((a, b) => b.score - a.score);
+    const top = res.length ? res[0].score : 0;
+    return { results: res.filter(r => r.score >= top * 0.22), terms: qt, unknown: exp.filter(e => !e.alts.length).map(e => e.q) };
+  }
+
+  return { index, query, terms, norm };
+})();
+
+/* =================================================================
+   INTERFACE
+   ================================================================= */
+const $ = s => document.querySelector(s), app = $('#app'), input = $('#q');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const RISK = ['Sans risque', 'Attention', 'Destructif'];
+const RISK_TIP = ['Ne réécrit rien et ne perd rien.', 'Réécrit des commits ou peut perdre du travail : à faire sur ce qui n\'est pas encore partagé.', 'Peut effacer du travail ou réécrire un historique partagé.'];
+const BYID = Object.fromEntries(CAS.map(c => [c.id, c]));
+
+/* commandes utilisées par chaque cas (lues dans la solution) */
+const cmdsOf = c => [...new Set([...c.s.matchAll(/\bgit\s+(?:-[a-z]\s+)?([a-z][a-z-]*)/g)].map(m => m[1]).filter(x => CMDS[x]))];
+CAS.forEach(c => c.cmds = cmdsOf(c));
+const USES = {}; Object.keys(CMDS).forEach(k => USES[k] = CAS.filter(c => c.cmds.includes(k)));
+
+Search.index(CAS, c => ({ t: c.t, k: c.k.replace(/\|/g, ' · '), s: c.s, d: c.d.replace(/<[^>]+>/g, ' ') + ' ' + (c.w || '').replace(/<[^>]+>/g, ' '), c: CATS[c.c].n }));
+
+const EXAMPLES = [
+  ['annuler mon dernier commit', 0], ['j\'ai commité sur la mauvaise branche', 0], ['mon push est refusé', 1], ['j\'ai un conflit', 1],
+  ['j\'ai perdu mes commits', 1], ['j\'ai poussé le fichier .env', 1], ['regrouper mes commits', 0], ['mettre mon travail de côté', 0], ['quitter vim', 0],
+];
+$('#ex').innerHTML = '<span>Essaie</span>' + EXAMPLES.map(([e, sos]) => `<button class="ex ${sos ? 'sos' : ''}">${esc(e)}</button>`).join('');
+$('#ex').onclick = e => { const b = e.target.closest('.ex'); if (b) { input.value = b.textContent; view = 'cas'; run(); input.focus(); } };
+
+let view = 'cas', cat = null, timer = 0;
+const openSet = new Set();
+
+/* ---------- rendu d'un cas ---------- */
+function solution(s) {
+  return '<div class="sol">' + s.split('\n').map(line => {
+    if (/^\s*#/.test(line)) return `<div class="ln cm">${esc(line)}</div>`;
+    const m = line.match(/^(.*?)(\s{2,}#.*)?$/), cmd = m[1].trimEnd(), com = m[2] || '';
+    const html = esc(cmd).replace(/^git\b/, '<span class="g">git</span>').replace(/&lt;([^&]+?)&gt;/g, '<span class="ph">&lt;$1&gt;</span>');
+    return `<div class="ln run" data-c="${esc(cmd)}"><span class="pr">$</span><span>${html}${com ? `<span class="c2">${esc(com)}</span>` : ''}</span><span class="cp">copier</span></div>`;
+  }).join('') + '</div>';
+}
+
+function mark(title, why) {
+  if (!why || !why.size) return esc(title);
+  return title.split(/(\s+)/).map(w => {
+    const t = Search.terms(w.replace(/^[«“"(]+|[»”"),.:;!?]+$/g, ''));
+    return t.length && t.some(x => why.has(x)) ? `<mark>${esc(w)}</mark>` : esc(w);
+  }).join('');
+}
+
+function caseHTML(c, opt = {}) {
+  const K = CATS[c.c], open = openSet.has(c.id);
+  return `<article class="case c-${K.c} ${open ? 'open' : ''}" id="cas-${c.id}" data-id="${c.id}">
+    <button class="head" aria-expanded="${open}"><div class="ttl"><h3>${mark(c.t, opt.why)}</h3>
+      <div class="meta"><span class="tag"><span class="dot"></span>${esc(K.n)}</span><span class="tag risk-${c.l}" title="${esc(RISK_TIP[c.l])}">${RISK[c.l]}</span>${c.cmds.slice(0, 4).map(x => `<span class="tag cmd">git ${esc(x)}</span>`).join('')}</div></div>
+      ${opt.score !== undefined ? `<div class="score" title="pertinence"><i style="width:${Math.round(opt.score * 100)}%"></i></div>` : ''}
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="body">
+      <p>${c.d}</p>
+      ${solution(c.s)}
+      ${c.w ? `<div class="warn">⚠️ ${c.w}</div>` : ''}
+      ${c.see && c.see.length ? `<div class="see">Voir aussi ${c.see.filter(id => BYID[id]).map(id => `<a href="#cas/${id}">${esc(BYID[id].t)}</a>`).join('')}</div>` : ''}
+      <div class="actions"><button data-act="link">🔗 Copier le lien vers ce cas</button></div>
+    </div></article>`;
+}
+
+/* ---------- vue Situations ---------- */
+function renderCases() {
+  const q = input.value.trim();
+  $('#sbox').classList.toggle('has', !!q);
+  const counts = {}; CAS.forEach(c => counts[c.c] = (counts[c.c] || 0) + 1);
+  const legend = q ? '' : `<div class="legend"><span><b class="tag risk-0">Sans risque</b> rien n'est perdu ni réécrit</span><span><b class="tag risk-1">Attention</b> réécrit des commits pas encore partagés</span><span><b class="tag risk-2">Destructif</b> peut perdre du travail ou réécrire l'historique partagé</span></div>`;
+  const filters = `<div class="filters"><button class="chip ${!cat ? 'on' : ''}" data-cat="">Toutes <span class="n">${CAS.length}</span></button>${Object.entries(CATS).map(([k, v]) => `<button class="chip c-${v.c} ${cat === k ? 'on' : ''}" data-cat="${k}"><span class="dot"></span>${esc(v.n)} <span class="n">${counts[k] || 0}</span></button>`).join('')}</div>`+ legend;
+  let html = filters;
+  if (q) {
+    const r = Search.query(q), res = r.results.filter(x => !cat || x.it.c === cat);
+    const nq = Search.norm(q).trim(), one = /^[a-z-]+$/.test(nq) ? [nq] : [];
+    const cmdHits = [...nq.matchAll(/\bgit\s+([a-z][a-z-]*)/g)].map(m => m[1]).concat(one).filter(w => CMDS[w] && USES[w].length);
+    if (cmdHits.length) html += `<div class="cmdbar"><span>Commande${cmdHits.length > 1 ? 's' : ''} :</span>${[...new Set(cmdHits)].map(w => `<a class="chip" href="#cmd/${w}">git ${esc(w)} <span class="n">${USES[w].length} cas</span></a>`).join('')}</div>`;
+    if (!res.length) html += `<div class="empty"><b>Aucun cas ne correspond.</b>Essaie avec d'autres mots : « annuler », « branche », « conflit », « push refusé »… ou parcours les catégories ci-dessus.</div>`;
+    else {
+      const top = res[0].score;
+      if (!openSet.size || !res.some(x => openSet.has(x.it.id))) { openSet.clear(); openSet.add(res[0].it.id); }
+      html += `<p class="info">${res.length} cas pour « ${esc(q)} »${r.unknown && r.unknown.length ? ` <span class="why">· mots non reconnus : ${r.unknown.map(esc).join(', ')}</span>` : ''}</p>`;
+      html += res.slice(0, 25).map(x => caseHTML(x.it, { why: x.why, score: x.score / top })).join('');
+    }
+    $('#cnt').textContent = `${res.length} résultat${res.length > 1 ? 's' : ''}`;
+  } else {
+    const list = CAS.filter(c => !cat || c.c === cat);
+    for (const [k, v] of Object.entries(CATS)) {
+      const g = list.filter(c => c.c === k); if (!g.length) continue;
+      html += `<div class="grp c-${v.c}"><span class="dot"></span>${esc(v.n)}</div>` + g.map(c => caseHTML(c)).join('');
+    }
+    $('#cnt').textContent = `${CAS.length} cas · ${Object.keys(CMDS).length} commandes`;
+  }
+  app.innerHTML = html;
+}
+
+/* ---------- vue Par commande ---------- */
+function renderCmds(focus) {
+  const q = Search.norm(input.value.trim());
+  $('#sbox').classList.toggle('has', !!q);
+  let keys = Object.keys(CMDS).filter(k => USES[k].length);
+  if (q) {
+    const words = q.split(/[^a-z0-9-]+/).filter(w => w && w !== 'git');
+    keys = keys.filter(k => words.every(w => k.includes(w) || Search.norm(CMDS[k]).includes(w) || USES[k].some(c => Search.norm(c.t).includes(w))));
+  }
+  $('#cnt').textContent = `${keys.length} commande${keys.length > 1 ? 's' : ''}`;
+  app.innerHTML = keys.length ? `<p class="info">Chaque commande avec les situations où elle sert. Tape un nom de commande ou un mot dans la recherche pour filtrer.</p><div class="cmdgrid">${keys.map(k => {
+    const u = USES[k], ex = u.map(c => c.s.split('\n').find(l => new RegExp('git\\s+(?:-[a-z]\\s+)?' + k + '\\b').test(l))).map(l => l.replace(/\s{2,}#.*$/, '').trim());
+    return `<div class="cmdcard ${focus === k ? 'hl' : ''}" id="cmd-${k}"><h3><span class="g">git</span> ${esc(k)}</h3><p>${esc(CMDS[k])}</p><ul>${u.map((c, i) => `<li${i >= 5 ? ' hidden' : ''}><a href="#cas/${c.id}">${esc(c.t)}</a><br><code>${esc(ex[i])}</code></li>`).join('')}</ul>${u.length > 5 ? `<button class="more">+ ${u.length - 5} autres situations</button>` : ''}</div>`;
+  }).join('')}</div>` : `<div class="empty"><b>Aucune commande ne correspond.</b>Efface la recherche pour voir les ${Object.keys(CMDS).length} commandes.</div>`;
+}
+
+function render(focus) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === view));
+  view === 'cas' ? renderCases() : renderCmds(focus);
+}
+function run() {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    openSet.clear();
+    render();
+    const q = input.value.trim();
+    history.replaceState(null, '', q ? '#q/' + encodeURIComponent(q) : location.pathname + location.search);
+  }, 110);
+}
+
+/* ---------- événements ---------- */
+input.addEventListener('input', run);
+input.addEventListener('keydown', e => { if (e.key === 'Escape') { input.value = ''; run(); } });
+$('#clr').onclick = () => { input.value = ''; run(); input.focus(); };
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { view = t.dataset.v; render(); });
+document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); input.select(); } });
+
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1400); };
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); return ok; }
+}
+
+app.addEventListener('click', async e => {
+  const chip = e.target.closest('[data-cat]');
+  if (chip) { cat = chip.dataset.cat || null; render(); return; }
+  const head = e.target.closest('.case > .head');
+  if (head) { const a = head.parentElement, id = a.dataset.id; openSet.has(id) ? openSet.delete(id) : openSet.add(id); a.classList.toggle('open'); head.setAttribute('aria-expanded', a.classList.contains('open')); return; }
+  const ln = e.target.closest('.ln.run');
+  if (ln) { if (await copy(ln.dataset.c)) { ln.classList.add('done'); ln.querySelector('.cp').textContent = 'copié ✓'; toast('Commande copiée'); setTimeout(() => { ln.classList.remove('done'); ln.querySelector('.cp').textContent = 'copier'; }, 1500); } return; }
+  const act = e.target.closest('[data-act="link"]');
+  if (act) { const id = act.closest('.case').dataset.id; if (await copy(location.href.split('#')[0] + '#cas/' + id)) toast('Lien copié'); return; }
+  const more = e.target.closest('.more');
+  if (more) { more.parentElement.querySelectorAll('li[hidden]').forEach(li => li.hidden = false); more.remove(); }
+});
+
+/* liens #cas/id, #cmd/nom, #q/recherche */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('cas/') && BYID[h.slice(4)]) {
+    const id = h.slice(4); view = 'cas'; input.value = ''; cat = null; openSet.clear(); openSet.add(id); render();
+    const el = document.getElementById('cas-' + id); if (el) el.scrollIntoView({ block: 'start' });
+  } else if (h.startsWith('cmd/') && CMDS[h.slice(4)]) {
+    view = 'cmd'; input.value = ''; render(h.slice(4));
+    const el = document.getElementById('cmd-' + h.slice(4)); if (el) el.scrollIntoView({ block: 'start' });
+  } else if (h.startsWith('q/')) { view = 'cas'; input.value = h.slice(2); render(); }
+  else render();
+}
+window.addEventListener('hashchange', route);
+route();
+
+</script>
+<script src="../scripts/revision.js"></script>
+</body>
+</html>

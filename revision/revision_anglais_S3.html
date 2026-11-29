@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="icon" type="image/png" href="../styles/favicon.png">
+<script src="../scripts/theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision – Anglais</title>
+<style>
+:root{
+  --bg:var(--r-bg);--card:var(--r-surface);--ink:var(--r-text);--muted:var(--r-text-2);--line:var(--r-border);
+  --accent:var(--r-accent);--accent-soft:var(--r-accent-soft);--red:var(--r-red);--red-soft:var(--r-red-soft);
+  --ok:var(--r-green);--ok-soft:var(--r-green-soft);--ko:var(--r-red);--ko-soft:var(--r-red-soft);--warn:var(--r-amber);--warn-soft:var(--r-amber-soft);
+  --radius:var(--r-radius);--shadow:var(--r-shadow);--on-accent:var(--r-on-accent);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1100px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.1rem;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.flag{display:inline-block;width:28px;height:18px;border-radius:3px;overflow:hidden;border:1px solid var(--line);line-height:0}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.tabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:8px 12px;border-radius:9px;cursor:pointer}
+nav.tabs button:hover{background:var(--accent-soft);color:var(--ink)}
+nav.tabs button.active{background:var(--accent);color:var(--on-accent)}
+.back{font-size:.85rem;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:24px 18px 80px}
+section.page{display:none}
+section.page.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:1.9rem;margin:.2em 0 .3em}
+h2{font-size:1.35rem;margin:1.6em 0 .6em}
+h3{font-size:1.1rem;margin:1.2em 0 .5em}
+.lead{color:var(--muted);max-width:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.home-card{cursor:pointer;transition:transform .15s,border-color .15s}
+.home-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.home-card .ico{font-size:1.7rem}
+.home-card h3{margin:.3em 0}
+.home-card p{color:var(--muted);margin:.2em 0 .8em;font-size:.93rem}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.small{font-size:.85rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.tip{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 14px;border-radius:8px;margin:12px 0}
+.info{background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:8px;margin:12px 0}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.subnav a{font-size:.88rem;text-decoration:none;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.subnav a:hover{border-color:var(--accent);color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tbl-wrap{overflow-x:auto}
+button.btn{font:inherit;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);padding:8px 16px;border-radius:10px;cursor:pointer}
+button.btn:hover{filter:brightness(1.08)}
+button.btn.ghost{background:transparent;color:var(--accent)}
+button.btn.ghost:hover{background:var(--accent-soft)}
+button.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* Oraux */
+.oral-card{cursor:pointer;position:relative}
+.oral-card .num{font-size:.75rem;font-weight:800;color:var(--red);letter-spacing:.08em}
+.oral-card h3{margin:.25em 0 .3em}
+.oral-card p{margin:0;color:var(--muted);font-size:.9rem}
+.oral-card.open{border-color:var(--accent);outline:2px solid var(--accent-soft)}
+#oral-detail{margin-top:16px}
+.oral-detail h2{margin-top:0}
+.plan{counter-reset:p;list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+.plan li{background:var(--accent-soft);color:var(--accent);padding:4px 12px;border-radius:99px;font-weight:600;font-size:.9rem}
+.plan li::before{counter-increment:p;content:counter(p) ". "}
+.keypoints{margin:6px 0;padding-left:20px}
+.keypoints li{margin:3px 0}
+.figs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.fig{background:var(--red-soft);border-radius:10px;padding:8px 12px;min-width:110px}
+.fig b{display:block;font-size:1.15rem;color:var(--red)}
+.fig span{font-size:.82rem;color:var(--muted)}
+.vocab{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:6px}
+.vocab div{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.9rem}
+.vocab b{color:var(--accent)}
+/* Quiz */
+.quiz{min-height:180px}
+.quiz-head{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.qprogress{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.qprogress div{height:100%;background:var(--accent);transition:width .3s}
+.q{font-size:1.12rem;font-weight:600;margin:0 0 12px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.opt{font:inherit;text-align:left;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ko{border-color:var(--ko);background:var(--ko-soft)}
+.opt.ok::after{content:" ✓";color:var(--ok);font-weight:700}
+.opt.ko::after{content:" ✗";color:var(--ko);font-weight:700}
+.fb{margin-top:12px}
+.fb .msg{padding:10px 14px;border-radius:10px;margin-bottom:10px}
+.fb .msg.ok{background:var(--ok-soft);color:var(--ok)}
+.fb .msg.ko{background:var(--ko-soft);color:var(--ko)}
+.fb .msg p{margin:.3em 0 0;color:var(--ink)}
+.end{text-align:center;padding:10px 0}
+.end .big{font-size:2.4rem;font-weight:800;color:var(--accent)}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cats .opt{flex:1 1 140px;text-align:center;font-weight:600}
+.cats.mdh .opt{font-size:1.15rem;flex:1 1 120px;padding:14px}
+.mdh-make{--c:var(--r-blue)}.mdh-do{--c:var(--r-red)}.mdh-have{--c:var(--r-green)}
+.prompt-big{font-size:1.4rem;font-weight:700;text-align:center;margin:8px 0 16px}
+.prompt-big .gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--accent);margin:0 6px}
+/* Gap fill */
+.gaps{counter-reset:g;display:grid;gap:10px}
+.gapline{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.gapline::before{counter-increment:g;content:counter(g) ".";font-weight:700;color:var(--muted);margin-right:6px}
+.gapline input{font:inherit;padding:4px 8px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:150px}
+.gapline input:focus{outline:none;border-color:var(--accent)}
+.gapline input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.gapline input.ko{border-color:var(--ko);background:var(--ko-soft)}
+.gapline .hint{font-size:.8rem;color:var(--muted);margin-left:6px}
+.gapline .corr{display:block;font-size:.88rem;margin-top:4px}
+/* Flashcards */
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.fc{width:100%;max-width:520px;height:200px;perspective:1000px;cursor:pointer}
+.fc-in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc-front{background:var(--card)}
+.fc-back{background:var(--accent);color:var(--on-accent);transform:rotateY(180deg)}
+.fc-face .lab{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-bottom:8px}
+.fc-face .txt{font-size:1.4rem;font-weight:700}
+.fc-face .sub{font-size:.9rem;opacity:.85;margin-top:8px}
+/* Lessons */
+.lw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.lw{border-top:4px solid var(--c,var(--accent))}
+.lw h3{margin:0 0 4px;color:var(--c,var(--accent))}
+.lw .fr{font-size:.82rem;color:var(--muted);margin-bottom:8px}
+.lw ul{margin:0;padding-left:18px}
+.lw li{margin:3px 0;font-size:.93rem}
+.lw li i{color:var(--muted)}
+.trap{border-left:4px solid var(--red);background:var(--red-soft);padding:10px 14px;border-radius:8px;margin:8px 0}
+.trap b{color:var(--red)}
+.ex{font-style:italic;color:var(--muted)}
+.ex b{font-style:normal;color:var(--ink)}
+.coll{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.coll span{font-size:.88rem;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+/* Listening */
+.lt-card{cursor:pointer}
+.lt-card h3{margin:.3em 0}
+.lt-card p{margin:0;color:var(--muted);font-size:.9rem}
+.player{position:sticky;top:64px;z-index:10;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow);margin:12px 0}
+.player select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:220px}
+.player .status{font-size:.85rem;color:var(--muted);margin-left:auto}
+.transcript{line-height:1.8}
+.transcript.hidden .tx{filter:blur(6px);user-select:none}
+.transcript .s{cursor:pointer;border-radius:4px;transition:background .15s}
+.transcript .s:hover{background:var(--accent-soft)}
+.transcript .s.cur{background:var(--warn-soft);box-shadow:0 0 0 2px var(--warn-soft)}
+.sheet{display:grid;gap:14px}
+.sq{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.sq .q{font-size:1rem;margin-bottom:8px}
+.sq .opts{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.sq .expl{display:none;margin-top:8px;font-size:.9rem;padding:8px 10px;border-radius:8px;background:var(--bg)}
+.sq.checked .expl{display:block}
+.sq.checked .expl:empty{display:none}
+[id]{scroll-margin-top:84px}
+.sources{font-size:.85rem;color:var(--muted)}
+.sources a{word-break:break-word}
+.hidden-el{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:30px 0}
+@media (max-width:640px){
+  h1{font-size:1.5rem}
+  nav.tabs{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  nav.tabs button{white-space:nowrap}
+  .player{top:100px}
+  .fc{height:180px}
+}
+</style>
+<link rel="stylesheet" href="../styles/revision.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#accueil" data-go="accueil"><span class="flag"><svg viewBox="0 0 60 30" width="28" height="18" preserveAspectRatio="none"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" stroke="#C8102E" stroke-width="2"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></span>Anglais</a>
+    <a class="back" href="index.html">← Toutes les révisions</a>
+    <nav class="tabs" id="tabs">
+      <button data-go="accueil">Accueil</button>
+      <button data-go="oraux">Notes d'oraux</button>
+      <button data-go="linking">Linking words</button>
+      <button data-go="mdh">Make / Do / Have</button>
+      <button data-go="listening">Compréhension orale</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= ACCUEIL ================= -->
+<section class="page" id="accueil">
+  <h1>Révision d'anglais</h1>
+  <p class="lead">Notes des oraux sur la tech, connecteurs logiques, <i>make / do / have</i> et compréhension orale niveau B1 à partir de vrais articles d'actualité informatique. Ta progression est enregistrée dans ce navigateur.</p>
+  <div class="grid g4" id="home-cards" style="margin-top:18px"></div>
+  <div class="tip" style="margin-top:22px"><b>Méthode conseillée :</b> lis la leçon, fais le quiz, puis clique sur « Revoir mes erreurs » jusqu'à 100 %. Termine par les flashcards la veille de l'épreuve.</div>
+</section>
+
+<!-- ================= ORAUX ================= -->
+<section class="page" id="oraux">
+  <h1>Notes d'oraux</h1>
+  <p class="lead">Les 8 présentations orales, remises au propre : plan, idées clés, chiffres à retenir et vocabulaire. Clique sur un oral pour l'ouvrir.</p>
+  <div class="subnav">
+    <a href="#oraux-liste">Les 8 oraux</a><a href="#oraux-quiz">Quiz</a><a href="#oraux-fc">Flashcards vocabulaire</a><a href="#oraux-phrases">Phrases utiles pour un oral</a>
+  </div>
+  <div id="oraux-liste" class="grid g4" style="margin-top:12px"></div>
+  <div id="oral-detail"></div>
+
+  <h2 id="oraux-quiz">Quiz : as-tu retenu les oraux ?</h2>
+  <div class="card"><div class="quiz" id="quiz-oraux"></div></div>
+
+  <h2 id="oraux-fc">Flashcards : vocabulaire des oraux</h2>
+  <div class="card"><div id="fc-oraux"></div></div>
+
+  <h2 id="oraux-phrases">Phrases utiles pour présenter un oral</h2>
+  <div class="grid g2" id="phrases"></div>
+</section>
+
+<!-- ================= LINKING WORDS ================= -->
+<section class="page" id="linking">
+  <h1>Linking words</h1>
+  <p class="lead">Les connecteurs logiques structurent un texte ou un oral. L'important n'est pas seulement le sens : c'est aussi <b>ce qui vient après</b> (une proposition avec sujet + verbe, ou un nom / un -ing).</p>
+  <div class="subnav">
+    <a href="#lw-cours">Cours</a><a href="#lw-pieges">Pièges</a><a href="#lw-classer">Classer</a><a href="#lw-quiz">Quiz</a><a href="#lw-gap">Texte à trous</a><a href="#lw-fc">Flashcards</a>
+  </div>
+
+  <h2 id="lw-cours">Le cours, par fonction</h2>
+  <div class="lw-grid" id="lw-lesson"></div>
+
+  <h2 id="lw-pieges">Les pièges à connaître</h2>
+  <div class="card">
+    <div class="tbl-wrap"><table>
+      <tr><th>Suivi d'une proposition (sujet + verbe)</th><th>Suivi d'un nom ou d'un -ing</th></tr>
+      <tr><td><b>although / even though</b> the app is free</td><td><b>despite / in spite of</b> the price · <b>despite</b> being free</td></tr>
+      <tr><td><b>because / since / as</b> the server crashed</td><td><b>because of / due to</b> a server crash</td></tr>
+      <tr><td><b>so that</b> users can log in faster</td><td><b>in order to / so as to</b> + verbe base : in order to <b>save</b> time</td></tr>
+      <tr><td><b>while / whereas</b> I prefer Linux</td><td><b>unlike</b> Windows, Linux is free</td></tr>
+    </table></div>
+    <div class="trap"><b>Despite of</b> n'existe pas. On dit <b>despite</b> ou <b>in spite of</b>.</div>
+    <div class="trap"><b>However</b> ne relie pas deux propositions comme « mais ». On l'écrit en début de phrase (ou après un point-virgule), suivi d'une virgule : <span class="ex">The app is fast<b>. However,</b> it crashes a lot.</span></div>
+    <div class="trap">Faux amis : <b>eventually</b> = finalement, au bout du compte (≠ éventuellement = <i>possibly</i>). <b>Actually</b> = en fait (≠ actuellement = <i>currently / now</i>).</div>
+    <div class="trap"><b>Since</b> a deux sens : « puisque » (cause) et « depuis » (temps). <b>As</b> peut vouloir dire « comme / puisque » ou « pendant que ».</div>
+    <div class="trap"><b>Unless</b> = if… not. Pas de négation après : <span class="ex">You can't log in <b>unless you verify</b> your email.</span> (et non <i>unless you don't verify</i>)</div>
+  </div>
+
+  <h2 id="lw-classer">Exercice 1 : classe chaque connecteur</h2>
+  <div class="card"><div class="quiz" id="sort-lw"></div></div>
+
+  <h2 id="lw-quiz">Exercice 2 : choisis le bon connecteur</h2>
+  <div class="card"><div class="quiz" id="quiz-lw"></div></div>
+
+  <h2 id="lw-gap">Exercice 3 : complète (réponse tapée)</h2>
+  <div class="card"><div id="gap-lw"></div></div>
+
+  <h2 id="lw-fc">Flashcards : français → anglais</h2>
+  <div class="card"><div id="fc-lw"></div></div>
+</section>
+
+<!-- ================= MAKE DO HAVE ================= -->
+<section class="page" id="mdh">
+  <h1>Make, do or have?</h1>
+  <p class="lead">En français, on dit presque tout avec « faire ». En anglais, il faut choisir : <b>make</b>, <b>do</b>, <b>have</b>… ou un tout autre verbe. Beaucoup d'expressions s'apprennent par cœur (ce sont des <i>collocations</i>), mais il y a des tendances.</p>
+  <div class="subnav">
+    <a href="#mdh-cours">Cours</a><a href="#mdh-tri">Make, do ou have ?</a><a href="#mdh-gap">Conjugue</a><a href="#mdh-faire">Pièges de « faire »</a><a href="#mdh-caus">Causatif</a><a href="#mdh-fc">Flashcards</a>
+  </div>
+
+  <h2 id="mdh-cours">Le cours</h2>
+  <div class="lw-grid">
+    <div class="card lw" style="--c:var(--r-blue)">
+      <h3>MAKE</h3><div class="fr">créer, fabriquer, produire un résultat</div>
+      <p class="small">On <i>fabrique</i> quelque chose qui n'existait pas avant : un objet, une décision, un bruit, de l'argent.</p>
+      <div class="coll"><span>a decision</span><span>a mistake</span><span>money</span><span>a profit</span><span>progress</span><span>an effort</span><span>a choice</span><span>a plan</span><span>a list</span><span>a phone call</span><span>an appointment</span><span>a suggestion</span><span>a complaint</span><span>a promise</span><span>an excuse</span><span>friends</span><span>noise</span><span>a difference</span><span>sense</span><span>sure</span><span>a cake</span></div>
+      <p class="ex" style="margin-top:10px">We <b>made a decision</b> to rewrite the code in C++.</p>
+    </div>
+    <div class="card lw" style="--c:var(--r-red)">
+      <h3>DO</h3><div class="fr">activités, tâches, travail, actions vagues</div>
+      <p class="small">On <i>effectue</i> une activité ou une tâche (souvent répétée), sans produire d'objet. Aussi pour les mots vagues : <i>something, nothing, anything</i>.</p>
+      <div class="coll"><span>homework</span><span>the dishes</span><span>the housework</span><span>the laundry</span><span>the shopping</span><span>research</span><span>a course</span><span>a job</span><span>business</span><span>exercise</span><span>your best</span><span>sb a favour</span><span>damage</span><span>harm</span><span>good</span><span>well / badly</span><span>a search</span><span>your hair</span><span>nothing</span></div>
+      <p class="ex" style="margin-top:10px">I'm <b>doing research</b> on quantum computing.</p>
+    </div>
+    <div class="card lw" style="--c:var(--r-green)">
+      <h3>HAVE</h3><div class="fr">repas, expériences, moments, possession</div>
+      <p class="small">On <i>vit</i> un moment ou une expérience : repas, pause, réunion, conversation, problème, idée.</p>
+      <div class="coll"><span>breakfast / lunch / dinner</span><span>a coffee</span><span>a shower</span><span>a break</span><span>a rest</span><span>a nap</span><span>a meeting</span><span>a chat</span><span>a word with sb</span><span>an argument</span><span>a party</span><span>fun</span><span>a good time</span><span>a look</span><span>a try / a go</span><span>a problem</span><span>an idea</span><span>a dream</span><span>a cold</span></div>
+      <p class="ex" style="margin-top:10px">Let's <b>have a look</b> at the error log.</p>
+    </div>
+  </div>
+  <div class="info"><b>Astuce :</b> si tu peux répondre à « Qu'est-ce que tu as fabriqué ? », c'est souvent <b>make</b>. Si c'est « Qu'est-ce que tu as fait comme activité ? », c'est souvent <b>do</b>. Si c'est un moment qu'on vit ou un repas, c'est <b>have</b>.</div>
+
+  <h3 id="mdh-caus-cours">Le causatif : faire faire quelque chose</h3>
+  <div class="card">
+    <div class="tbl-wrap"><table>
+      <tr><th>Structure</th><th>Sens</th><th>Exemple</th></tr>
+      <tr><td><b>make</b> sb <b>do</b> sth</td><td>obliger, forcer (verbe base, sans <i>to</i>)</td><td class="ex">The app <b>makes you watch</b> an ad.</td></tr>
+      <tr><td><b>be made to do</b> sth</td><td>passif de <i>make</i> → <b>to</b> réapparaît</td><td class="ex">We <b>were made to turn off</b> our phones.</td></tr>
+      <tr><td><b>have</b> sb <b>do</b> sth</td><td>demander à qqn de faire (souvent un professionnel)</td><td class="ex">I <b>had the technician check</b> my PC.</td></tr>
+      <tr><td><b>have</b> sth <b>done</b></td><td>faire faire par quelqu'un d'autre (participe passé)</td><td class="ex">I <b>had my screen repaired</b>.</td></tr>
+      <tr><td><b>get</b> sth <b>done</b></td><td>pareil, plus familier</td><td class="ex">We <b>got our website redesigned</b>.</td></tr>
+      <tr><td><b>get</b> sb <b>to do</b> sth</td><td>convaincre qqn de faire (avec <i>to</i>)</td><td class="ex">I <b>got my brother to install</b> Linux.</td></tr>
+      <tr><td><b>let</b> sb <b>do</b> sth</td><td>laisser, permettre (sans <i>to</i>)</td><td class="ex">My parents <b>let me play</b> online.</td></tr>
+    </table></div>
+  </div>
+
+  <h2 id="mdh-tri">Exercice 1 : make, do ou have ?</h2>
+  <div class="card"><div class="quiz" id="sort-mdh"></div></div>
+
+  <h2 id="mdh-gap">Exercice 2 : complète avec la bonne forme</h2>
+  <p class="small">Conjugue le verbe (made, did, done, had, having…).</p>
+  <div class="card"><div id="gap-mdh"></div></div>
+
+  <h2 id="mdh-faire">Exercice 3 : quand « faire » n'est ni make ni do</h2>
+  <div class="card"><div class="quiz" id="quiz-faire"></div></div>
+
+  <h2 id="mdh-caus">Exercice 4 : le causatif</h2>
+  <div class="card"><div class="quiz" id="quiz-caus"></div></div>
+
+  <h2 id="mdh-fc">Flashcards : collocations</h2>
+  <div class="card"><div id="fc-mdh"></div></div>
+</section>
+
+<!-- ================= LISTENING ================= -->
+<section class="page" id="listening">
+  <h1>Compréhension orale B1</h1>
+  <p class="lead">Six textes sur l'actualité informatique, adaptés au niveau B1 à partir de vrais articles (sources en bas de chaque texte). Le texte est lu par la synthèse vocale de ton navigateur.</p>
+  <div class="tip"><b>Comment s'entraîner :</b> 1) lis les questions ; 2) écoute une fois sans la transcription ; 3) réponds ; 4) réécoute (à vitesse réduite si besoin) ; 5) vérifie, puis affiche la transcription. Clique sur une phrase de la transcription pour la réécouter seule.</div>
+  <div id="tts-warning" class="trap hidden-el">Ton navigateur ne propose pas de synthèse vocale. Utilise Chrome ou Edge, ou lis la transcription.</div>
+  <div id="lt-list" class="grid g3" style="margin-top:12px"></div>
+  <div id="lt-view"></div>
+</section>
+</main>
+<footer>Révision d'anglais · progression enregistrée localement dans ton navigateur · <a href="#" id="reset-progress">réinitialiser</a></footer>
+
+<script>
+/* =========================================================
+   UTILITAIRES
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;:]+$/g, "").replace(/\s+/g, " ").trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const STORE_KEY = "revision-anglais-v1";
+const store = {
+  all() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } },
+  save(id, score, total) {
+    try {
+      const d = this.all(); const pct = total ? Math.round(score / total * 100) : 0;
+      if (!d[id] || pct > d[id]) d[id] = pct;
+      localStorage.setItem(STORE_KEY, JSON.stringify(d));
+    } catch (e) {}
+    renderHome();
+  },
+  get(k, def) { try { const v = localStorage.getItem(STORE_KEY + ":" + k); return v === null ? def : v; } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem(STORE_KEY + ":" + k, v); } catch (e) {} },
+  reset() { try { Object.keys(localStorage).filter(k => k.startsWith(STORE_KEY)).forEach(k => localStorage.removeItem(k)); } catch (e) {} renderHome(); }
+};
+
+/* =========================================================
+   MOTEUR QUIZ (QCM une question à la fois)
+   q = { q: question, a: bonne réponse, o: [options dont a], e: explication }
+   ========================================================= */
+function quiz(el, id, questions, opts = {}) {
+  let pool, i, score, wrong;
+  const cls = opts.catClass || "";
+  function start(list) { pool = opts.ordered ? list.slice() : shuffle(list.slice()); i = 0; score = 0; wrong = []; show(); }
+  function show() {
+    if (i >= pool.length) return end();
+    const q = pool[i];
+    const options = opts.fixedOptions ? opts.fixedOptions.slice() : (q.keep ? q.o.slice() : shuffle(q.o.slice()));
+    el.innerHTML = `<div class="quiz-head"><span>Question ${i + 1} / ${pool.length}</span><span>Score : ${score}</span></div>
+      <div class="qprogress"><div style="width:${i / pool.length * 100}%"></div></div>
+      ${opts.big ? `<div class="prompt-big">${q.q}</div>` : `<p class="q">${q.q}</p>`}
+      <div class="${opts.fixedOptions ? "cats " + cls : "opts"}"></div><div class="fb"></div>`;
+    const box = el.querySelector(opts.fixedOptions ? ".cats" : ".opts");
+    options.forEach(o => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.innerHTML = o; b.dataset.v = o;
+      b.onclick = () => answer(o);
+      box.appendChild(b);
+    });
+  }
+  function answer(o) {
+    const q = pool[i]; const ok = o === q.a;
+    if (ok) score++; else wrong.push(q);
+    $$(".opt", el).forEach(b => {
+      b.disabled = true;
+      if (b.dataset.v === q.a) b.classList.add("ok");
+      else if (b.dataset.v === o) b.classList.add("ko");
+    });
+    const fb = el.querySelector(".fb");
+    fb.innerHTML = `<div class="msg ${ok ? "ok" : "ko"}"><b>${ok ? "✓ Correct !" : "✗ Réponse : " + q.a}</b>${q.e ? `<p>${q.e}</p>` : ""}</div>
+      <button class="btn">${i + 1 < pool.length ? "Question suivante →" : "Voir mon score"}</button>`;
+    const nb = fb.querySelector("button"); nb.onclick = () => { i++; show(); }; nb.focus({ preventScroll: true });
+  }
+  function end() {
+    const pct = Math.round(score / pool.length * 100);
+    if (!opts.isRetry) store.save(id, score, pool.length);
+    el.innerHTML = `<div class="end"><div class="big">${score} / ${pool.length}</div>
+      <p>${pct === 100 ? "Parfait !" : pct >= 70 ? "Bien joué, encore un petit effort." : "Relis le cours et retente."}</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn" data-a="restart">Recommencer</button>
+        ${wrong.length ? `<button class="btn ghost" data-a="retry">Revoir mes erreurs (${wrong.length})</button>` : ""}
+      </div></div>`;
+    el.querySelector('[data-a="restart"]').onclick = () => { opts.isRetry = false; start(questions); };
+    const r = el.querySelector('[data-a="retry"]');
+    if (r) r.onclick = () => { const w = wrong.slice(); opts.isRetry = true; start(w); };
+  }
+  start(questions);
+}
+
+/* =========================================================
+   MOTEUR TEXTE À TROUS (réponses tapées)
+   item = { s: "phrase avec ___", a: [réponses acceptées], h: indice, e: explication }
+   ========================================================= */
+function gapFill(el, id, items) {
+  function render() {
+    el.innerHTML = `<div class="gaps">${items.map((it, k) => {
+      const [b, af] = it.s.split("___");
+      return `<div class="gapline" data-k="${k}">${b}<input type="text" autocomplete="off" spellcheck="false" aria-label="réponse ${k + 1}">${af}${it.h ? `<span class="hint">(${it.h})</span>` : ""}<span class="corr"></span></div>`;
+    }).join("")}</div>
+    <div class="row" style="margin-top:14px"><button class="btn" data-a="check">Vérifier</button><button class="btn ghost" data-a="reset">Effacer</button><span class="small" data-a="score"></span></div>`;
+    $$("input", el).forEach((inp, k, all) => inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); (all[k + 1] || $('[data-a="check"]', el)).focus(); } }));
+    $('[data-a="check"]', el).onclick = check;
+    $('[data-a="reset"]', el).onclick = render;
+  }
+  function check() {
+    let score = 0;
+    $$(".gapline", el).forEach(line => {
+      const it = items[+line.dataset.k]; const inp = $("input", line); const v = norm(inp.value);
+      const ok = it.a.some(x => norm(x) === v);
+      inp.classList.toggle("ok", ok); inp.classList.toggle("ko", !ok);
+      if (ok) score++;
+      $(".corr", line).innerHTML = ok ? `<span style="color:var(--ok)">✓ ${it.e || ""}</span>` : `<span style="color:var(--ko)">✗ Réponse${it.a.length > 1 ? "s possibles" : ""} : <b>${it.a.join(" / ")}</b></span>${it.e ? " — " + it.e : ""}`;
+    });
+    $('[data-a="score"]', el).textContent = `Score : ${score} / ${items.length}`;
+    store.save(id, score, items.length);
+  }
+  render();
+}
+
+/* =========================================================
+   MOTEUR FLASHCARDS
+   card = { f: recto, b: verso, s: sous-texte verso (optionnel) }
+   ========================================================= */
+function flashcards(el, id, cards, labels = ["Français", "English"]) {
+  let deck, i, known, total;
+  function start() { cards.forEach(c => delete c._seen); deck = shuffle(cards.slice()); i = 0; known = 0; total = deck.length; show(); }
+  function show() {
+    if (i >= deck.length) {
+      store.save(id, known, total);
+      el.innerHTML = `<div class="end"><div class="big">${known} / ${total}</div><p>cartes sues du premier coup.</p><button class="btn">Recommencer</button></div>`;
+      el.querySelector("button").onclick = start; return;
+    }
+    const c = deck[i];
+    el.innerHTML = `<div class="fc-wrap">
+      <div class="small">Carte ${i + 1} / ${deck.length} · clique sur la carte pour la retourner</div>
+      <div class="fc" tabindex="0"><div class="fc-in">
+        <div class="fc-face fc-front"><div class="lab">${labels[0]}</div><div class="txt">${c.f}</div></div>
+        <div class="fc-face fc-back"><div class="lab">${labels[1]}</div><div class="txt">${c.b}</div>${c.s ? `<div class="sub">${c.s}</div>` : ""}</div>
+      </div></div>
+      <div class="row"><button class="btn ghost" data-a="no">✗ À revoir</button><button class="btn" data-a="yes">✓ Je savais</button></div></div>`;
+    const card = $(".fc", el);
+    const flip = () => card.classList.toggle("flip");
+    card.onclick = flip; card.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } };
+    $('[data-a="yes"]', el).onclick = () => { if (!c._seen) known++; i++; show(); };
+    $('[data-a="no"]', el).onclick = () => { c._seen = true; deck.push(c); i++; show(); };
+  }
+  cards.forEach(c => delete c._seen);
+  start();
+}
+
+/* =========================================================
+   MOTEUR FEUILLE DE QUESTIONS (toutes visibles, pour l'écoute)
+   ========================================================= */
+function sheet(el, id, questions) {
+  function render() {
+    el.innerHTML = `<div class="sheet">${questions.map((q, k) => `
+      <div class="sq" data-k="${k}"><p class="q">${k + 1}. ${q.q}</p>
+      <div class="opts">${(q.keep ? q.o : (q._o || (q._o = shuffle(q.o.slice())))).map(o => `<button class="opt" data-v="${esc(o)}">${o}</button>`).join("")}</div>
+      <div class="expl">${q.e || ""}</div></div>`).join("")}</div>
+      <div class="row" style="margin-top:14px"><button class="btn" data-a="check">Vérifier mes réponses</button><button class="btn ghost" data-a="reset">Recommencer</button><span class="small" data-a="score"></span></div>`;
+    $$(".sq", el).forEach(sq => $$(".opt", sq).forEach(b => b.onclick = () => {
+      if (sq.classList.contains("checked")) return;
+      $$(".opt", sq).forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+    }));
+    $('[data-a="check"]', el).onclick = check;
+    $('[data-a="reset"]', el).onclick = () => { questions.forEach(q => delete q._o); render(); };
+  }
+  function check() {
+    let score = 0;
+    $$(".sq", el).forEach(sq => {
+      const q = questions[+sq.dataset.k]; const sel = $(".opt.sel", sq);
+      sq.classList.add("checked");
+      $$(".opt", sq).forEach(b => {
+        b.disabled = true;
+        if (b.dataset.v === q.a) b.classList.add("ok");
+        else if (b === sel) b.classList.add("ko");
+      });
+      if (sel && sel.dataset.v === q.a) score++;
+    });
+    $('[data-a="score"]', el).textContent = `Score : ${score} / ${questions.length}`;
+    store.save(id, score, questions.length);
+  }
+  render();
+}
+
+/* =========================================================
+   DONNÉES : ORAUX
+   ========================================================= */
+const ORAUX = [
+  {
+    t: "Low tech vs high tech", short: "Peut-on faire plus simple ? Impact économique et écologique.",
+    plan: ["Can we make it simpler?", "Economic and ecological impact", "Chronology and perspectives"],
+    points: [
+      "<b>Low-tech design ≠ high-tech design</b>: low tech means simple, cheap, repairable objects that use few resources.",
+      "Low-tech examples: the <b>Norwegian haybox</b> (an insulated box that finishes cooking food without energy), a manual <b>coffee grinder</b>, <b>solid soap</b>.",
+      "“High tech” changes over time: the <b>steam locomotive</b> (early 1800s) and the <b>diesel locomotive</b> (1950s) were innovative technologies in their time.",
+      "Real high tech today: <b>smartphones, drones</b>, etc.",
+      "Environmental impact of high tech: <b>digital and physical hardware</b>, a share of <b>global greenhouse gas emissions</b>, and the need to <b>preserve resources</b> (metals, plastic).",
+      "Low tech: <b>less expensive</b>, <b>better for the local economy</b>.",
+      "High tech: <b>high market concentration</b> (a few big companies dominate)."
+    ],
+    figs: [],
+    vocab: [["haybox", "marmite norvégienne"], ["grinder", "moulin"], ["hardware", "matériel"], ["greenhouse gas emissions", "émissions de gaz à effet de serre"], ["to preserve resources", "préserver les ressources"], ["market concentration", "concentration du marché"], ["steam locomotive", "locomotive à vapeur"]]
+  },
+  {
+    t: "Streaming", short: "Économie, piratage et impact écologique du streaming.",
+    plan: ["Streaming and the economy", "Users' response: alternatives and piracy", "Streaming and ecology"],
+    points: [
+      "Benefits for users: <b>the whole catalogue</b>, on <b>the device of your choice</b>.",
+      "<b>Piracy</b>: many users turn to illegal alternatives such as <b>illegal IPTV</b>.",
+      "<b>Bandwidth</b>: streaming represents most of the world's internet traffic, <b>24 hours a day, 7 days a week</b>.",
+      "Solution for the environment: <b>decrease the image quality</b> (watch in lower resolution).",
+      "Conclusion: the debate between <b>illegal and legal streaming</b>."
+    ],
+    figs: [["17 %", "of French internet users use illegal IPTV"], ["≈ 80 %", "of global bandwidth used by streaming"]],
+    vocab: [["bandwidth", "bande passante"], ["piracy", "piratage"], ["device", "appareil"], ["subscription", "abonnement"], ["image quality / resolution", "qualité d'image / définition"], ["illegal IPTV", "IPTV illégale"]]
+  },
+  {
+    t: "War and technology", short: "Du passé au futur : drones, IA, lasers.",
+    plan: ["The past", "Today", "The future"],
+    points: [
+      "Humans have always developed physical weapons → the <b>industrialization of war</b>.",
+      "<b>1918–1939</b> was not a time of peace for research: intense <b>military research and development</b>.",
+      "<b>World War II</b> (1939–1945).",
+      "<b>Ukraine</b>: a huge number of <b>drones</b> → a modern turning point.",
+      "AI and civilian tech play a big role in war: <b>smartphones, commercial satellites</b>.",
+      "The future: <b>DragonFire</b>, a British laser <b>directed-energy weapon</b>; <b>drone swarms</b> controlled by AI; a growing <b>global military AI market</b>.",
+      "Pop culture: the first <b>Iron Man</b> movie (2008).",
+      "Conclusion: <b>humans are the problem</b>, not technology itself."
+    ],
+    figs: [["1918–1939", "intense military R&D"], ["1939–1945", "World War II"], ["2008", "first Iron Man movie"]],
+    vocab: [["warfare", "la guerre (art de)"], ["weapon", "arme"], ["directed-energy weapon", "arme à énergie dirigée"], ["drone swarm", "essaim de drones"], ["turning point", "tournant"], ["research and development (R&D)", "recherche et développement"]]
+  },
+  {
+    t: "Technology and agriculture", short: "De la charrue aux données : agriculture de précision.",
+    plan: ["Past: from plows to steel", "Present", "Future", "Conclusion"],
+    points: [
+      "Before code: <b>muscle and steel</b> — the primitive era, the <b>Industrial Revolution</b>, mechanisation in the late 20th century.",
+      "Present technologies: <b>GPS mapping</b>, <b>grid zoning</b> (a field divided into zones treated differently) → <b>precision agriculture</b>.",
+      "Future: <b>a greenhouse is a network</b> (connected sensors), <b>lidar pathfinding</b> for robots, <b>predicting the weather for one single farm</b>.",
+      "Agriculture produces huge amounts of data."
+    ],
+    figs: [["1 TB", "of data per 1 km²"]],
+    vocab: [["plow / plough", "charrue"], ["greenhouse", "serre"], ["field", "champ"], ["crops", "cultures, récoltes"], ["sensor", "capteur"], ["yield", "rendement"], ["pathfinding", "recherche de chemin"]]
+  },
+  {
+    t: "Do some tech companies have more power than some states?", short: "Pouvoir économique, politique et juridique des géants de la tech.",
+    plan: ["Economic", "Political", "Legal"],
+    points: [
+      "Hook: <b>Nvidia vs Germany</b> — the company's market value can be compared to the GDP of the whole country.",
+      "A <b>fairer comparison</b>: a company's <b>revenue</b> vs a state's <b>budget</b>.",
+      "Why does size matter? Companies can <b>hire, buy, invest and set standards</b>.",
+      "<b>Starlink and Ukraine</b>: SpaceX's satellite network; a decision about coverage near <b>Crimea</b> affected a Ukrainian operation.",
+      "Who controls the public space? Platforms' <b>terms of service</b>.",
+      "<b>Cambridge Analytica</b> (2018): the data of tens of millions of Facebook users.",
+      "Diplomacy and lobbying: <b>Denmark appointed an ambassador to the tech industry</b> (2017); the idea of a <b>Digital Geneva Convention</b>.",
+      "Legal: <b>states can still ban and control</b> companies → <b>influence is not sovereignty</b>.",
+      "Conclusion: are we entering a <b>technopolar world</b>?"
+    ],
+    figs: [["2017", "Denmark's tech ambassador"], ["2018", "Cambridge Analytica scandal"]],
+    vocab: [["revenue", "chiffre d'affaires"], ["GDP", "PIB"], ["market value", "capitalisation boursière"], ["sovereignty", "souveraineté"], ["terms of service", "conditions d'utilisation"], ["to set standards", "fixer les normes"], ["lobbying", "lobbying"]]
+  },
+  {
+    t: "Transhumanism", short: "Réparer avant d'augmenter : bénéfices et dangers.",
+    plan: ["The future is already arriving", "The benefits", "The dangers"],
+    points: [
+      "The future is already arriving <b>through repair</b>: <b>Neuralink</b> (brain implants), <b>bionic prosthetics</b>, <b>gene editing</b>.",
+      "<b>Repair comes before enhancement</b>.",
+      "Benefits: <b>reduce disease</b>, maybe <b>eradicate genetic diseases</b>.",
+      "Dangers: <b>the social divide</b> (who can pay for it?), <b>technological dependence</b>, <b>loss of humanity</b>.",
+      "Conclusion: a lot of benefits, if the risks are controlled."
+    ],
+    figs: [],
+    vocab: [["enhancement", "amélioration, augmentation"], ["bionic prosthetic", "prothèse bionique"], ["brain implant", "implant cérébral"], ["gene editing", "édition génétique"], ["to eradicate", "éradiquer"], ["social divide", "fracture sociale"]]
+  },
+  {
+    t: "Majorana 1: a new path to quantum computing", short: "La puce quantique topologique de Microsoft.",
+    plan: ["Why quantum computing matters", "Microsoft's bet: topology", "What would make it revolutionary?", "Competing interpretations"],
+    points: [
+      "<b>Bits and qubits</b>: a bit is 0 or 1, a qubit can be a combination of both.",
+      "<b>Noise is the main obstacle</b>: heat and stray (electromagnetic) fields cause errors.",
+      "Microsoft's different bet: <b>topology</b>, with <b>Majorana zero modes</b>. New <b>materials</b> make the approach possible.",
+      "What would make it revolutionary: <b>fewer qubits</b>, a <b>practical footprint</b>, <b>true scalability</b>. First practical test: <b>simulating molecules</b>.",
+      "Competing interpretations: <b>what is announced vs what still has to be proven</b>; milestones to watch.",
+      "Conclusion: <b>promising, not yet proven</b>. Topological qubits could be more stable by design, but results are still debated. Next steps: <b>independent replication</b> and <b>larger qubit arrays</b>."
+    ],
+    figs: [["2025", "Majorana 1 announced"]],
+    vocab: [["qubit", "bit quantique"], ["noise", "bruit (perturbations)"], ["stray field", "champ parasite"], ["scalability", "capacité à passer à l'échelle"], ["footprint", "encombrement, empreinte"], ["replication", "reproduction (d'une expérience)"], ["milestone", "étape clé"]]
+  },
+  {
+    t: "Tech addiction", short: "Dark patterns, scroll infini et régulation.",
+    plan: ["What are dark patterns?", "Why we keep scrolling", "Regulation", "Games that call us back", "What can we do?"],
+    points: [
+      "<b>Dark pattern</b>: a design choice that tricks or pressures us into doing something we might otherwise refuse.",
+      "“Just one message”…",
+      "Why we keep scrolling: <b>infinite scroll</b> (2006), autoplay (“What about one more?”), and <b>attention is valuable</b>: more time = more ads.",
+      "Regulation: <b>France</b> proposed a ban on social media for <b>under-15s</b>; <b>Australia</b> banned it for <b>under-16s</b>.",
+      "Games that call us back: <b>Clash Royale</b>, <b>Fortnite's battle pass</b>; Epic Games had to pay <b>$245 million</b> back to consumers.",
+      "What can we do? <b>Mute promo and reward notifications</b>."
+    ],
+    figs: [["4 h 48", "daily average reported by U.S. teens on 7 social platforms"], ["2006", "infinite scroll"], ["$245 M", "paid back to consumers (Fortnite)"]],
+    vocab: [["dark pattern", "interface trompeuse"], ["to scroll", "faire défiler"], ["infinite scroll", "défilement infini"], ["to mute", "couper le son, désactiver"], ["battle pass", "passe de combat"], ["to pay back / refund", "rembourser"], ["ban", "interdiction"]]
+  }
+];
+
+const QUIZ_ORAUX = [
+  { q: "Which object is an example of low tech in the oral “Low tech vs high tech”?", a: "A Norwegian haybox", o: ["A Norwegian haybox", "A drone", "A smartphone", "A diesel locomotive"], e: "Marmite norvégienne, moulin à café manuel, savon solide : objets simples sans énergie ou presque." },
+  { q: "According to the oral, what is one advantage of low tech?", a: "It is better for the local economy", o: ["It is better for the local economy", "It has high market concentration", "It uses more metals", "It is always digital"], e: "Low tech : moins cher, meilleur pour l'économie locale. La forte concentration du marché, c'est la high tech." },
+  { q: "What share of French internet users use illegal IPTV (oral on streaming)?", a: "17 %", o: ["17 %", "7 %", "37 %", "70 %"] },
+  { q: "What solution was proposed to reduce the environmental impact of streaming?", a: "Decrease the image quality", o: ["Decrease the image quality", "Ban all platforms", "Watch only at night", "Use more servers"] },
+  { q: "In the oral on war and technology, what is described as a modern turning point in Ukraine?", a: "The massive use of drones", o: ["The massive use of drones", "The return of cavalry", "Nuclear weapons", "Paper maps"] },
+  { q: "What is DragonFire?", a: "A laser directed-energy weapon", o: ["A laser directed-energy weapon", "A video game", "A drone swarm", "A satellite network"], e: "Arme laser britannique à énergie dirigée." },
+  { q: "According to the oral on agriculture, how much data can be produced per km²?", a: "1 TB", o: ["1 TB", "1 MB", "1 GB", "1 PB"] },
+  { q: "In the oral on tech companies vs states, what is a fairer comparison than market value vs GDP?", a: "Company revenue vs state budget", o: ["Company revenue vs state budget", "Number of employees vs population", "Logo vs flag", "Profits vs taxes"] },
+  { q: "When did the Cambridge Analytica scandal break?", a: "2018", o: ["2018", "2008", "2012", "2022"] },
+  { q: "Which country appointed an ambassador to the tech industry in 2017?", a: "Denmark", o: ["Denmark", "France", "Germany", "Japan"] },
+  { q: "What is the final idea of the legal part of the oral on tech companies?", a: "Influence is not sovereignty", o: ["Influence is not sovereignty", "States have no power", "Companies make laws", "Tech has no influence"] },
+  { q: "In the oral on transhumanism, what comes before enhancement?", a: "Repair", o: ["Repair", "Immortality", "Robots", "Money"] },
+  { q: "Which danger of transhumanism was mentioned?", a: "The social divide", o: ["The social divide", "Cheaper healthcare", "Fewer diseases", "Longer holidays"] },
+  { q: "What is the main obstacle to quantum computing according to the oral on Majorana 1?", a: "Noise", o: ["Noise", "Price of screens", "Lack of programmers", "Internet speed"], e: "Le bruit : chaleur et champs parasites qui provoquent des erreurs." },
+  { q: "What is the conclusion about Majorana 1?", a: "Promising, but not yet proven", o: ["Promising, but not yet proven", "A total failure", "Already in every PC", "Proven by everybody"] },
+  { q: "When was infinite scroll created?", a: "2006", o: ["2006", "1996", "2016", "2012"] },
+  { q: "What did Australia ban for under-16s?", a: "Social media accounts", o: ["Social media accounts", "Video games", "Smartphones at home", "Streaming platforms"] },
+  { q: "What is a dark pattern?", a: "A design choice that tricks or pressures users", o: ["A design choice that tricks or pressures users", "A dark mode theme", "A type of virus", "A programming language"] }
+];
+
+const PHRASES = [
+  { t: "Introduction", l: ["Good morning everyone. Today, I'm going to talk about…", "Our presentation is divided into three parts.", "First, we'll look at… Then, we'll see… Finally, we'll…", "Did you know that…? (pour une accroche)"] },
+  { t: "Transitions", l: ["Let's move on to the second part.", "This brings us to…", "Now, let's turn to…", "As I said earlier,…", "I'll now hand over to my partner."] },
+  { t: "Chiffres et exemples", l: ["According to a recent study,…", "For instance, / For example,…", "As you can see on this slide,…", "This figure shows that…", "The number has doubled / risen / fallen."] },
+  { t: "Conclusion et questions", l: ["To sum up, / In conclusion,…", "In a nutshell,…", "Thank you for your attention.", "Do you have any questions?", "That's a good question. / Could you repeat the question, please?", "I'm not sure, but I think that…"] }
+];
+
+/* =========================================================
+   DONNÉES : LINKING WORDS
+   ========================================================= */
+const LW_LESSON = [
+  { c: "var(--r-blue)", t: "Addition", fr: "ajouter une idée", l: [["and, also, too, as well", "et, aussi"], ["moreover, furthermore", "de plus (soutenu)"], ["in addition (to)", "en plus (de)"], ["besides, what's more", "en outre, qui plus est"]] },
+  { c: "var(--r-red)", t: "Contrast", fr: "opposer, nuancer", l: [["but, yet", "mais, pourtant"], ["however, nevertheless", "cependant, néanmoins"], ["although, even though + clause", "bien que, même si"], ["despite, in spite of + noun / -ing", "malgré"], ["whereas, while", "alors que (comparaison)"], ["on the other hand", "d'un autre côté"]] },
+  { c: "var(--r-violet)", t: "Cause", fr: "donner la raison", l: [["because, since, as + clause", "parce que, puisque, comme"], ["because of, due to, owing to + noun", "à cause de, en raison de"]] },
+  { c: "var(--r-green)", t: "Consequence", fr: "donner le résultat", l: [["so", "donc"], ["therefore, thus", "par conséquent, ainsi"], ["as a result, consequently", "en conséquence"], ["that's why", "c'est pourquoi"]] },
+  { c: "var(--r-amber)", t: "Purpose", fr: "dire le but", l: [["to, in order to, so as to + verb", "pour, afin de"], ["so that + clause", "pour que, afin que"]] },
+  { c: "var(--r-cyan)", t: "Example", fr: "illustrer", l: [["for example, for instance", "par exemple"], ["such as, like, including", "tel que, comme, dont"]] },
+  { c: "var(--r-orange)", t: "Sequence", fr: "ordonner", l: [["first(ly), to begin with", "d'abord"], ["then, next, after that", "ensuite"], ["finally, lastly", "enfin"], ["eventually, in the end", "finalement, au bout du compte"]] },
+  { c: "var(--r-teal)", t: "Condition", fr: "poser une condition", l: [["if", "si"], ["unless", "à moins que, sauf si"], ["as long as, provided that", "tant que, à condition que"], ["otherwise", "sinon"]] },
+  { c: "var(--r-pink)", t: "Conclusion", fr: "résumer, conclure", l: [["in conclusion, to conclude", "pour conclure"], ["to sum up, in short", "en résumé"], ["all in all, overall", "dans l'ensemble"], ["in a nutshell", "en bref"]] }
+];
+
+const LW_CATS = ["Addition", "Contrast", "Cause", "Consequence", "Purpose", "Example", "Sequence", "Condition", "Conclusion"];
+const LW_SORT = [
+  ["moreover", "Addition"], ["furthermore", "Addition"], ["in addition", "Addition"], ["what's more", "Addition"], ["besides", "Addition", "« besides » = en outre (≠ beside = à côté de)."],
+  ["however", "Contrast"], ["although", "Contrast"], ["whereas", "Contrast"], ["despite", "Contrast"], ["nevertheless", "Contrast"], ["yet", "Contrast", "En début de proposition, « yet » = pourtant, mais."],
+  ["because of", "Cause"], ["due to", "Cause"], ["owing to", "Cause"], ["since", "Cause", "« since » = puisque (cause) ici, mais peut aussi signifier « depuis »."],
+  ["therefore", "Consequence"], ["as a result", "Consequence"], ["consequently", "Consequence"], ["thus", "Consequence"],
+  ["in order to", "Purpose"], ["so that", "Purpose"], ["so as to", "Purpose"],
+  ["for instance", "Example"], ["such as", "Example"], ["including", "Example"],
+  ["firstly", "Sequence"], ["after that", "Sequence"], ["eventually", "Sequence", "Faux ami : eventually = finalement, pas « éventuellement »."],
+  ["unless", "Condition"], ["provided that", "Condition"], ["as long as", "Condition"], ["otherwise", "Condition"],
+  ["to sum up", "Conclusion"], ["all in all", "Conclusion"], ["in a nutshell", "Conclusion"]
+].map(([w, c, e]) => ({ q: `<b>${w}</b>`, a: c, e: e || "" }));
+
+const QUIZ_LW = [
+  { q: "___ the app is free, it collects a lot of personal data.", a: "Although", o: ["Although", "Despite", "However", "Because of"], e: "Although + proposition (sujet + verbe). Despite serait suivi d'un nom." },
+  { q: "___ its high price, the new phone sold very well.", a: "Despite", o: ["Despite", "Although", "Even though", "Whereas"], e: "« its high price » est un groupe nominal → despite / in spite of." },
+  { q: "The server crashed. ___, nobody lost any data.", a: "However", o: ["However", "Although", "Because", "Unless"], e: "However en début de phrase, suivi d'une virgule." },
+  { q: "I use a password manager ___ I don't have to remember all my passwords.", a: "so that", o: ["so that", "in order to", "because of", "such as"], e: "But + proposition → so that. « in order to » est suivi d'un verbe à la base." },
+  { q: "The update was cancelled ___ a security problem.", a: "because of", o: ["because of", "because", "although", "so that"], e: "« a security problem » est un nom → because of / due to." },
+  { q: "The battery was very old. ___, the laptop shut down every hour.", a: "As a result", o: ["As a result", "For instance", "Whereas", "Despite"], e: "Conséquence." },
+  { q: "Many companies use cloud services, ___ Amazon Web Services or Microsoft Azure.", a: "such as", o: ["such as", "whereas", "unless", "therefore"] },
+  { q: "You can't log in ___ you verify your email address.", a: "unless", o: ["unless", "if", "so that", "despite"], e: "unless = if … not. « You can't log in if you don't verify… »" },
+  { q: "After hours of debugging, we ___ found the bug.", a: "eventually", o: ["eventually", "possibly", "actually", "currently"], e: "eventually = finalement, au bout du compte. « éventuellement » se dit possibly." },
+  { q: "I thought the bug was in the front-end, but ___ it was in the database.", a: "actually", o: ["actually", "currently", "eventually", "moreover"], e: "actually = en fait. « actuellement » se dit currently / at the moment." },
+  { q: "My brother prefers Linux, ___ I prefer Windows.", a: "whereas", o: ["whereas", "despite", "so", "such as"], e: "whereas / while : comparaison entre deux éléments." },
+  { q: "She learned Python ___ get a job in data science.", a: "in order to", o: ["in order to", "so that", "because", "although"], e: "in order to + verbe à la base." },
+  { q: "___ being expensive, the course is very popular.", a: "In spite of", o: ["In spite of", "Although", "Despite of", "However"], e: "In spite of / despite + -ing. « Despite of » n'existe pas." },
+  { q: "Cyberattacks are increasing. ___, companies must train their employees.", a: "Therefore", o: ["Therefore", "Whereas", "Unless", "Although"] },
+  { q: "The code is clean. ___, it is well documented.", a: "Moreover", o: ["Moreover", "However", "Otherwise", "Unless"], e: "Ajout d'une idée qui va dans le même sens." },
+  { q: "Save your work regularly. ___, you could lose everything.", a: "Otherwise", o: ["Otherwise", "Moreover", "For instance", "Thus"], e: "otherwise = sinon." },
+  { q: "I couldn't join the meeting ___ my connection was too slow.", a: "because", o: ["because", "because of", "despite", "so"], e: "Suivi d'une proposition (my connection was…) → because." },
+  { q: "___, AI can help us a lot, but it also creates new risks.", a: "All in all", o: ["All in all", "For instance", "In order to", "Despite"], e: "Pour résumer / conclure." }
+];
+
+const GAP_LW = [
+  { s: "The website is fast. ___, it is very easy to use.", a: ["moreover", "furthermore", "in addition", "what's more", "besides", "also"], h: "addition" },
+  { s: "___ the bad reviews, I bought the game.", a: ["despite", "in spite of"], h: "contraste + nom" },
+  { s: "I bought a new SSD ___ my computer would start faster.", a: ["so that"], h: "but + proposition" },
+  { s: "The project failed ___ a lack of time.", a: ["because of", "due to", "owing to"], h: "cause + nom" },
+  { s: "___ I understand the theory, I find the exercises difficult.", a: ["although", "even though", "though", "while"], h: "contraste + proposition" },
+  { s: "He didn't revise. ___, he failed the exam.", a: ["as a result", "consequently", "therefore", "so", "thus", "that's why"], h: "conséquence" },
+  { s: "You can use the app offline ___ you download the maps first.", a: ["provided that", "as long as", "if", "providing", "providing that"], h: "condition" },
+  { s: "Many languages, ___ Python and JavaScript, are free to use.", a: ["such as", "like", "including"], h: "exemple" },
+  { s: "She went to the meeting early ___ prepare the room.", a: ["to", "in order to", "so as to"], h: "but + verbe" },
+  { s: "___, I'm going to present the problem. Then, I'll suggest a solution.", a: ["first", "firstly", "first of all", "to begin with", "to start with"], h: "ordre" }
+];
+
+const FC_LW = [
+  ["de plus", "moreover / furthermore"], ["cependant", "however"], ["bien que", "although / even though"], ["malgré", "despite / in spite of", "+ nom ou -ing"],
+  ["alors que (comparaison)", "whereas / while"], ["à cause de", "because of / due to", "+ nom"], ["puisque", "since / as"], ["donc", "so"],
+  ["par conséquent", "therefore / as a result / consequently"], ["afin de", "in order to / so as to", "+ verbe"], ["pour que", "so that", "+ proposition"],
+  ["par exemple", "for example / for instance"], ["tel que", "such as"], ["finalement, au bout du compte", "eventually / in the end"], ["en fait", "actually"],
+  ["actuellement", "currently / at the moment"], ["à moins que", "unless"], ["à condition que", "provided that / as long as"], ["sinon", "otherwise"],
+  ["d'un autre côté", "on the other hand"], ["néanmoins", "nevertheless / nonetheless"], ["pour résumer", "to sum up / in short"], ["dans l'ensemble", "all in all / overall"]
+].map(([f, b, s]) => ({ f, b, s }));
+
+/* =========================================================
+   DONNÉES : MAKE / DO / HAVE
+   ========================================================= */
+const MDH = [
+  ["a decision", "make"], ["a mistake", "make"], ["money", "make"], ["progress", "make"], ["a phone call", "make"], ["an effort", "make"], ["a choice", "make"],
+  ["friends", "make"], ["noise", "make"], ["a difference", "make"], ["an appointment", "make"], ["a suggestion", "make"], ["sure", "make", "make sure = s'assurer"],
+  ["sense", "make", "make sense = avoir du sens"], ["a complaint", "make"], ["a promise", "make"], ["a profit", "make"], ["an excuse", "make"], ["a plan", "make"],
+  ["homework", "do"], ["the dishes", "do"], ["research", "do"], ["business", "do", "do business with = faire des affaires avec"], ["your best", "do"], ["someone a favour", "do"],
+  ["damage", "do"], ["exercise", "do"], ["the shopping", "do"], ["a course", "do"], ["the housework", "do"], ["harm", "do"], ["the laundry", "do"], ["a job", "do"], ["nothing", "do"],
+  ["breakfast", "have"], ["a shower", "have"], ["a good time", "have"], ["a break", "have", "On dit aussi « take a break »."], ["a meeting", "have"], ["a problem", "have"],
+  ["a look", "have", "have a look at = jeter un œil à"], ["a try", "have", "have a try / have a go = essayer"], ["a chat", "have"], ["a party", "have"], ["fun", "have"],
+  ["an argument", "have", "an argument = une dispute"], ["a dream", "have"], ["an idea", "have"], ["a rest", "have"]
+].map(([w, c, e]) => ({ q: `<span class="gap"></span> ${w}`, a: c.toUpperCase(), e: e || "" }));
+
+const GAP_MDH = [
+  { s: "Yesterday I ___ a big mistake in my code.", a: ["made"] },
+  { s: "Have you ___ your homework yet?", a: ["done"] },
+  { s: "We ___ a team meeting every Monday morning.", a: ["have"] },
+  { s: "The hackers ___ a lot of damage to the company last year.", a: ["did"] },
+  { s: "This sentence doesn't ___ any sense.", a: ["make"] },
+  { s: "At the moment, I'm ___ some research on quantum computing.", a: ["doing"] },
+  { s: "Let's ___ a break, we've been coding for three hours.", a: ["have", "take"] },
+  { s: "She ___ a lot of money with her mobile game in 2025.", a: ["made"] },
+  { s: "Could you ___ me a favour and test my website?", a: ["do"] },
+  { s: "We ___ a great time at the LAN party last weekend.", a: ["had"] },
+  { s: "Our team has ___ a lot of progress this week.", a: ["made"] },
+  { s: "Don't worry, just ___ your best in the exam.", a: ["do"] },
+  { s: "Can you ___ sure the server is running before the demo?", a: ["make"] },
+  { s: "I was ___ a shower when you called me.", a: ["having", "taking"] }
+];
+
+const QUIZ_FAIRE = [
+  { q: "faire une photo", a: "take a photo", o: ["take a photo", "make a photo", "do a photo", "have a photo"] },
+  { q: "faire attention", a: "pay attention", o: ["pay attention", "make attention", "do attention", "have attention"] },
+  { q: "faire la queue", a: "queue / wait in line", o: ["queue / wait in line", "make the queue", "do the queue", "have the line"] },
+  { q: "faire une promenade", a: "go for a walk", o: ["go for a walk", "make a walk", "do a promenade", "have a promenade"] },
+  { q: "faire un exposé", a: "give a presentation", o: ["give a presentation", "make an exposed", "do an exposure", "have an exposé"], e: "On entend aussi « do a presentation » à l'oral, mais « give » est le plus correct." },
+  { q: "faire mal (ça fait mal)", a: "it hurts", o: ["it hurts", "it makes bad", "it does bad", "it has pain"] },
+  { q: "faire semblant", a: "pretend", o: ["pretend", "make seem", "do like", "have semblance"], e: "Faux ami : « prétendre » se dit claim." },
+  { q: "faire du vélo", a: "ride a bike / go cycling", o: ["ride a bike / go cycling", "make bike", "do a bike", "have a bike"] },
+  { q: "faire ses valises", a: "pack", o: ["pack", "make suitcases", "do valises", "have bags"] },
+  { q: "faire des économies", a: "save money", o: ["save money", "make economies", "do savings", "have economy"] },
+  { q: "faire peur à quelqu'un", a: "scare / frighten someone", o: ["scare / frighten someone", "make fear to someone", "do afraid someone", "have fear someone"] },
+  { q: "faire un rêve", a: "have a dream", o: ["have a dream", "make a dream", "do a dream", "take a dream"] },
+  { q: "faire la fête", a: "have a party / party", o: ["have a party / party", "make the party", "do the feast", "take a party"] },
+  { q: "faire la connaissance de quelqu'un", a: "meet someone", o: ["meet someone", "make the knowledge of someone", "do someone's acquaintance", "have knowledge of someone"] }
+].map(x => ({ ...x, q: `Comment dit-on « ${x.q} » ?` }));
+
+const QUIZ_CAUS = [
+  { q: "I had my laptop ___ by a technician.", a: "repaired", o: ["repaired", "repair", "repairing", "to repair"], e: "have + objet + participe passé = faire réparer." },
+  { q: "This app makes you ___ an ad before each video.", a: "watch", o: ["watch", "to watch", "watching", "watched"], e: "make sb do : verbe à la base, sans to." },
+  { q: "My manager had me ___ the report again.", a: "write", o: ["write", "to write", "written", "writing"], e: "have sb do sth : verbe à la base." },
+  { q: "We're getting our website ___ by a designer.", a: "redesigned", o: ["redesigned", "redesign", "to redesign", "redesigning"], e: "get sth done = have sth done (familier)." },
+  { q: "The teacher made us ___ our phones off.", a: "turn", o: ["turn", "to turn", "turning", "turned"] },
+  { q: "At the airport, we were made ___ our laptops out of our bags.", a: "to take", o: ["to take", "take", "taking", "taken"], e: "Au passif, make prend to : be made to do." },
+  { q: "I finally got my brother ___ me install Linux.", a: "to help", o: ["to help", "help", "helped", "helping"], e: "get sb to do : avec to." },
+  { q: "My parents let me ___ video games at the weekend.", a: "play", o: ["play", "to play", "playing", "played"], e: "let sb do : sans to." },
+  { q: "« Je me suis fait couper les cheveux. »", a: "I had my hair cut.", o: ["I had my hair cut.", "I made my hair cut.", "I did my hair cut.", "I cut me the hair."], e: "have + objet + participe passé (cut → cut)." },
+  { q: "« Ce film m'a fait pleurer. »", a: "This film made me cry.", o: ["This film made me cry.", "This film made me to cry.", "This film had me crying it.", "This film did me cry."] }
+];
+
+const FC_MDH = [
+  ["prendre une décision", "make a decision"], ["faire une erreur", "make a mistake"], ["gagner de l'argent", "make money"], ["faire des progrès", "make progress"],
+  ["faire un effort", "make an effort"], ["se faire des amis", "make friends"], ["avoir du sens", "make sense"], ["s'assurer que", "make sure (that)"], ["prendre rendez-vous", "make an appointment"],
+  ["faire ses devoirs", "do your homework"], ["faire la vaisselle", "do the dishes / do the washing-up"], ["faire des recherches", "do research"], ["faire de son mieux", "do your best"],
+  ["rendre service à quelqu'un", "do someone a favour"], ["faire des dégâts", "do damage"], ["faire les courses", "do the shopping"], ["faire du sport", "do sport / do exercise"],
+  ["prendre le petit-déjeuner", "have breakfast"], ["prendre une douche", "have / take a shower"], ["s'amuser", "have fun / have a good time"], ["jeter un coup d'œil", "have a look"],
+  ["avoir une réunion", "have a meeting"], ["se disputer", "have an argument"], ["faire une pause", "have / take a break"], ["discuter, papoter", "have a chat"],
+  ["faire réparer qqch", "have / get sth repaired"], ["obliger qqn à faire", "make sb do sth"]
+].map(([f, b]) => ({ f, b }));
+
+/* =========================================================
+   DONNÉES : COMPRÉHENSION ORALE
+   ========================================================= */
+const TEXTS = [
+  {
+    id: "lt-australia", ico: "📵", t: "Australia switches off social media for teenagers", topic: "Réseaux sociaux · régulation",
+    p: [
+      "On the tenth of December 2025, Australia became the first country in the world to ban children under sixteen from having social media accounts. The law applies to ten of the biggest platforms, including TikTok, Instagram, Facebook, YouTube, Snapchat and Reddit.",
+      "Under the new law, the platforms are responsible, not the parents. They must take “reasonable steps” to find accounts that belong to young users and close them. They must also stop children from opening new accounts. To check a user's age, some companies use technology that estimates age from a photo of the face. If a platform does not follow the rules, it can receive a fine of up to forty-nine and a half million Australian dollars, which is about thirty-three million US dollars.",
+      "The government says the ban will protect young people from cyberbullying, harmful content and addictive design. Many parents support it. However, some experts are worried. They think the ban could isolate teenagers who use online communities for support, and push them towards smaller websites with fewer rules. Also, young people can still watch public videos without logging in.",
+      "Just before the ban started, many teenagers posted goodbye messages with the hashtag “see you when I'm 16”. Other countries, such as Denmark, are now watching Australia closely and are thinking about similar laws."
+    ],
+    vocab: [["to ban", "interdire"], ["account", "compte"], ["reasonable steps", "mesures raisonnables"], ["fine", "amende"], ["harmful content", "contenu nocif"], ["to log in", "se connecter"], ["closely", "de près"]],
+    qs: [
+      { q: "When did the ban start?", a: "In December 2025", o: ["In December 2025", "In January 2024", "In June 2026", "In September 2025"], e: "« On the tenth of December 2025… »" },
+      { q: "Who is responsible for applying the ban?", a: "The social media platforms", o: ["The social media platforms", "The parents", "The schools", "The police"], e: "« the platforms are responsible, not the parents »" },
+      { q: "What is the maximum fine, in US dollars?", a: "About 33 million", o: ["About 33 million", "About 3 million", "About 49 million", "About 330 million"], e: "49,5 millions de dollars australiens ≈ 33 millions de dollars US." },
+      { q: "True or false: teenagers under 16 can't watch any videos online any more.", a: "False", o: ["True", "False"], keep: true, e: "« young people can still watch public videos without logging in »" },
+      { q: "What is one worry of some experts?", a: "Teenagers could go to websites with fewer rules", o: ["Teenagers could go to websites with fewer rules", "Platforms will become too expensive", "Parents will lose their jobs", "The internet will be slower"] },
+      { q: "Which country is thinking about a similar law?", a: "Denmark", o: ["Denmark", "Canada", "Brazil", "Japan"] }
+    ],
+    src: [["Al Jazeera – Australia's social media ban for young people takes effect (9 déc. 2025)", "https://www.aljazeera.com/news/2025/12/9/australias-social-media-ban-for-young-people-takes-effect"], ["RNZ – Australia's social media ban for under-16s starts today (10 déc. 2025)", "https://www.rnz.co.nz/news/world/581376/australia-s-social-media-ban-for-under-16s-starts-today-here-is-what-you-should-know"]]
+  },
+  {
+    id: "lt-energy", ico: "⚡", t: "AI is hungry for electricity", topic: "IA · énergie · data centres",
+    p: [
+      "Every time you ask a chatbot a question, a computer in a data centre does the work. These buildings are full of servers, and they need a lot of electricity to run and to stay cool.",
+      "In April 2025, the International Energy Agency, or IEA, published a big report about energy and artificial intelligence. According to the report, data centres used about one and a half percent of the world's electricity in 2024. By 2030, their consumption could more than double, to around nine hundred and forty-five terawatt-hours a year. That is slightly more than all the electricity that Japan uses today.",
+      "Artificial intelligence is the main reason for this growth. The IEA expected the electricity used by data centres built for AI to be multiplied by four by 2030. The United States is the biggest user. There, data centres could be responsible for almost half of the growth in electricity demand.",
+      "A newer analysis by the IEA, published in 2026, showed that this growth is real: in 2025, the electricity demand of data centres jumped by seventeen percent, while global demand grew by only three percent.",
+      "But the report is not only negative. AI could also help the energy sector, for example by predicting demand, finding problems in power grids and making factories more efficient. The big question is whether these benefits will be larger than the extra emissions."
+    ],
+    vocab: [["data centre", "centre de données"], ["to stay cool", "rester au frais (refroidir)"], ["consumption", "consommation"], ["to double", "doubler"], ["growth", "croissance"], ["power grid", "réseau électrique"], ["emissions", "émissions (de CO₂)"]],
+    qs: [
+      { q: "What share of the world's electricity did data centres use in 2024?", a: "About 1.5 %", o: ["About 1.5 %", "About 15 %", "About 50 %", "Less than 0.1 %"] },
+      { q: "945 terawatt-hours is compared to the electricity consumption of…", a: "Japan", o: ["Japan", "France", "The whole world", "China"] },
+      { q: "What is the main reason for the growth?", a: "Artificial intelligence", o: ["Artificial intelligence", "Video games", "Electric cars", "Streaming"] },
+      { q: "In the United States, data centres could represent…", a: "almost half of the growth in electricity demand", o: ["almost half of the growth in electricity demand", "all the electricity of the country", "10 % of the cars", "nothing important"] },
+      { q: "By how much did data-centre electricity demand grow in 2025?", a: "17 %", o: ["17 %", "3 %", "70 %", "1.5 %"], e: "+17 % pour les data centres contre +3 % pour la demande mondiale." },
+      { q: "True or false: the report says AI can only have negative effects on energy.", a: "False", o: ["True", "False"], keep: true, e: "« the report is not only negative. AI could also help the energy sector »" }
+    ],
+    src: [["IEA – AI is set to drive surging electricity demand from data centres (avril 2025)", "https://www.iea.org/news/ai-is-set-to-drive-surging-electricity-demand-from-data-centres-while-offering-the-potential-to-transform-how-the-energy-sector-works"], ["IEA – Data centre electricity use surged in 2025 (2026)", "https://www.iea.org/news/data-centre-electricity-use-surged-in-2025-even-with-tightening-bottlenecks-driving-a-scramble-for-solutions"], ["Scientific American – Data Centers Will Use Twice as Much Energy by 2030", "https://scientificamerican.com/article/ai-will-drive-doubling-of-data-center-energy-demand-by-2030"]]
+  },
+  {
+    id: "lt-passkeys", ico: "🔑", t: "Goodbye passwords, hello passkeys", topic: "Cybersécurité · authentification",
+    p: [
+      "Passwords are one of the weakest parts of online security. People forget them, use the same one on many websites, or give them to criminals by mistake on fake websites. This trick is called phishing.",
+      "On the first of May 2025, Microsoft announced a big change: new Microsoft accounts are now “passwordless by default”. When you create an account, you are not asked to choose a password. Instead, you can sign in with a passkey, a security key or a notification on your phone. People who already have an account can keep their password, or delete it in their settings.",
+      "So what is a passkey? It is based on public-key cryptography. Your device creates two keys: a public key, which is stored by the website, and a private key, which never leaves your phone or computer. To unlock the private key, you use your face, your fingerprint or a PIN code. Because there is no secret to type, a fake website cannot steal it.",
+      "According to Microsoft, ninety-eight percent of sign-ins with a passkey are successful, compared with only thirty-two percent for passwords. The company also says that criminals try about seven thousand password attacks every second. Passkeys are a standard of the FIDO Alliance, a group of tech companies, so they also work with Google, Apple and many other services."
+    ],
+    vocab: [["weak / weakest", "faible / le plus faible"], ["by mistake", "par erreur"], ["fake", "faux"], ["by default", "par défaut"], ["to sign in", "se connecter"], ["fingerprint", "empreinte digitale"], ["to steal", "voler (dérober)"]],
+    qs: [
+      { q: "What is phishing?", a: "Tricking people into giving their password on a fake website", o: ["Tricking people into giving their password on a fake website", "A type of strong password", "A Microsoft app", "Fishing as a hobby"] },
+      { q: "What changed on 1 May 2025?", a: "New Microsoft accounts became passwordless by default", o: ["New Microsoft accounts became passwordless by default", "All passwords were deleted", "Windows became free", "Microsoft stopped using phones"] },
+      { q: "Where is the private key kept?", a: "On the user's device", o: ["On the user's device", "On the website's server", "In an email", "On a piece of paper"], e: "« a private key, which never leaves your phone or computer »" },
+      { q: "How do you unlock a passkey?", a: "With your face, fingerprint or a PIN", o: ["With your face, fingerprint or a PIN", "With a long password", "By calling Microsoft", "With a QR code on paper"] },
+      { q: "What is the success rate of sign-ins with passwords, according to Microsoft?", a: "32 %", o: ["32 %", "98 %", "70 %", "7 %"] },
+      { q: "True or false: people with an existing account must delete their password.", a: "False", o: ["True", "False"], keep: true, e: "« People who already have an account can keep their password, or delete it »" }
+    ],
+    src: [["Microsoft Security Blog – Pushing passkeys forward (1er mai 2025)", "https://www.microsoft.com/security/blog/2025/05/01/pushing-passkeys-forward-microsofts-latest-updates-for-simpler-safer-sign-ins"], ["The Hacker News – Microsoft Makes Passkeys Default for New Accounts (mai 2025)", "https://thehackernews.com/2025/05/microsoft-sets-passkeys-default-for-new.html"]]
+  },
+  {
+    id: "lt-win10", ico: "🗑️", t: "The end of Windows 10 and the e-waste problem", topic: "Systèmes d'exploitation · écologie",
+    p: [
+      "On the fourteenth of October 2025, Microsoft stopped supporting Windows 10, ten years after its launch. Computers running Windows 10 still work, but they no longer receive free security updates. This makes them more vulnerable to viruses and hackers.",
+      "The obvious solution is to upgrade to Windows 11. However, Windows 11 has strict hardware requirements. For example, it needs a security chip called TPM 2.0 and a fairly recent processor. As a result, many older computers that work perfectly well cannot be upgraded.",
+      "Consumer groups were worried. The US Public Interest Research Group, called PIRG, said that up to four hundred million computers could become electronic waste. The research company Canalys gave a lower estimate of about two hundred and forty million PCs. Ironically, the end of support happened on the same day as International E-Waste Day.",
+      "Microsoft offered a programme called Extended Security Updates, which gave home users one more year of security fixes, until October 2026. It also promoted trade-in and recycling programmes.",
+      "For people who want to keep their old computers, there are other solutions. They can install a Linux distribution, which is free and often runs well on older hardware. Repairing and reusing a computer is usually better for the planet than buying a new one, because a large part of a computer's carbon footprint comes from its production."
+    ],
+    vocab: [["to support (software)", "assurer le suivi, la maintenance"], ["security update", "mise à jour de sécurité"], ["to upgrade", "mettre à niveau"], ["hardware requirements", "configuration matérielle requise"], ["e-waste", "déchets électroniques"], ["estimate", "estimation"], ["carbon footprint", "empreinte carbone"]],
+    qs: [
+      { q: "What happened on 14 October 2025?", a: "Microsoft stopped supporting Windows 10", o: ["Microsoft stopped supporting Windows 10", "Windows 12 was released", "Windows 10 was launched", "Microsoft closed"] },
+      { q: "True or false: Windows 10 computers stopped working on that day.", a: "False", o: ["True", "False"], keep: true, e: "« Computers running Windows 10 still work, but they no longer receive free security updates »" },
+      { q: "Why can't some PCs be upgraded to Windows 11?", a: "Because of strict hardware requirements", o: ["Because of strict hardware requirements", "Because Windows 11 is too expensive", "Because Windows 11 is only for phones", "Because of a lack of internet"], e: "TPM 2.0 et processeur assez récent." },
+      { q: "According to PIRG, how many computers could become e-waste?", a: "Up to 400 million", o: ["Up to 400 million", "About 40 million", "Exactly 240 million", "Around 4 billion"] },
+      { q: "What was ironic about the date?", a: "It was International E-Waste Day", o: ["It was International E-Waste Day", "It was Microsoft's birthday", "It was Christmas", "It was the launch of Linux"] },
+      { q: "What alternative is suggested to keep an old computer?", a: "Installing a Linux distribution", o: ["Installing a Linux distribution", "Throwing it away", "Removing the processor", "Using it without updates forever"] }
+    ],
+    src: [["PIRG – R.I.P. Windows 10 — and hundreds of millions of PCs that depended on it", "https://pirg.org/?p=25142"], ["Helsinki Times – Microsoft ends Windows 10 support today (oct. 2025)", "https://www.helsinkitimes.fi/themes/themes/science-and-technology/28095-microsoft-ends-windows-10-support-today.html"], ["TechRadar – Windows 10 support ending could put 240 million PCs on the scrapheap", "https://techradar.com/computing/windows/windows-10-support-ending-could-be-an-environmental-disaster-that-puts-240-million-pcs-on-the-scrapheap"]]
+  },
+  {
+    id: "lt-ms", ico: "🕷️", t: "How hackers paralysed a British retailer", topic: "Cybersécurité · ransomware",
+    p: [
+      "Marks and Spencer, often called M and S, is one of the most famous shops in the United Kingdom. In April 2025, during the Easter weekend, its customers noticed strange problems: contactless payments did not work, and people could not collect their online orders in the shops. On the twenty-second of April, the company confirmed that it was dealing with a “cyber incident”.",
+      "It was a ransomware attack. In this type of attack, criminals get into a company's network, encrypt its files and systems, and ask for money to unlock them. M and S had to stop taking online orders for several weeks, and some shelves in its shops were empty because the systems that manage stock were affected.",
+      "Investigators linked the attack to a group called Scattered Spider, made up of mostly young, English-speaking hackers. This group is known for social engineering: instead of attacking computers directly, they trick people. Groups like this often call an IT help desk, pretend to be an employee, and ask for a new password. Later, the company's chairman confirmed that the attackers had used ransomware called DragonForce.",
+      "The attack was very expensive. M and S estimated that it would reduce its operating profit by about three hundred million pounds. Around the same time, the Co-op and Harrods were also targeted. This case shows that cybersecurity is not only about technology: people are often the weakest link."
+    ],
+    vocab: [["retailer", "commerçant, distributeur"], ["ransomware", "rançongiciel"], ["to encrypt", "chiffrer"], ["shelf / shelves", "rayon(s)"], ["social engineering", "ingénierie sociale"], ["to pretend", "faire semblant"], ["the weakest link", "le maillon faible"]],
+    qs: [
+      { q: "When did the problems start?", a: "During the Easter weekend 2025", o: ["During the Easter weekend 2025", "At Christmas 2024", "In October 2025", "In summer 2023"] },
+      { q: "What does ransomware do?", a: "It encrypts files and asks for money to unlock them", o: ["It encrypts files and asks for money to unlock them", "It makes computers faster", "It deletes advertisements", "It only steals passwords"] },
+      { q: "What did M&S have to stop for several weeks?", a: "Taking online orders", o: ["Taking online orders", "Opening its shops", "Paying its employees", "Selling clothes"] },
+      { q: "What is social engineering?", a: "Tricking people instead of attacking computers directly", o: ["Tricking people instead of attacking computers directly", "Building social networks", "Repairing servers", "A university course"] },
+      { q: "How much did M&S think the attack would cost in operating profit?", a: "About £300 million", o: ["About £300 million", "About £3 million", "About £30 billion", "Nothing"] },
+      { q: "Which other companies were targeted?", a: "The Co-op and Harrods", o: ["The Co-op and Harrods", "Apple and Google", "Amazon and eBay", "Nobody else"] }
+    ],
+    src: [["Al Jazeera – Harrods, M&S hit by cyberattack: what happened, who's behind it? (mai 2025)", "https://www.aljazeera.com/news/2025/5/2/harrods-ms-hit-by-cyberattack-what-happened-whos-behind-it"], ["The Register – M&S cyberattack disruption (mai 2025)", "https://www.theregister.com/2025/05/21/ms_cyberattack_disruption/"], ["Infosecurity Magazine – How the UK retail sector responded to the Scattered Spider hack wave", "https://www.infosecurity-magazine.com/news-features/how-uk-retail-responded-hack-wave"]]
+  },
+  {
+    id: "lt-majorana", ico: "⚛️", t: "Majorana 1: a new kind of quantum chip", topic: "Informatique quantique",
+    p: [
+      "In February 2025, Microsoft presented Majorana 1, its first quantum computing chip. Normal computers use bits, which are either zero or one. Quantum computers use qubits, which can be in a combination of zero and one at the same time. In theory, this could help scientists solve problems that are impossible for today's computers, like simulating new molecules for medicines or materials.",
+      "The big problem is that qubits are very fragile. Heat, vibrations or small electromagnetic fields create “noise”, which causes errors. Companies like Google and IBM try to correct these errors by using many extra qubits.",
+      "Microsoft chose a different path, called topological qubits. The chip uses a new material made of indium arsenide and aluminium, which Microsoft calls a “topoconductor”. The idea is that the information is protected by the structure of the material itself, so the qubits should be more stable by design. Majorana 1 has eight qubits, but Microsoft says that this architecture could one day fit a million qubits on a chip the size of your hand.",
+      "However, many physicists are cautious. The research paper published in the journal Nature did not prove that the special states, called Majorana zero modes, were really there. Other scientists now need to repeat the experiments and confirm the results. For now, Majorana 1 is a promising first step, not a finished revolution."
+    ],
+    vocab: [["chip", "puce"], ["fragile", "fragile"], ["noise", "bruit (perturbations)"], ["by design", "par conception"], ["cautious", "prudent"], ["to prove", "prouver"], ["to confirm", "confirmer"]],
+    qs: [
+      { q: "What is the difference between a bit and a qubit?", a: "A qubit can be a combination of 0 and 1 at the same time", o: ["A qubit can be a combination of 0 and 1 at the same time", "A qubit is always 1", "A bit is faster than a qubit", "There is no difference"] },
+      { q: "What causes errors in qubits?", a: "Noise: heat, vibrations, electromagnetic fields", o: ["Noise: heat, vibrations, electromagnetic fields", "Bad programmers", "Slow internet", "Old keyboards"] },
+      { q: "What is the new material made of?", a: "Indium arsenide and aluminium", o: ["Indium arsenide and aluminium", "Silicon and gold", "Plastic and copper", "Carbon and iron"] },
+      { q: "How many qubits does Majorana 1 have?", a: "Eight", o: ["Eight", "One million", "Eighty", "Two"] },
+      { q: "What is Microsoft's long-term goal?", a: "A million qubits on a chip the size of a hand", o: ["A million qubits on a chip the size of a hand", "A quantum phone for everybody in 2026", "Replacing all bits by 2025", "Stopping quantum research"] },
+      { q: "True or false: the Nature paper proved that Majorana zero modes really exist.", a: "False", o: ["True", "False"], keep: true, e: "« The research paper … did not prove that the special states … were really there »" }
+    ],
+    src: [["Microsoft – Microsoft's Majorana 1 chip carves new path for quantum computing (fév. 2025)", "https://news.microsoft.com/source/features/innovation/microsofts-majorana-1-chip-carves-new-path-for-quantum-computing/"], ["NBC News – Microsoft reveals its first quantum computing chip, the Majorana 1", "https://www.nbcnews.com/business/business-news/microsoft-reveals-first-quantum-computing-chip-majorana-1-rcna192871"]]
+  }
+];
+
+/* =========================================================
+   SYNTHÈSE VOCALE
+   ========================================================= */
+const tts = {
+  ok: "speechSynthesis" in window,
+  sentences: [], idx: 0, playing: false, token: 0, voice: null, rate: parseFloat(store.get("rate", "0.9")), onChange: () => {},
+  voices() { return this.ok ? speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)) : []; },
+  pickDefault() {
+    const vs = this.voices(); const saved = store.get("voice", "");
+    this.voice = vs.find(v => v.name === saved)
+      || vs.find(v => /en[-_]GB/i.test(v.lang) && /natural|online/i.test(v.name))
+      || vs.find(v => /en[-_]GB/i.test(v.lang))
+      || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+  },
+  load(sentences) { this.stop(); this.sentences = sentences; this.idx = 0; },
+  speak(i, single) {
+    if (!this.ok) return;
+    const tok = ++this.token; speechSynthesis.cancel();
+    this.idx = i; this.playing = true; this.onChange();
+    const say = () => {
+      if (tok !== this.token) return;
+      if (this.idx >= this.sentences.length) { this.playing = false; this.idx = 0; this.onChange(); return; }
+      const u = new SpeechSynthesisUtterance(this.sentences[this.idx]);
+      if (this.voice) { u.voice = this.voice; u.lang = this.voice.lang; } else u.lang = "en-GB";
+      u.rate = this.rate;
+      u.onend = () => {
+        if (tok !== this.token) return;
+        if (single) { this.playing = false; this.onChange(); return; }
+        this.idx++; this.onChange(); say();
+      };
+      u.onerror = u.onend;
+      speechSynthesis.speak(u);
+    };
+    setTimeout(say, 60);
+  },
+  pause() { this.token++; this.playing = false; if (this.ok) speechSynthesis.cancel(); this.onChange(); },
+  stop() { this.token++; this.playing = false; this.idx = 0; if (this.ok) speechSynthesis.cancel(); this.onChange(); }
+};
+
+/* =========================================================
+   RENDU : ORAUX
+   ========================================================= */
+function renderOraux() {
+  $("#oraux-liste").innerHTML = ORAUX.map((o, k) => `
+    <div class="card oral-card" data-k="${k}" tabindex="0">
+      <div class="num">ORAL ${k + 1}</div><h3>${o.t}</h3><p>${o.short}</p>
+    </div>`).join("");
+  $$(".oral-card").forEach(c => {
+    const open = () => openOral(+c.dataset.k);
+    c.onclick = open; c.onkeydown = e => { if (e.key === "Enter") open(); };
+  });
+}
+function openOral(k) {
+  const o = ORAUX[k], d = $("#oral-detail");
+  $$(".oral-card").forEach(c => c.classList.toggle("open", +c.dataset.k === k));
+  d.innerHTML = `<div class="card oral-detail">
+    <div class="row" style="justify-content:space-between"><span class="pill red">ORAL ${k + 1}</span>
+      <div class="row">${k > 0 ? `<button class="btn ghost" data-n="${k - 1}">← Précédent</button>` : ""}${k < ORAUX.length - 1 ? `<button class="btn ghost" data-n="${k + 1}">Suivant →</button>` : ""}</div></div>
+    <h2>${o.t}</h2>
+    <h3>Plan</h3><ol class="plan">${o.plan.map(p => `<li>${p}</li>`).join("")}</ol>
+    <h3>Idées clés</h3><ul class="keypoints">${o.points.map(p => `<li>${p}</li>`).join("")}</ul>
+    ${o.figs.length ? `<h3>Chiffres et dates à retenir</h3><div class="figs">${o.figs.map(f => `<div class="fig"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div>` : ""}
+    <h3>Vocabulaire</h3><div class="vocab">${o.vocab.map(v => `<div><b>${v[0]}</b> — ${v[1]}</div>`).join("")}</div>
+  </div>`;
+  $$("[data-n]", d).forEach(b => b.onclick = () => openOral(+b.dataset.n));
+  d.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* =========================================================
+   RENDU : COMPRÉHENSION ORALE
+   ========================================================= */
+function renderListeningList() {
+  $("#lt-list").innerHTML = TEXTS.map(t => {
+    const best = store.all()[t.id];
+    return `<div class="card lt-card" data-id="${t.id}" tabindex="0">
+      <div class="row" style="justify-content:space-between"><span style="font-size:1.5rem">${t.ico}</span>${best !== undefined ? `<span class="pill ok">${best} %</span>` : `<span class="pill">B1</span>`}</div>
+      <h3>${t.t}</h3><p>${t.topic}</p></div>`;
+  }).join("");
+  $$(".lt-card").forEach(c => { const go = () => openText(c.dataset.id); c.onclick = go; c.onkeydown = e => { if (e.key === "Enter") go(); }; });
+}
+function splitSentences(p) { return p.split(/(?<=[.!?][”"]?)\s+(?=[A-Z“"])/).map(s => s.trim()).filter(Boolean); }
+
+function openText(id) {
+  const t = TEXTS.find(x => x.id === id); const v = $("#lt-view");
+  let all = [], html = "";
+  t.p.forEach(par => {
+    const ss = splitSentences(par);
+    html += "<p>" + ss.map(s => { all.push(s); return `<span class="s" data-i="${all.length - 1}">${s}</span>`; }).join(" ") + "</p>";
+  });
+  tts.load(all);
+  v.innerHTML = `<div class="card" style="margin-top:18px">
+    <div class="row" style="justify-content:space-between"><span class="pill">${t.topic}</span><button class="btn ghost" data-a="close">✕ Fermer</button></div>
+    <h2 style="margin-top:.4em">${t.ico} ${t.t}</h2>
+    <div class="player">
+      <button class="btn" data-a="play">▶ Écouter</button>
+      <button class="btn ghost" data-a="stop">⏹ Stop</button>
+      <label class="small">Vitesse <select data-a="rate">
+        ${[["0.7", "0,7× lent"], ["0.8", "0,8×"], ["0.9", "0,9× (B1)"], ["1", "1× normal"], ["1.15", "1,15× rapide"]].map(([r, l]) => `<option value="${r}" ${parseFloat(r) === tts.rate ? "selected" : ""}>${l}</option>`).join("")}
+      </select></label>
+      <label class="small">Voix <select data-a="voice"></select></label>
+      <span class="status" data-a="status"></span>
+    </div>
+    <h3>1. Lis les questions, puis écoute</h3>
+    <div data-a="qs"></div>
+    <h3>2. Transcription</h3>
+    <div class="row" style="margin-bottom:8px"><button class="btn ghost" data-a="toggle">👁 Afficher la transcription</button><span class="small">Clique sur une phrase pour la réécouter.</span></div>
+    <div class="transcript hidden" data-a="tx"><div class="tx">${html}</div></div>
+    <h3>3. Vocabulaire</h3>
+    <div class="vocab">${t.vocab.map(x => `<div><b>${x[0]}</b> — ${x[1]}</div>`).join("")}</div>
+    <p class="sources" style="margin-top:16px"><b>Texte adapté au niveau B1, rédigé à partir de :</b><br>${t.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join("<br>")}</p>
+  </div>`;
+
+  sheet($('[data-a="qs"]', v), t.id, t.qs);
+  const playBtn = $('[data-a="play"]', v), status = $('[data-a="status"]', v), tx = $('[data-a="tx"]', v);
+  const fillVoices = () => {
+    const sel = $('[data-a="voice"]', v); if (!sel) return;
+    const vs = tts.voices(); if (!tts.voice) tts.pickDefault();
+    sel.innerHTML = vs.length ? vs.map(x => `<option ${tts.voice && x.name === tts.voice.name ? "selected" : ""}>${esc(x.name)}</option>`).join("") : "<option>Voix par défaut</option>";
+  };
+  fillVoices();
+  if (tts.ok) speechSynthesis.onvoiceschanged = fillVoices;
+  else { playBtn.disabled = true; status.textContent = "Synthèse vocale indisponible"; }
+
+  tts.onChange = () => {
+    if (!document.body.contains(playBtn)) return;
+    playBtn.textContent = tts.playing ? "⏸ Pause" : (tts.idx > 0 ? "▶ Reprendre" : "▶ Écouter");
+    status.textContent = tts.playing ? `Phrase ${tts.idx + 1} / ${tts.sentences.length}` : "";
+    $$(".s", tx).forEach(s => s.classList.toggle("cur", tts.playing && +s.dataset.i === tts.idx));
+  };
+  playBtn.onclick = () => tts.playing ? tts.pause() : tts.speak(tts.idx);
+  $('[data-a="stop"]', v).onclick = () => tts.stop();
+  $('[data-a="rate"]', v).onchange = e => { tts.rate = parseFloat(e.target.value); store.set("rate", e.target.value); if (tts.playing) tts.speak(tts.idx); };
+  $('[data-a="voice"]', v).onchange = e => { tts.voice = tts.voices().find(x => x.name === e.target.value) || null; if (tts.voice) store.set("voice", tts.voice.name); if (tts.playing) tts.speak(tts.idx); };
+  $('[data-a="toggle"]', v).onclick = e => { const h = tx.classList.toggle("hidden"); e.target.textContent = h ? "👁 Afficher la transcription" : "🙈 Masquer la transcription"; };
+  $$(".s", tx).forEach(s => s.onclick = () => { if (!tx.classList.contains("hidden")) tts.speak(+s.dataset.i, true); });
+  $('[data-a="close"]', v).onclick = () => { tts.stop(); v.innerHTML = ""; renderListeningList(); $("#lt-list").scrollIntoView({ behavior: "smooth" }); };
+  v.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* =========================================================
+   ACCUEIL / PROGRESSION
+   ========================================================= */
+const SECTIONS = [
+  { go: "oraux", ico: "🎤", t: "Notes d'oraux", d: "8 oraux sur la tech : plans, idées clés, chiffres, vocabulaire.", ids: ["quiz-oraux", "fc-oraux"] },
+  { go: "linking", ico: "🔗", t: "Linking words", d: "Connecteurs logiques : cours, pièges, 4 exercices.", ids: ["sort-lw", "quiz-lw", "gap-lw", "fc-lw"] },
+  { go: "mdh", ico: "🛠️", t: "Make / Do / Have", d: "Collocations, pièges de « faire », causatif.", ids: ["sort-mdh", "gap-mdh", "quiz-faire", "quiz-caus", "fc-mdh"] },
+  { go: "listening", ico: "🎧", t: "Compréhension orale B1", d: "6 textes d'actualité informatique lus à voix haute.", ids: TEXTS.map(t => t.id) }
+];
+function renderHome() {
+  const d = store.all(); const el = $("#home-cards"); if (!el) return;
+  el.innerHTML = SECTIONS.map(s => {
+    const done = s.ids.filter(i => d[i] !== undefined);
+    const avg = s.ids.length ? Math.round(s.ids.reduce((a, i) => a + (d[i] || 0), 0) / s.ids.length) : 0;
+    return `<div class="card home-card" data-go="${s.go}" tabindex="0"><div class="ico">${s.ico}</div><h3>${s.t}</h3><p>${s.d}</p>
+      <div class="bar"><div style="width:${avg}%"></div></div><div class="small" style="margin-top:4px">${done.length} / ${s.ids.length} exercices faits · meilleur score moyen ${avg} %</div></div>`;
+  }).join("");
+  $$(".home-card", el).forEach(c => { c.onclick = () => go(c.dataset.go); c.onkeydown = e => { if (e.key === "Enter") go(c.dataset.go); }; });
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+const PAGES = ["accueil", "oraux", "linking", "mdh", "listening"];
+function go(page, anchor) {
+  if (!PAGES.includes(page)) page = "accueil";
+  if (page !== "listening") tts.stop();
+  $$("section.page").forEach(s => s.classList.toggle("active", s.id === page));
+  $$("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.go === page));
+  const h = "#" + (anchor || page);
+  if (location.hash !== h) history.replaceState(null, "", h);
+  if (anchor) { const a = document.getElementById(anchor); if (a) a.scrollIntoView({ behavior: "smooth" }); }
+  else window.scrollTo({ top: 0 });
+}
+function route() {
+  const h = location.hash.slice(1);
+  if (PAGES.includes(h)) return go(h);
+  const target = h && document.getElementById(h);
+  if (target) { const sec = target.closest("section.page"); if (sec) return go(sec.id, h); }
+  go("accueil");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]"); if (b) { e.preventDefault(); go(b.dataset.go); return; }
+  const a = e.target.closest('.subnav a'); if (a) { e.preventDefault(); const id = a.getAttribute("href").slice(1); const sec = document.getElementById(id).closest("section.page"); go(sec.id, id); }
+});
+window.addEventListener("hashchange", route);
+$("#reset-progress").onclick = e => { e.preventDefault(); if (confirm("Effacer toute ta progression sur cette page ?")) { store.reset(); renderListeningList(); } };
+
+/* =========================================================
+   INITIALISATION
+   ========================================================= */
+renderOraux();
+quiz($("#quiz-oraux"), "quiz-oraux", QUIZ_ORAUX);
+flashcards($("#fc-oraux"), "fc-oraux", ORAUX.flatMap(o => o.vocab.map(v => ({ f: v[1], b: v[0], s: o.t }))));
+$("#phrases").innerHTML = PHRASES.map(p => `<div class="card"><h3 style="margin-top:0">${p.t}</h3><ul class="keypoints">${p.l.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
+
+$("#lw-lesson").innerHTML = LW_LESSON.map(c => `<div class="card lw" style="--c:${c.c}"><h3>${c.t}</h3><div class="fr">${c.fr}</div><ul>${c.l.map(([en, fr]) => `<li><b>${en}</b> <i>— ${fr}</i></li>`).join("")}</ul></div>`).join("");
+quiz($("#sort-lw"), "sort-lw", LW_SORT, { fixedOptions: LW_CATS, big: true });
+quiz($("#quiz-lw"), "quiz-lw", QUIZ_LW);
+gapFill($("#gap-lw"), "gap-lw", GAP_LW);
+flashcards($("#fc-lw"), "fc-lw", FC_LW);
+
+quiz($("#sort-mdh"), "sort-mdh", MDH, { fixedOptions: ["MAKE", "DO", "HAVE"], big: true, catClass: "mdh" });
+gapFill($("#gap-mdh"), "gap-mdh", GAP_MDH);
+quiz($("#quiz-faire"), "quiz-faire", QUIZ_FAIRE);
+quiz($("#quiz-caus"), "quiz-caus", QUIZ_CAUS);
+flashcards($("#fc-mdh"), "fc-mdh", FC_MDH);
+
+if (!tts.ok) $("#tts-warning").classList.remove("hidden-el");
+else { tts.pickDefault(); speechSynthesis.onvoiceschanged = () => tts.pickDefault(); }
+renderListeningList();
+renderHome();
+route();
+</script>
+<script src="../scripts/revision.js"></script>
+</body>
+</html>

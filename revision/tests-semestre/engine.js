@@ -46,7 +46,7 @@
   SEMS.forEach(s => T[s].questions.forEach((q, i) => { q.sem = s; q.id = s + '-' + q.m + '-' + hash(q.gen ? 'gen' + i + q.gen.toString() : (q.q + '|' + (q.code || '') + '|' + (q.o || []).join('|'))); }));
   const byId = {}; SEMS.forEach(s => T[s].questions.forEach(q => byId[q.id] = q));
   /* instancie une question (tire les valeurs si c'est un générateur) */
-  const inst = q => q.gen ? Object.assign({ t: 'num' }, q.gen(R), { m: q.m, id: q.id, sem: q.sem, alea: true }) : q;
+  const inst = q => q.gen ? Object.assign({ t: 'num' }, q.gen(R), { m: q.m, id: q.id, sem: q.sem, alea: true, cas: !!q.cas }) : q;
 
   const due = s => Object.entries(store.carnet).filter(([id, c]) => c.sem === s && byId[id] && c.due <= Date.now()).map(([id]) => id);
   const inCarnet = s => Object.entries(store.carnet).filter(([id, c]) => c.sem === s && byId[id]).length;
@@ -60,11 +60,11 @@
     app.innerHTML = `<a class="back" href="../index.html">← Toutes les révisions</a>
       <p class="eyebrow">BUT Informatique · tous les modules</p>
       <h1>Tests de <mark>semestre</mark></h1>
-      <p class="lead">Un grand test qui mélange toutes les matières d'un semestre : QCM, code à compléter, calculs à valeurs aléatoires, éléments à remettre dans l'ordre. Les questions ratées entrent dans ton carnet d'erreurs et reviennent les jours suivants.</p>
+      <p class="lead">Un grand test qui mélange toutes les matières d'un semestre : QCM, code à compléter, calculs, éléments à remettre dans l'ordre, et des <b>cas pratiques générés</b> dont la situation change à chaque tirage (on apprend la méthode, pas la réponse). Les questions ratées entrent dans ton carnet d'erreurs et reviennent les jours suivants.</p>
       <div class="grid3">${SEMS.map(s => {
         const S = T[s], n = S.questions.length, nm = Object.keys(S.matieres).length, h = store.hist[s] || [], d = due(s).length;
         return `<div class="card sem" data-s="${s}"><div class="big">Test <span>${s}</span></div><p>${esc(S.sousTitre || '')}</p>
-          <div class="meta"><span class="tag">${n} questions</span><span class="tag">${nm} matières</span>${h.length ? `<span class="tag hl">record ${Math.max(...h.map(x => x.p))} %</span>` : ''}${d ? `<span class="tag due">📒 ${d} à revoir</span>` : ''}</div></div>`;
+          <div class="meta"><span class="tag">${n} questions</span><span class="tag">${nm} matières</span>${S.questions.some(q => q.cas) ? `<span class="tag cas">🧩 ${S.questions.filter(q => q.cas).length} cas pratiques</span>` : ''}${h.length ? `<span class="tag hl">record ${Math.max(...h.map(x => x.p))} %</span>` : ''}${d ? `<span class="tag due">📒 ${d} à revoir</span>` : ''}</div></div>`;
       }).join('')}</div>`;
     app.querySelectorAll('.sem').forEach(c => c.onclick = () => config(c.dataset.s));
   }
@@ -76,7 +76,7 @@
     history.replaceState(null, '', '#' + s);
     const counts = {}; S.questions.forEach(q => counts[q.m] = (counts[q.m] || 0) + 1);
     const sel = new Set(only && counts[only] ? [only] : Object.keys(S.matieres).filter(k => !S.matieres[k].option && counts[k]));
-    let nb = 40, mode = 'exam', chrono = false;
+    let nb = 40, mode = 'exam', chrono = false, prio = false;
     const h = store.hist[s] || [], d = due(s), nc = inCarnet(s);
     const nextDue = Object.values(store.carnet).filter(c => c.sem === s && c.due > Date.now()).map(c => c.due).sort()[0];
     app.innerHTML = `<a class="back" href="#" id="bk">← Choisir un autre semestre</a>
@@ -91,6 +91,7 @@
         <div class="chips" id="mode"><button class="chip" data-m="exam">Examen · correction à la fin</button><button class="chip" data-m="train">Entraînement · correction après chaque question</button></div>
         <span class="f-label">Options</span>
         <label class="toggle"><input type="checkbox" id="chrono"> Chronomètre (1 min 30 par question)</label>
+        <label class="toggle"><input type="checkbox" id="prio"> 🧩 Cas pratiques en priorité (situations différentes à chaque test)</label>
         <div class="actions"><button class="btn" id="go">Commencer le test →</button><span class="hint" id="sum"></span></div>
       </div>
       ${h.length ? `<h2>Tes derniers tests ${s}</h2><div class="card"><div class="hist">${h.slice(-15).map((x, i, a) => `<i class="${i === a.length - 1 ? 'last' : ''}" style="height:${Math.max(4, x.p * .6)}px" title="${x.d} · ${x.p} % sur ${x.n} questions"></i>`).join('')}</div><p class="hint">Dernier : ${h[h.length - 1].p} % · record : ${Math.max(...h.map(x => x.p))} %</p></div>` : ''}`;
@@ -98,8 +99,8 @@
       app.querySelectorAll('#mat .chip').forEach(c => c.classList.toggle('on', sel.has(c.dataset.k)));
       app.querySelectorAll('#nb .chip').forEach(c => c.classList.toggle('on', +c.dataset.n === nb));
       app.querySelectorAll('#mode .chip').forEach(c => c.classList.toggle('on', c.dataset.m === mode));
-      const avail = S.questions.filter(q => sel.has(q.m)).length, n = nb ? Math.min(nb, avail) : avail;
-      app.querySelector('#sum').textContent = sel.size ? `${n} questions sur ${sel.size} matière${sel.size > 1 ? 's' : ''}${chrono ? ' · ' + Math.round(n * 1.5) + ' min' : ''}` : 'Choisis au moins une matière';
+      const avail = S.questions.filter(q => sel.has(q.m)).length, n = nb ? Math.min(nb, avail) : avail, nc = S.questions.filter(q => q.cas && sel.has(q.m)).length;
+      app.querySelector('#sum').textContent = sel.size ? `${n} questions sur ${sel.size} matière${sel.size > 1 ? 's' : ''}${prio ? ` · cas pratiques d'abord (${nc} disponibles)` : ''}${chrono ? ' · ' + Math.round(n * 1.5) + ' min' : ''}` : 'Choisis au moins une matière';
       app.querySelector('#go').disabled = !sel.size;
     };
     app.querySelector('#bk').onclick = e => { e.preventDefault(); home(); };
@@ -109,14 +110,16 @@
     app.querySelectorAll('#nb .chip').forEach(c => c.onclick = () => { nb = +c.dataset.n; upd(); });
     app.querySelectorAll('#mode .chip').forEach(c => c.onclick = () => { mode = c.dataset.m; upd(); });
     app.querySelector('#chrono').onchange = e => { chrono = e.target.checked; upd(); };
-    app.querySelector('#go').onclick = () => start(s, [...sel], nb, mode, chrono);
+    app.querySelector('#prio').onchange = e => { prio = e.target.checked; upd(); };
+    app.querySelector('#go').onclick = () => start(s, [...sel], nb, mode, chrono, null, null, prio);
     const rv = app.querySelector('#rev'); if (rv) rv.onclick = () => start(s, [], 0, 'train', false, shuffle(d.map(id => byId[id])), 'carnet');
     upd();
   }
 
   /* tirage équilibré entre matières */
-  function draw(S, mats, nb) {
-    const pools = {}; mats.forEach(m => pools[m] = shuffle(S.questions.filter(q => q.m === m)));
+  function draw(S, mats, nb, prio) {
+    /* pop() prend la fin du tableau : avec prio, les cas pratiques sont placés en dernier pour sortir en premier */
+    const pools = {}; mats.forEach(m => { const p = shuffle(S.questions.filter(q => q.m === m)); pools[m] = prio ? p.filter(q => !q.cas).concat(p.filter(q => q.cas)) : p; });
     const total = mats.reduce((a, m) => a + pools[m].length, 0), N = nb ? Math.min(nb, total) : total;
     const out = [];
     while (out.length < N) for (const m of shuffle(mats)) { if (out.length >= N) break; if (pools[m].length) out.push(pools[m].pop()); }
@@ -124,8 +127,8 @@
   }
 
   /* ---------------- PASSAGE ---------------- */
-  function start(s, mats, nb, mode, chrono, fixed, kind) {
-    const S = T[s], qs = (fixed || draw(S, mats, nb)).map(q => q.alea ? q : inst(q));
+  function start(s, mats, nb, mode, chrono, fixed, kind, prio) {
+    const S = T[s], qs = (fixed || draw(S, mats, nb, prio)).map(q => q.alea ? q : inst(q));
     RUN = { s, S, mode, chrono, kind: kind || 'test', qs: qs.map(q => ({ q, ans: null, order: q.t === 'order' ? shuffleNot(q.o.map((x, i) => i)) : null, opts: (q.t === 'qcm' || q.t === 'multi' || !q.t) ? shuffle(q.o.map((x, i) => i)) : null, checked: false, flag: false })), i: 0, t0: Date.now(), limit: chrono ? Math.round(qs.length * 90) : 0, mats: mats.length ? mats : [...new Set(qs.map(q => q.m))] };
     if (chrono) startTimer();
     show();
@@ -137,7 +140,7 @@
 
   function reportUrl(x) {
     const q = x.q, m = (T[q.sem].matieres[q.m] || {}).nom || q.m, t = q.t || 'qcm';
-    let body = `**Test ${q.sem} · ${m}** (${TYPES[t]})\nIdentifiant : \`${q.id}\`${q.alea ? ' (valeurs aléatoires)' : ''}\n\n**Question**\n${plain(q.q)}\n`;
+    let body = `**Test ${q.sem} · ${m}** (${TYPES[t]})\nIdentifiant : \`${q.id}\`${q.cas ? ' (cas pratique généré)' : q.alea ? ' (valeurs aléatoires)' : ''}\n\n**Question**\n${plain(q.q)}\n`;
     if (q.code) body += '\n```\n' + q.code.replace(/\[\[(.+?)\]\]/g, (a, b) => '[' + b.split('|')[0] + ']') + '\n```\n';
     if (q.o && t !== 'order') body += '\n**Choix**\n' + q.o.map(o => '- ' + plain(o)).join('\n') + '\n';
     body += '\n**Réponse attendue par le site**\n' + plain(rightAnswer(q).replace(/<li>/g, ' · ')) + '\n';
@@ -168,7 +171,7 @@
       body += '<ol class="order-list" id="ord"></ol><p class="hint">Utilise les flèches pour remettre les éléments dans le bon ordre.</p>';
     }
     app.innerHTML = `<div class="bar-top"><button class="btn quiet" id="quit" style="padding:6px 12px">✕</button><span class="qnum">${R.kind === 'carnet' ? '📒 ' : ''}${R.i + 1} / ${R.qs.length}</span><div class="progress"><i style="width:${answered / R.qs.length * 100}%"></i></div>${R.chrono ? `<span class="timer" id="tim">${clock(R.limit - (Date.now() - R.t0) / 1000)}</span>` : ''}</div>
-      <div class="card"><div class="qmeta"><span class="tag" style="color:${col(m)};border-color:${col(m)}">${esc(m.nom)}</span><span class="tag">${TYPES[t]}</span>${q.alea ? '<span class="tag">🎲 valeurs aléatoires</span>' : ''}${store.carnet[q.id] ? '<span class="tag due">📒 carnet</span>' : ''}${it.flag ? '<span class="tag hl">à revoir</span>' : ''}</div>
+      <div class="card"><div class="qmeta"><span class="tag" style="color:${col(m)};border-color:${col(m)}">${esc(m.nom)}</span><span class="tag">${TYPES[t]}</span>${q.cas ? '<span class="tag cas">🧩 cas pratique · change à chaque tirage</span>' : q.alea ? '<span class="tag">🎲 valeurs aléatoires</span>' : ''}${store.carnet[q.id] ? '<span class="tag due">📒 carnet</span>' : ''}${it.flag ? '<span class="tag hl">à revoir</span>' : ''}</div>
       <div class="qtext">${q.q}</div>${body}<div id="fbx"></div>
       <div class="nav"><button class="btn quiet" id="prev" ${R.i ? '' : 'disabled'}>← Précédente</button><button class="btn quiet" id="flag">${it.flag ? 'Retirer le marqueur' : '🚩 Marquer à revoir'}</button><span class="spacer"></span>
       ${R.mode === 'train' && !it.checked ? '<button class="btn" id="check">Valider</button>' : ''}
@@ -315,7 +318,7 @@
     const revs = f => {
       app.querySelector('#revs').innerHTML = R.qs.map((x, k) => ({ x, k })).filter(({ x }) => f === 'all' || (f === 'ko' && score(x) < .999) || (f === 'flag' && x.flag)).map(({ x, k }) => {
         const q = x.q, sc = score(x), m = R.S.matieres[q.m] || { nom: q.m };
-        return `<div class="rev ${sc >= .999 ? '' : 'ko'}"><div class="qmeta"><span class="qnum">#${k + 1}</span><span class="tag" style="color:${col(m)};border-color:${col(m)}">${esc(m.nom)}</span><span class="tag">${TYPES[q.t || 'qcm']}</span>${q.alea ? '<span class="tag">🎲</span>' : ''}<span class="tag ${sc >= .999 ? 'live' : ''}">${fmt(sc)} pt</span></div>
+        return `<div class="rev ${sc >= .999 ? '' : 'ko'}"><div class="qmeta"><span class="qnum">#${k + 1}</span><span class="tag" style="color:${col(m)};border-color:${col(m)}">${esc(m.nom)}</span><span class="tag">${TYPES[q.t || 'qcm']}</span>${q.cas ? '<span class="tag cas">🧩</span>' : q.alea ? '<span class="tag">🎲</span>' : ''}<span class="tag ${sc >= .999 ? 'live' : ''}">${fmt(sc)} pt</span></div>
           <div class="qtext" style="font-size:1rem;margin:0">${q.q}</div>${q.code && q.t !== 'fill' ? `<pre class="code">${esc(q.code)}</pre>` : ''}
           <div class="ans"><div>Ta réponse : ${userAnswer(x)}</div>${sc < .999 ? `<div>Bonne réponse : ${rightAnswer(q)}</div>` : ''}</div>${q.e ? `<div class="exp">💡 ${q.e}</div>` : ''}<a class="report" href="${reportUrl(x)}" target="_blank" rel="noopener">⚑ Signaler une erreur</a></div>`;
       }).join('') || '<p class="hint">Rien à afficher ici 🎉</p>';

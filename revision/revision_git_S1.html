@@ -21,6 +21,9 @@ a { color: var(--r-accent); }
 .hero .lead { max-width: 64ch; color: var(--r-text-2); font-size: 1.07rem; margin: 12px 0 14px; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--r-font-body); padding: 4px 11px; border-radius: 99px; border: 1px solid var(--r-border); background: var(--r-surface); color: var(--c, var(--r-text-2)); }
+.cta { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 11px 16px; border-radius: var(--r-radius-lg); border: 1.5px solid var(--r-accent); background: var(--r-accent-soft); color: var(--r-text); text-decoration: none; font-size: .97rem; }
+.cta:hover { background: color-mix(in srgb, var(--r-accent) 18%, transparent); }
+.cta b { color: var(--r-accent); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--r-accent)); display: inline-block; flex: none; }
 .c-base { --c: var(--r-blue); } .c-br { --c: var(--r-green); } .c-team { --c: var(--r-violet); } .c-undo { --c: var(--r-red); } .c-conv { --c: var(--r-amber); }
 /* onglets */
@@ -153,6 +156,7 @@ table.t td code { white-space: nowrap; }
   <h1>Git : les bases</h1>
   <p class="lead">Cours illustré, simulateur de branches, fiche mémo, flashcards, exercices et quiz. Du premier <code>git init</code> au rebase, avec les conventions de nommage à respecter en équipe.</p>
   <div class="legend"><span class="pill c-base"><span class="dot"></span>Les bases</span><span class="pill c-br"><span class="dot"></span>Branches</span><span class="pill c-team"><span class="dot"></span>Travailler à plusieurs</span><span class="pill c-undo"><span class="dot"></span>Annuler</span><span class="pill c-conv"><span class="dot"></span>Conventions</span></div>
+  <a class="cta" href="revision_git_cas.html"><span>🔎</span><span><b>Un problème avec Git ?</b> Décris ta situation, trouve la commande : plus de 110 cas pratiques →</span></a>
 </div></header>
 <nav class="tabs" aria-label="Outils de révision"><div class="wrap">
   <a class="tab" href="#cours" data-tab="cours">Cours</a><a class="tab" href="#simulateur" data-tab="simulateur">Simulateur</a><a class="tab" href="#memo" data-tab="memo">Fiche mémo</a><a class="tab" href="#flashcards" data-tab="flashcards">Flashcards</a><a class="tab" href="#exercices" data-tab="exercices">Exercices</a><a class="tab" href="#quiz" data-tab="quiz">Quiz</a>
@@ -199,7 +203,7 @@ table.t td code { white-space: nowrap; }
 <div class="fig" data-fig="zones"><div class="canvas"></div><figcaption><b>Répertoire de travail</b> : tes fichiers tels que tu les modifies. <b>Index</b> (staging area) : ce que tu as choisi de mettre dans le prochain commit. <b>Dépôt local</b> : l'historique des commits. <b>Dépôt distant</b> : la copie partagée.</figcaption></div>
 <pre><span class="k">git</span> add index.html          <span class="c"># un fichier vers l'index</span>
 <span class="k">git</span> add .                   <span class="c"># tous les changements du dossier</span>
-<span class="k">git</span> commit -m "feat: ajoute la page d'accueil"
+<span class="k">git</span> commit -m "feature: add home page"
 <span class="k">git</span> push                    <span class="c"># envoie les commits sur le distant</span></pre>
 <div class="box"><b>Pourquoi l'index ?</b> Pour choisir. Tu as modifié 5 fichiers mais seulement 2 concernent la correction d'un bug : tu n'ajoutes que ces 2-là, tu commits, puis tu fais un 2<sup>e</sup> commit pour le reste. Un commit = une modification cohérente.</div>
 </section>
@@ -232,12 +236,12 @@ Untracked files:                ← jamais suivi par Git
 <tr><td><code>git show a3f9c2e</code></td><td>Le détail d'un commit</td></tr>
 <tr><td><code>git blame fichier</code></td><td>Qui a modifié chaque ligne, et dans quel commit</td></tr></table>
 <pre><span class="k">$ git</span> log --oneline --graph --all
-<span class="out">* 9d1e4b7 (HEAD -> main) fix: corrige le menu mobile
+<span class="out">* 9d1e4b7 (HEAD -> main) bug: fix mobile menu
 *   5c2a8f0 Merge branch 'feature/connexion'
 |\
-| * 71be3d2 (feature/connexion) feat: formulaire de connexion
+| * 71be3d2 (feature/connexion) feature: make login form
 |/
-* 2f0c9aa feat: page d'accueil</span></pre>
+* 2f0c9aa feature: add home page</span></pre>
 </section>
 
 <section class="s" id="ignore"><h2>Ignorer des fichiers : .gitignore</h2>
@@ -320,10 +324,10 @@ build/
 <p><code>git pull --rebase</code> récupère le travail des autres puis replace tes commits locaux par-dessus, au lieu de créer un commit de fusion inutile à chaque pull.</p>
 <h3>Le rebase interactif</h3>
 <p><code>git rebase -i HEAD~3</code> ouvre la liste des 3 derniers commits : on peut les réordonner, renommer (<code>reword</code>), fusionner (<code>squash</code>) ou supprimer (<code>drop</code>). Pratique pour nettoyer son travail avant une pull request, toujours sur des commits pas encore partagés.</p>
-<pre>pick   2f0c9aa feat: formulaire de connexion
+<pre>pick   2f0c9aa feature: make login form
 <span class="k">squash</span> 71be3d2 wip
-<span class="k">squash</span> 9d1e4b7 oubli d'un fichier
-<span class="c"># → un seul commit propre « feat: formulaire de connexion »</span></pre>
+<span class="k">squash</span> 9d1e4b7 forgot a file
+<span class="c"># → un seul commit propre « feature: make login form »</span></pre>
 </section>
 
 <section class="s" id="workflow"><h2>Le workflow GitHub / GitLab</h2>
@@ -370,24 +374,27 @@ build/
 
 <div class="part-h c-conv"><span class="dot"></span>Conventions de nommage</div>
 <section class="s" id="conv-commit"><h2>Messages de commit</h2>
-<p>Un bon message permet de comprendre l'historique sans ouvrir le code. La convention la plus répandue est <b>Conventional Commits</b> :</p>
-<pre><span class="k">type</span>(portée optionnelle): description courte à l'impératif
+<p>Un bon message permet de comprendre l'historique sans ouvrir le code. Le format est toujours le même : un <b>type</b> en minuscules, deux-points, puis une <b>description courte en anglais</b>.</p>
+<pre><span class="k">type</span>: description courte en anglais, à l'impératif
 
-Corps facultatif : le pourquoi, pas le comment.
-
-Refs #42</pre>
-<table class="t"><tr><th>Type</th><th>Quand l'utiliser</th><th>Exemple</th></tr>
-<tr><td><code>feat</code></td><td>nouvelle fonctionnalité</td><td><code>feat: ajoute la connexion par e-mail</code></td></tr>
-<tr><td><code>fix</code></td><td>correction de bug</td><td><code>fix(panier): corrige le total avec remise</code></td></tr>
-<tr><td><code>docs</code></td><td>documentation uniquement</td><td><code>docs: complète le README</code></td></tr>
-<tr><td><code>style</code></td><td>mise en forme du code, sans changer son comportement</td><td><code>style: indentation du contrôleur</code></td></tr>
-<tr><td><code>refactor</code></td><td>restructuration sans nouvelle fonction ni correction</td><td><code>refactor: extrait la validation dans un service</code></td></tr>
-<tr><td><code>test</code></td><td>ajout ou correction de tests</td><td><code>test: couvre le calcul de TVA</code></td></tr>
-<tr><td><code>chore</code></td><td>maintenance (dépendances, config, build)</td><td><code>chore: met à jour composer.lock</code></td></tr>
-<tr><td><code>perf</code></td><td>amélioration de performance</td><td><code>perf: met en cache la liste des produits</code></td></tr></table>
-<div class="cmp"><div><h4>✅ À faire</h4><ul><li>Verbe à l'<b>impératif présent</b> (en français : « ajoute », « corrige »)</li><li>Première ligne courte : <b>50 caractères</b> environ, 72 maximum</li><li>Pas de point final sur la première ligne</li><li>Une ligne vide avant le corps</li><li>Une seule modification logique par commit</li></ul></div>
-<div><h4>❌ À éviter</h4><ul><li><code>update</code>, <code>modif</code>, <code>fix</code> tout seul</li><li><code>wip</code>, <code>test</code>, <code>aaa</code>, <code>ça marche enfin</code></li><li>Un message qui décrit le code au lieu du but</li><li>Mélanger français et anglais dans un même projet</li></ul></div></div>
-<div class="box tip"><b>Choisir une langue</b> et s'y tenir : l'anglais est la norme en entreprise et en open source, le français est accepté en projet scolaire. L'important est que toute l'équipe fasse pareil.</div>
+Corps facultatif : le pourquoi, pas le comment.</pre>
+<table class="t"><tr><th>Type</th><th>Quand l'utiliser</th><th>Exemples</th></tr>
+<tr><td><code>feature</code></td><td>tout ce qui ajoute ou fait évoluer une fonctionnalité : entité, contrôleur, formulaire, relation, fixtures…</td><td><code>feature: make Data controller</code><br><code>feature: add relation to Data entity for Customer and Employee</code></td></tr>
+<tr><td><code>bug</code></td><td>correction d'un bug</td><td><code>bug: fix User properties visibility</code></td></tr>
+<tr><td><code>db</code></td><td>base de données : migrations, schéma</td><td><code>db: make migration</code></td></tr>
+<tr><td><code>project</code></td><td>configuration du projet : dépendances, scripts Composer, outils</td><td><code>project: require --dev zenstruck/foundry and orm-fixtures</code><br><code>project: add Composer scripts</code></td></tr></table>
+<p>Dans un historique, ça donne une lecture immédiate de ce qui s'est passé :</p>
+<pre><span class="out">project: add Composer scripts
+feature: setup CustomerFixtures and EmployeeFixtures
+feature: make CustomerFactory and EmployeeFactory
+project: require --dev zenstruck/foundry and orm-fixtures
+db: make migration
+feature: set inheritance
+bug: fix User properties visibility</span></pre>
+<div class="cmp"><div><h4>✅ À faire</h4><ul><li>Type en <b>minuscules</b>, suivi de <code>: </code> (deux-points puis espace)</li><li>Description en <b>anglais</b>, verbe à l'<b>impératif</b> : <i>add, make, set, setup, fix, manage, require</i></li><li>Garder les noms du code tels quels : <code>CustomerFixtures</code>, <code>User</code>, <code>Data</code></li><li>Première ligne courte, sans point final</li><li>Une seule modification logique par commit</li></ul></div>
+<div><h4>❌ À éviter</h4><ul><li><code>update</code>, <code>modif</code>, <code>fix</code> sans type ni description</li><li><code>wip</code>, <code>test</code>, <code>aaa</code>, <code>ça marche enfin</code></li><li>Le passé ou le gérondif : <code>added …</code>, <code>adding …</code></li><li>Un message en français ou qui mélange les deux langues</li><li>Un type inventé (<code>Feature:</code>, <code>FIX -</code>, <code>[db]</code>)</li></ul></div></div>
+<div class="box tip"><b>Le verbe colle souvent à la commande utilisée.</b> Après <code>php bin/console make:controller Data</code> → <code>feature: make Data controller</code>. Après <code>make:migration</code> → <code>db: make migration</code>. Après <code>composer require</code> → <code>project: require …</code>.</div>
+<div class="box"><b>Ailleurs</b>, tu croiseras la convention <i>Conventional Commits</i> (<code>feat</code>, <code>fix</code>, <code>chore</code>…). C'est le même principe avec d'autres mots : dans une équipe, on suit la convention de l'équipe.</div>
 </section>
 
 <section class="s" id="conv-branches"><h2>Noms de branches</h2>
@@ -684,7 +691,7 @@ const MEMO = [
   ['c-br', 'Branches', [['git branch', 'lister'], ['git switch -c nom', 'créer et y aller'], ['git switch nom', 'changer de branche'], ['git merge nom', 'fusionner nom dans la branche courante'], ['git branch -d nom', 'supprimer'], ['git merge --abort', 'annuler une fusion en cours']]],
   ['c-team', 'Distant', [['git remote add origin url', 'déclarer le distant'], ['git push -u origin main', '1er envoi'], ['git push', 'envoyer'], ['git fetch', 'récupérer sans fusionner'], ['git pull', 'fetch + merge'], ['git pull --rebase', 'fetch + rebase'], ['git rebase main', 'rejouer ses commits sur main'], ['git rebase -i HEAD~3', 'nettoyer ses 3 derniers commits']]],
   ['c-undo', 'Annuler', [['git restore fichier', 'jeter les modifs (non indexées)'], ['git restore --staged fichier', 'retirer de l\'index'], ['git commit --amend', 'corriger le dernier commit'], ['git revert id', 'annuler un commit poussé (nouveau commit)'], ['git reset --soft HEAD~1', 'défaire le commit, garder l\'index'], ['git reset --hard HEAD~1', 'défaire et tout effacer'], ['git stash · stash pop', 'mettre de côté'], ['git reflog', 'retrouver un commit perdu']]],
-  ['c-conv', 'Conventions', [['feat: …', 'nouvelle fonctionnalité'], ['fix: …', 'correction de bug'], ['docs / style / refactor', 'doc · forme · restructuration'], ['test / chore / perf', 'tests · maintenance · performance'], ['feature/42-connexion', 'branche de fonctionnalité'], ['fix/57-total-panier', 'branche de correction'], ['hotfix/… · release/1.2.0', 'urgence · version'], ['v1.4.2', 'tag MAJEUR.MINEUR.CORRECTIF']]],
+  ['c-conv', 'Conventions', [['feature: make Data controller', 'fonctionnalité (entité, contrôleur, formulaire…)'], ['bug: fix User properties visibility', 'correction de bug'], ['db: make migration', 'base de données'], ['project: add Composer scripts', 'config, dépendances, outils'], ['type: description', 'minuscules · anglais · impératif'], ['feature/42-connexion', 'branche de fonctionnalité'], ['fix/57-total-panier', 'branche de correction'], ['hotfix/… · release/1.2.0', 'urgence · version'], ['v1.4.2', 'tag MAJEUR.MINEUR.CORRECTIF']]],
 ];
 $('#memo').innerHTML = MEMO.map(([c, t, rows]) => `<div class="card"><h3 class="${c}"><span class="dot"></span>${t}</h3><table>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`).join('') +
   '<div class="card"><h3 class="c-undo"><span class="dot"></span>Les 4 règles d\'or</h3><ol style="margin:0;padding-left:18px"><li>On ne rebase et on ne <code>reset</code> jamais des commits déjà partagés.</li><li>On ne commit jamais de secrets (<code>.env</code>) : <code>.gitignore</code> d\'abord.</li><li>Un commit = une modification cohérente, avec un message clair.</li><li><code>git pull</code> avant de commencer, une branche par tâche.</li></ol></div>';
@@ -718,9 +725,9 @@ const FLASH = [
   ['undo', 'Corriger le message du dernier commit (pas encore poussé) ?', '<code>git commit --amend</code>.'],
   ['undo', 'Mettre de côté un travail en cours pour changer de branche ?', '<code>git stash</code>, puis <code>git stash pop</code> pour le récupérer.'],
   ['undo', 'Retrouver un commit « perdu » après un reset ?', '<code>git reflog</code> liste tous les déplacements de HEAD.'],
-  ['conv', 'Format Conventional Commits ?', '<code>type(portée): description</code>, ex. <code>fix(panier): corrige le total</code>.'],
-  ['conv', 'Type de commit pour une nouvelle fonctionnalité ? Une correction ?', '<code>feat</code> · <code>fix</code>.'],
-  ['conv', '<code>refactor</code> vs <code>style</code> ?', 'refactor : restructure le code sans changer son comportement. style : forme seulement (indentation, espaces).'],
+  ['conv', 'Format d\'un message de commit ?', '<code>type: description</code> : type en minuscules, description courte en <b>anglais</b> à l\'impératif. Ex. <code>bug: fix User properties visibility</code>.'],
+  ['conv', 'Les 4 types de commit ?', '<code>feature</code> fonctionnalité · <code>bug</code> correction · <code>db</code> migrations / schéma · <code>project</code> config, dépendances, scripts.'],
+  ['conv', 'Tu viens de lancer <code>make:migration</code>. Message ?', '<code>db: make migration</code>.'],
   ['conv', 'Longueur et forme de la 1re ligne d\'un message ?', 'Environ <b>50 caractères</b> (72 max), verbe à l\'<b>impératif</b>, pas de point final.'],
   ['conv', 'Bon format de nom de branche ?', '<code>type/numero-description</code> en minuscules avec tirets : <code>feature/42-connexion</code>.'],
   ['conv', 'v1.4.2 → nouvelle fonctionnalité compatible ?', '<b>v1.5.0</b> (SemVer : MAJEUR.MINEUR.CORRECTIF).'],
@@ -742,13 +749,13 @@ fcBuild();
    6. Exercices
    ================================================================= */
 const EXOS = [
-  { t: 'order', titre: 'Du dossier vide au premier push', tag: 'Remettre dans l\'ordre', q: 'Tu crées un projet et tu veux le publier sur un dépôt GitHub vide.', o: ['git init', 'git add .', 'git commit -m "feat: premier commit"', 'git remote add origin https://github.com/moi/projet.git', 'git push -u origin main'], e: 'On ne peut pousser qu\'un commit, et seulement après avoir déclaré le distant.' },
+  { t: 'order', titre: 'Du dossier vide au premier push', tag: 'Remettre dans l\'ordre', q: 'Tu crées un projet et tu veux le publier sur un dépôt GitHub vide.', o: ['git init', 'git add .', 'git commit -m "project: initial commit"', 'git remote add origin https://github.com/moi/projet.git', 'git push -u origin main'], e: 'On ne peut pousser qu\'un commit, et seulement après avoir déclaré le distant.' },
   { t: 'order', titre: 'Résoudre un conflit de fusion', tag: 'Remettre dans l\'ordre', q: '<code>git merge feature</code> vient d\'afficher « CONFLICT ».', o: ['git status (voir les fichiers en conflit)', 'Éditer les fichiers et supprimer les marqueurs <<<<<<< ======= >>>>>>>', 'git add les fichiers corrigés', 'git commit (termine la fusion)'] },
   { t: 'order', titre: 'Une fonctionnalité de A à Z', tag: 'Remettre dans l\'ordre', q: 'Workflow d\'équipe sur GitHub pour la tâche n°42.', o: ['git switch main && git pull', 'git switch -c feature/42-connexion', 'git commit (plusieurs fois)', 'git push -u origin feature/42-connexion', 'Ouvrir une pull request et la faire relire', 'Fusionner dans main et supprimer la branche'] },
   { t: 'fill', titre: 'Configurer Git', tag: 'Compléter', code: 'git [[config]] --global user.name "Ada Lovelace"\ngit config [[--global]] user.email "ada@exemple.fr"' },
-  { t: 'fill', titre: 'Créer une branche, commiter, partager', tag: 'Compléter', code: 'git [[switch]] -c fix/12-menu\ngit [[add]] menu.css\ngit [[commit]] -m "fix(menu): corrige l\'affichage mobile"\ngit push [[-u]] origin fix/12-menu' },
+  { t: 'fill', titre: 'Créer une branche, commiter, partager', tag: 'Compléter', code: 'git [[switch]] -c fix/12-menu\ngit [[add]] menu.css\ngit [[commit]] -m "[[bug]]: fix mobile menu display"\ngit push [[-u]] origin fix/12-menu' },
   { t: 'fill', titre: 'Mettre son travail de côté', tag: 'Compléter', code: 'git [[stash]]\ngit switch main\n# … correction urgente …\ngit switch feature/profil\ngit stash [[pop]]' },
-  { t: 'pick', titre: 'Le meilleur message de commit', tag: 'Conventions', q: 'Tu as corrigé un bug : le total du panier ignorait les remises.', o: ['fix(panier): prend en compte les remises dans le total', 'correction', 'J\'ai modifié le fichier panier.js pour que ça marche', 'feat: panier'], a: 0, e: 'Type <code>fix</code>, portée, verbe à l\'impératif, message qui explique le but.' },
+  { t: 'pick', titre: 'Le meilleur message de commit', tag: 'Conventions', q: 'Tu as corrigé un bug : le total du panier ignorait les remises.', o: ['bug: fix cart total with discounts', 'correction', 'J\'ai modifié le fichier panier.js pour que ça marche', 'Fix: Cart.'], a: 0, e: 'Type <code>bug</code> en minuscules, description en anglais à l\'impératif, qui explique le but, sans point final.' },
   { t: 'pick', titre: 'Le meilleur nom de branche', tag: 'Conventions', q: 'Tâche n°31 : ajouter une page « mot de passe oublié ».', o: ['feature/31-mot-de-passe-oublie', 'Alban', 'nouvelle branche', 'Feature_MotDePasse_FINAL'], a: 0, e: 'Préfixe de type, numéro du ticket, description en minuscules avec tirets.' },
   { t: 'pick', titre: 'Annuler proprement', tag: 'Annuler', q: 'Un commit buggé est déjà sur <code>origin/main</code> et tes coéquipiers l\'ont récupéré. Que fais-tu ?', o: ['git revert de ce commit, puis git push', 'git reset --hard HEAD~1 puis git push --force', 'Supprimer le dépôt et recommencer', 'git commit --amend'], a: 0, e: 'Sur une branche partagée on n\'efface pas l\'histoire : on ajoute un commit qui l\'annule.' },
   { t: 'pick', titre: 'Le secret commité', tag: 'Bases', q: 'Tu as commité <code>.env</code> avec un mot de passe, <b>pas encore poussé</b>. Quelle est la meilleure réaction ?', o: ['git rm --cached .env, ajouter .env au .gitignore, git commit --amend', 'Ajouter .env au .gitignore, c\'est suffisant', 'git push puis supprimer le fichier sur GitHub', 'Renommer le fichier en .env2'], a: 0, e: 'Le fichier sort de l\'index, le .gitignore empêche qu\'il revienne, et --amend corrige le commit avant qu\'il soit partagé. S\'il avait été poussé : changer le mot de passe.' },
@@ -797,9 +804,9 @@ const QUIZ = [
   ['Annuler un commit déjà poussé sur une branche partagée ?', ['git revert', 'git reset --hard', 'git commit --amend', 'git rebase -i'], 0],
   ['<code>git reset --hard HEAD~1</code>…', ['Recule la branche d\'un commit et efface les modifications', 'Recule la branche et garde les modifs indexées', 'Crée un commit inverse', 'Supprime la branche'], 0],
   ['Un fichier <code>.env</code> déjà commité est ajouté au .gitignore. Résultat ?', ['Il reste suivi tant qu\'on ne fait pas git rm --cached', 'Il est supprimé du dépôt', 'Il est ignoré immédiatement', 'Git affiche une erreur'], 0],
-  ['Quel message respecte Conventional Commits ?', ['feat(auth): ajoute la connexion Google', 'Ajout connexion.', 'FEAT - connexion', 'update'], 0],
-  ['Type de commit pour renommer des variables sans changer le comportement ?', ['refactor', 'feat', 'fix', 'chore'], 0],
-  ['Type de commit pour mettre à jour une dépendance ?', ['chore', 'feat', 'docs', 'style'], 0],
+  ['Quel message respecte la convention de commit ?', ['feature: add Google login', 'Ajout connexion.', 'FEATURE - login', 'update'], 0],
+  ['Type de commit après <code>php bin/console make:migration</code> ?', ['db', 'feature', 'project', 'bug'], 0],
+  ['Type de commit pour <code>composer require --dev zenstruck/foundry</code> ?', ['project', 'feature', 'db', 'bug'], 0],
   ['Quel nom de branche suit les conventions ?', ['fix/57-total-panier', 'Fix Total Panier', 'alban-branche', 'test'], 0],
   ['v1.4.2 : tu corriges un bug sans rien casser. Version suivante ?', ['v1.4.3', 'v1.5.0', 'v2.0.0', 'v1.4.2.1'], 0],
   ['Le push est refusé car le distant a des commits que tu n\'as pas.', ['git pull, régler les conflits, puis git push', 'git push --force', 'Supprimer la branche distante', 'git reset --hard'], 0],

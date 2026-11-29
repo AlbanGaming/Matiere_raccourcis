@@ -15,7 +15,8 @@ window.REVISION_DOMAINES = {
   droit:      { label: "Droit",             couleur: "pink" },
   gestion:    { label: "Gestion & SI",      couleur: "amber" },
   conception: { label: "Conception objet",  couleur: "green" },
-  outils:     { label: "Outils du dev",     couleur: "cyan" }
+  outils:     { label: "Outils du dev",     couleur: "cyan" },
+  langues:    { label: "Langues",           couleur: "red" }
 };
 
 window.REVISION_ACTIVITES = {
@@ -31,6 +32,15 @@ window.REVISION_ACTIVITES = {
 
 window.REVISION_FICHES = [
   /* ---------------- Semestre 3 ---------------- */
+  {
+    titre: "Anglais",
+    href: "revision_anglais_S3.html",
+    semestres: ["S3"],
+    domaine: "langues",
+    description: "Notes des 8 oraux sur la tech, linking words, make / do / have et compréhension orale B1 sur l'actualité informatique, avec lecture audio.",
+    notions: ["Oraux tech", "Low tech", "Streaming", "Transhumanisme", "Informatique quantique", "Dark patterns", "Linking words", "Connecteurs logiques", "Make / do / have", "Causatif", "Listening", "Compréhension orale", "B1"],
+    activites: ["cours", "fiche", "flash", "quiz", "exos"]
+  },
   {
     titre: "Management des systèmes d'information",
     code: "R3.10",
@@ -190,12 +200,21 @@ window.REVISION_FICHES = [
   {
     titre: "Git : les bases",
     href: "revision_git_S1.html",
-    nouveau: true,
     semestres: ["S1"],
     domaine: "outils",
     description: "Cours illustré du premier commit au rebase, simulateur de branches avec missions, conventions de nommage (commits, branches, versions), fiche mémo, flashcards, exercices et quiz.",
-    notions: ["Commit", "Index", "Branches", "Merge", "Conflits", "Rebase", "Push / pull", "Pull request", "reset / revert", "stash", ".gitignore", "Conventional Commits", "Noms de branches", "SemVer"],
+    notions: ["Commit", "Index", "Branches", "Merge", "Conflits", "Rebase", "Push / pull", "Pull request", "reset / revert", "stash", ".gitignore", "Conventions de commit", "Noms de branches", "SemVer"],
     activites: ["cours", "outils", "fiche", "flash", "exos", "quiz"]
+  },
+  {
+    titre: "Git : cas pratiques",
+    href: "revision_git_cas.html",
+    nouveau: true,
+    semestres: ["S1"],
+    domaine: "outils",
+    description: "Décris ta situation (commit sur la mauvaise branche, push refusé, conflit, commits perdus…) et la recherche propose les commandes adaptées : plus de 110 cas, classés aussi par commande.",
+    notions: ["Annuler un commit", "reset / revert", "Mauvaise branche", "Conflits", "Push refusé", "reflog", "Rebase interactif", "stash", "cherry-pick", "bisect", ".gitignore", "Secrets commités", "Tags"],
+    activites: ["outils", "exos"]
   },
   {
     titre: "HTML & CSS",
