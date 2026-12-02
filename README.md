@@ -195,3 +195,4 @@ Si un élément fixé en bas de la fiche gêne la barre d'outils, la remonter av
 - Les résultats sont enregistrés dans le `localStorage` (clé `tests-semestre-v1`) ; l'index des révisions les lit pour afficher « Ma progression ».
 
 `revision/fiches-a4/index.html` : une fiche A4 imprimable par matière du S3 (contenu dans `fiches-s3.js`, une page maximum par fiche). `index.html#msi` ouvre directement une fiche.
+
