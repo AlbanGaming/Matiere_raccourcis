@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programmation système — TP1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un manuel de TP clair et patient, qui explique avant de faire faire.
+   IDEA: le carnet de bord d'un projet Qt : étapes, schémas, encadrés pièges.
+   PICTURE: le schéma de l'application finale (fenêtre, modèle, worker, pool de threads).
+   COLOUR and TYPE: blanc / nuit, encre bleu-noir, vert Qt en accent, rouge brique pour les pièges ; IBM Plex Sans + Mono.
+   LAYOUT: bandeau titre + schéma, barre d'étapes, sections longues en une colonne lisible. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e151c);--bg2:light-dark(#f2f6f4,#16212a);--ink:light-dark(#14202b,#e4ebf0);--mute:light-dark(#526171,#9aabb9);
+--line:light-dark(#d9e1e6,#2a3946);--qt:#41cd52;--qtd:light-dark(#1d7a2e,#6fe07c);--blue:light-dark(#2d5b88,#8bb8e3);--blueb:light-dark(#eaf1f8,#172636);
+--red:light-dark(#b23a17,#ff9a7a);--redb:light-dark(#fdf0eb,#2c1a15);--greenb:light-dark(#ecf8ee,#14261a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+code{font:500 .9em "IBM Plex Mono",monospace;background:var(--bg2);padding:.08em .35em;border-radius:4px;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:700}
+h3{font-size:19px;font-weight:600;margin-top:1.6em}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.read{max-width:780px}
+.hero{background:var(--bg2);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center}
+.hero p.lead{font-size:18px;color:var(--mute);max-width:52ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tab{font:600 14px "IBM Plex Sans",system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab:disabled{opacity:.55;cursor:default}
+.meta{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:18px}
+.meta b{color:var(--ink)}
+.arch{width:100%;height:auto;display:block;color:var(--ink)}
+.arch .bx{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+.arch .t{fill:var(--ink);font:600 13px "IBM Plex Sans",system-ui,sans-serif}
+.arch .s{fill:var(--mute);font:12px "IBM Plex Sans",system-ui,sans-serif}
+.arch .m{fill:var(--mute);font:11px "IBM Plex Mono",monospace}
+.arch .ar{stroke:var(--ink);stroke-width:1.5;fill:none;marker-end:url(#ah)}.arch .ar2{stroke:var(--ink);stroke-width:1.5;fill:none;marker-end:url(#ah2)}
+.arch .lbg{fill:var(--bg2)}
+.arch .pill{fill:var(--qt)}
+.arch .pt{fill:#0b2410;font:700 11px "IBM Plex Sans",system-ui,sans-serif}
+nav.steps{border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+@media(min-width:900px){nav.steps{position:sticky;top:0}}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:thin}
+.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid transparent}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--line);outline:none}
+.scroll a.ok::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--qt);margin-right:7px;vertical-align:1px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+section.step{border-bottom:1px solid var(--line)}
+.kicker{font-weight:600;color:var(--qtd);font-size:15px;margin-bottom:6px}
+.goal{font-size:18px;border-left:4px solid var(--qt);padding:4px 0 4px 16px;margin:0 0 24px}
+.box{border-radius:10px;padding:16px 20px;margin:22px 0}
+.box>h4{margin:0 0 6px;font-size:15px}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.concept{background:var(--blueb)}.concept>h4{color:var(--blue)}
+.trap{background:var(--redb)}.trap>h4{color:var(--red)}
+.check{background:var(--greenb)}.check>h4{color:var(--qtd)}
+.check ul{list-style:none;padding:0}.check li{padding-left:24px;position:relative;margin:4px 0}
+.check li::before{content:"";position:absolute;left:4px;top:.55em;width:9px;height:5px;border-left:2px solid var(--qtd);border-bottom:2px solid var(--qtd);transform:rotate(-45deg)}
+ol.do{counter-reset:d;list-style:none;padding:0;margin:0}
+ol.do>li{counter-increment:d;position:relative;padding:0 0 18px 48px;margin-bottom:6px;border-left:2px solid var(--line);margin-left:15px;padding-left:34px}
+ol.do>li:last-child{border-left-color:transparent}
+ol.do>li::before{content:counter(d);position:absolute;left:-16px;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 14px/30px "IBM Plex Sans",system-ui,sans-serif;text-align:center}
+ol.do>li>b:first-child{display:block;font-size:17px;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--mute);font-weight:600}
+td.r{text-align:right;white-space:nowrap}
+.done{margin-top:26px;font:600 15px "IBM Plex Sans",system-ui,sans-serif;padding:10px 18px;min-height:44px;border-radius:8px;border:2px solid var(--qtd);background:transparent;color:var(--qtd);cursor:pointer}
+.done[aria-pressed=true]{background:var(--qtd);color:var(--bg)}
+button:focus-visible,.tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+.flow span{border:1.5px solid var(--ink);border-radius:8px;padding:6px 12px;font-size:14.5px;background:var(--bg)}
+.flow i{font-style:normal;color:var(--mute);font-size:13px}
+.lex{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:18px 0}
+.lex div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15px}
+.lex b{display:block;margin-bottom:4px}
+/* simulation file d'attente */
+.sim{border:1px solid var(--line);border-radius:12px;padding:18px;margin:22px 0;background:var(--bg2)}
+.simg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:20px}
+.tree{font:14px/1.9 "IBM Plex Mono",monospace;margin:0;padding:0;list-style:none}
+.tree li{padding:0 6px;border-radius:5px}
+.tree li.cur{background:var(--qt);color:#0b2410}
+.tree li.ign{color:var(--mute);text-decoration:line-through}
+.tree li.seen{color:var(--mute)}
+.lbl{font-size:13px;color:var(--mute);font-weight:600;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;margin-bottom:14px}
+.chip{font:13px "IBM Plex Mono",monospace;padding:4px 9px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.chip.dir{border-color:var(--blue)}
+.chip.new{border-color:var(--qtd);border-width:2px}
+.chip.out{background:var(--greenb);border-color:var(--qtd)}
+.simtxt{font-size:15px;min-height:3.2em}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ctrl button,.seg button{font:600 14px "IBM Plex Sans",system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ctrl button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctrl button:disabled{opacity:.45;cursor:default}
+/* timeline */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lane{margin:8px 0 14px}
+.lane .bar{position:relative;height:38px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.lane .bar div{position:absolute;top:4px;bottom:4px;border-radius:4px;font:12px/30px "IBM Plex Sans",system-ui,sans-serif;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0b2410;transition:left .4s,width .4s}
+@media(prefers-reduced-motion:reduce){.lane .bar div{transition:none}}
+.b-gui{background:#9ad7a3}.b-work{background:#f3b38f}.b-wait{background:repeating-linear-gradient(45deg,#f6c7b5 0 6px,#fbe2d8 6px 12px)}
+.b-ev{background:#a9c7e6}
+.legend{font-size:13.5px;color:var(--mute)}
+/* quiz */
+.q{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.q p{margin:0 0 10px;font-weight:600}
+.q button{display:block;width:100%;text-align:left;font:15px "IBM Plex Sans",system-ui,sans-serif;min-height:44px;padding:9px 14px;margin:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.q button.good{background:var(--greenb);border-color:var(--qtd)}
+.q button.bad{background:var(--redb);border-color:var(--red)}
+.q .ex{font-size:14.5px;color:var(--mute);margin-top:8px}
+.score{font-weight:600;font-size:18px}
+footer{color:var(--mute);font-size:14px}
+.inp{width:100%;font:16px "IBM Plex Mono",monospace;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.inp:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.exb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.exb button{font:13px "IBM Plex Mono",monospace;min-height:40px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seqt tr.cur td{background:var(--greenb)}
+.ok{color:var(--qtd);font-weight:600}.ko{color:var(--red);font-weight:600}
+.partband{background:var(--ink);color:var(--bg)}.partband .kicker{color:var(--qt)}.partband code{background:rgba(128,128,128,.28);color:inherit}
+.tp2{display:none}
+body.show2 .tp1{display:none}body.show2 .tp2{display:block}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.simg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12.5px}.stack td:empty{display:none}ol.do>li{padding-left:26px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band">
+ <div class="wrap">
+  <div>
+   <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t1" aria-selected="true">TP 1 — Tâches de fond</button>
+    <button class="tab" role="tab" id="t2" aria-selected="false">TP 2 — Messagerie</button>
+   </div>
+   <div class="tp1">
+   <div class="kicker">Programmation système</div>
+   <h1>TP 1 : tâches de fond, pas à pas</h1>
+   <p class="lead">Une galerie d'images en Qt qui fouille un dossier sans figer la fenêtre. Ici, pas de code tout fait : pour chaque étape, ce qu'il faut faire, quelles méthodes utiliser, pourquoi, et des exemples concrets.</p>
+   <div class="meta"><span><b>7 étapes</b> + bonus</span><span><b>C++ / Qt 5</b></span><span>Progression enregistrée dans votre navigateur</span></div>
+   </div>
+   <div class="tp2">
+   <div class="kicker">Programmation système</div>
+   <h1>TP 2 : messagerie instantanée, pas à pas</h1>
+   <p class="lead">Un client de chat en Qt, puis le serveur en C++ standard avec Asio. Comme pour le TP 1 : pas de code tout fait, mais ce qu'il faut faire, avec quelles méthodes, pourquoi, et des simulateurs pour tester le protocole.</p>
+   <div class="meta"><span><b>Client</b> : 5 étapes</span><span><b>Serveur</b> : 5 étapes</span><span><b>Qt 5 · C++ · Asio</b></span></div>
+   </div>
+  </div>
+  <div class="tp1">
+  <svg class="arch" viewBox="0 0 560 370" role="img" aria-label="Schéma de l'application finale : la fenêtre ImageLibrary, son modèle, le Worker dans un QThread et le pool QtConcurrent">
+   <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+   <g style="color:var(--ink)">
+   <!-- fenêtre -->
+   <rect class="bx" x="20" y="20" width="230" height="190" rx="10"/>
+   <rect x="20" y="20" width="230" height="34" rx="10" fill="var(--bg2)"/>
+   <rect x="32" y="28" width="46" height="20" rx="4" class="pill"/><text class="pt" x="55" y="42" text-anchor="middle">GO !</text>
+   <g fill="var(--bg2)" stroke="var(--line)"><rect x="34" y="66" width="44" height="40" rx="4"/><rect x="88" y="66" width="44" height="40" rx="4"/><rect x="142" y="66" width="44" height="40" rx="4"/><rect x="196" y="66" width="44" height="40" rx="4"/><rect x="34" y="114" width="44" height="40" rx="4"/><rect x="88" y="114" width="44" height="40" rx="4"/><rect x="142" y="114" width="44" height="40" rx="4"/></g>
+   <text class="t" x="34" y="180">ImageLibrary</text><text class="s" x="34" y="198">QMainWindow · étapes 1 à 3</text>
+   <!-- modèle -->
+   <rect class="bx" x="20" y="250" width="230" height="100" rx="10"/>
+   <text class="t" x="34" y="278">Model</text><text class="s" x="34" y="296">QAbstractListModel · étape 6</text><text class="m" x="34" y="320">QList&lt;Item&gt; items</text>
+   <!-- worker / thread -->
+   <rect x="320" y="14" width="226" height="164" rx="12" fill="none" stroke="var(--mute)" stroke-dasharray="5 4"/>
+   <text class="s" x="332" y="34">QThread · étape 5</text>
+   <rect class="bx" x="332" y="44" width="202" height="120" rx="10"/>
+   <text class="t" x="346" y="70">Worker</text><text class="s" x="346" y="88">QObject · étape 4</text>
+   <text class="m" x="346" y="112">file : [a.jpg, 2024/, …]</text><text class="m" x="346" y="132">process()</text>
+   <!-- pool -->
+   <rect class="bx" x="320" y="222" width="226" height="128" rx="10"/>
+   <text class="t" x="334" y="248">Pool QtConcurrent</text><text class="s" x="334" y="266">miniatures en parallèle · étape 7</text>
+   <g fill="#f3b38f"><rect x="334" y="280" width="120" height="10" rx="3"/><rect x="334" y="296" width="170" height="10" rx="3"/><rect x="334" y="312" width="90" height="10" rx="3"/><rect x="334" y="328" width="140" height="10" rx="3"/></g>
+   <!-- flèches -->
+   <path class="ar" d="M250 100 H330"/>
+   <rect class="lbg" x="262" y="80" width="56" height="16" rx="3"/><text class="m" x="290" y="92" text-anchor="middle">go()</text>
+   <path class="ar" d="M332 150 H285 V300 H252"/>
+   <rect class="lbg" x="257" y="208" width="58" height="34" rx="3"/><text class="m" x="286" y="221" text-anchor="middle">newItem</text><text class="m" x="286" y="236" text-anchor="middle">newThumb…</text>
+   <path class="ar" d="M135 250 V212"/>
+   <text class="m" x="145" y="236">setModel</text>
+   <path class="ar" d="M433 164 V220"/>
+   <text class="m" x="441" y="197">mapped</text>
+   </g>
+  </svg>
+  </div>
+  <div class="tp2">
+  <svg class="arch" viewBox="0 0 560 370" role="img" aria-label="Schéma du TP 2 : la fenêtre ChatWindow, le moteur Chat et son socket, reliés en TCP au serveur Asio et à ses clients">
+   <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+   <rect class="bx" x="20" y="20" width="250" height="200" rx="10"/>
+   <rect x="20" y="20" width="250" height="32" rx="10" fill="var(--bg2)"/>
+   <text class="t" x="34" y="41">ChatWindow</text><text class="s" x="148" y="41">étapes 3 à 5</text>
+   <g fill="var(--line)"><rect x="34" y="66" width="130" height="8" rx="3"/><rect x="34" y="84" width="100" height="8" rx="3"/><rect x="34" y="102" width="140" height="8" rx="3"/><rect x="34" y="120" width="80" height="8" rx="3"/><rect x="34" y="138" width="120" height="8" rx="3"/></g>
+   <rect x="188" y="60" width="70" height="104" rx="5" fill="none" stroke="var(--line)"/>
+   <text class="m" x="196" y="80">alice</text><text class="m" x="196" y="98">bob</text><text class="m" x="196" y="116">carol</text>
+   <rect x="34" y="178" width="224" height="28" rx="5" fill="var(--bg2)" stroke="var(--line)"/><text class="m" x="44" y="196">salut à tous</text>
+   <rect class="bx" x="20" y="260" width="250" height="90" rx="10"/>
+   <text class="t" x="34" y="286">Chat</text><text class="s" x="34" y="304">moteur · étapes 1, 2 et 4</text><text class="m" x="34" y="328">QTcpSocket · PROCESSORS</text>
+   <path class="ar2" d="M95 260 V223"/><text class="m" x="103" y="246">signaux</text>
+   <path class="ar2" d="M210 222 V258"/><text class="m" x="218" y="246">envoi</text>
+   <rect class="bx" x="350" y="20" width="195" height="330" rx="10"/>
+   <text class="t" x="364" y="46">Server</text><text class="s" x="364" y="64">Asio · étapes 6 à 10</text>
+   <text class="m" x="364" y="90">io_context</text><text class="m" x="364" y="108">PROCESSORS</text>
+   <g><rect x="364" y="126" width="167" height="52" rx="7" fill="var(--bg2)" stroke="var(--line)"/><text class="t" x="376" y="148">Client alice</text><text class="m" x="376" y="166">m_socket · m_alias</text>
+   <rect x="364" y="190" width="167" height="52" rx="7" fill="var(--bg2)" stroke="var(--line)"/><text class="t" x="376" y="212">Client bob</text><text class="m" x="376" y="230">m_socket · m_alias</text>
+   <rect x="364" y="254" width="167" height="52" rx="7" fill="var(--bg2)" stroke="var(--line)" stroke-dasharray="4 3"/><text class="t" x="376" y="276">Client sans pseudo</text><text class="m" x="376" y="294">start() en cours</text></g>
+   <path class="ar2" d="M270 290 H348"/><text class="m" x="310" y="282" text-anchor="middle">/list</text>
+   <path class="ar2" d="M350 326 H272"/><text class="m" x="310" y="344" text-anchor="middle">#list …</text>
+  </svg>
+  </div>
+ </div>
+</header>
+
+
+<div class="tp1">
+<nav class="steps" aria-label="Étapes"><div class="scroll" id="nav"></div></nav>
+
+<main>
+<!-- ============ ÉTAPE 0 ============ -->
+<section class="step band" id="avant" data-t="Avant de commencer">
+<div class="wrap read">
+ <div class="kicker">Étape 0</div>
+ <h2>Avant de commencer : dépôt git et vocabulaire</h2>
+ <p class="goal">Avoir un dépôt correctement nommé, et comprendre les mots qui reviendront tout le long du TP.</p>
+
+ <h3>Le dépôt git</h3>
+ <ol class="do">
+  <li><b>Créez le projet sur GitLab</b>Nom du projet : <code>ImageLibrary</code>. Le <em>slug</em> est la partie de l'adresse web du dépôt (ce qui apparaît dans l'URL). GitLab le remplit tout seul à partir du nom, en minuscules : il faut le corriger à la main dans le champ « Project slug » pour mettre <code>mr305-image-library</code>. Le nom exact est noté : une erreur coûte des points.</li>
+  <li><b>Clonez-le, puis créez le projet Qt dedans</b>Ainsi tous les fichiers du projet sont suivis par git dès le départ.</li>
+  <li><b>Ajoutez un <code>.gitignore</code></b>Ignorez les dossiers de compilation (ceux qui commencent par <code>build-</code> ou <code>build/</code>) et le fichier <code>.pro.user</code> / <code>CMakeLists.txt.user</code> : ils sont propres à votre machine.</li>
+  <li><b>Un commit par étape terminée</b>Si une étape casse tout, vous pourrez revenir en arrière. C'est aussi ce qui montre votre progression.</li>
+ </ol>
+
+ <h3>Mini-lexique C++ / Qt</h3>
+ <p>Si un de ces mots vous fait douter, lisez la carte : tout le reste du TP s'appuie dessus.</p>
+ <div class="lex">
+  <div><b>.h et .cpp</b>Le <code>.h</code> <em>déclare</em> : la liste de ce qui existe (champs, méthodes, signaux). Le <code>.cpp</code> <em>implémente</em> : le corps des méthodes. Comme un sommaire et ses chapitres.</div>
+  <div><b>Champ (attribut)</b>Une variable qui appartient à l'objet. Chaque fenêtre <code>ImageLibrary</code> a son propre <code>model</code>, sa propre <code>view</code>…</div>
+  <div><b>Constructeur</b>Méthode appelée automatiquement à la création de l'objet. On y fait les réglages de départ.</div>
+  <div><b>Liste d'initialisation</b>La partie du constructeur après les deux-points, avant l'accolade. Elle sert à donner leur valeur de départ aux champs et à transmettre des arguments à la classe de base.</div>
+  <div><b>Objet ou pointeur ?</b>Un champ déclaré comme objet <em>est</em> l'objet. Quand une méthode demande un pointeur (une étoile dans sa signature), on lui donne l'<em>adresse</em> de l'objet avec <code>&amp;</code>.</div>
+  <div><b>Méthode statique</b>Elle appartient à la classe, pas à un objet : on l'appelle avec <code>Classe::méthode</code>, sans rien créer avant. Exemple : <code>QDir::homePath</code>.</div>
+  <div><b>Pointeur de méthode</b><code>&amp;Classe::méthode</code>, sans parenthèses, désigne une méthode sans l'appeler. C'est ce qu'on donne à <code>connect</code> : « quand ça arrive, appelle <em>celle-ci</em> ».</div>
+  <div><b>Q_OBJECT et moc</b>Macro à mettre en première ligne de toute classe qui a des signaux ou des slots. L'outil <em>moc</em> de Qt génère alors le code caché qui fait fonctionner les signaux.</div>
+ </div>
+ <button class="done" data-s="avant" aria-pressed="false">J'ai compris cette étape</button>
+</div>
+</section>
+
+<!-- ============ ÉTAPE 1 ============ -->
+<section class="step band" id="demarrage" data-t="1 · Démarrage">
+<div class="wrap read">
+ <div class="kicker">Étape 1</div>
+ <h2>Démarrage : la fenêtre, la liste et le bouton</h2>
+ <p class="goal">Une fenêtre avec une barre d'outils contenant un bouton « GO ! » qui ouvre la boîte « À propos de Qt », et une liste vide au centre.</p>
+
+ <div class="box concept"><h4>Comprendre</h4>
+  <p><b>QMainWindow</b> est le squelette d'une application classique : barre de menus, barres d'outils, une grande zone centrale et une barre d'état. Votre classe <code>ImageLibrary</code> <em>hérite</em> de <code>QMainWindow</code> : elle <em>est</em> une fenêtre principale, et peut donc appeler directement ses méthodes (<code>addToolBar</code>, <code>setCentralWidget</code>…).</p>
+  <p><b>Modèle / vue</b> : le <em>modèle</em> contient les données, la <em>vue</em> les affiche. La vue ne stocke rien : à chaque affichage, elle demande au modèle « combien de lignes ? », « qu'y a-t-il ligne 3 ? ». Exemple : une même liste de courses (le modèle) peut être affichée en liste ou en grille (deux vues), sans dupliquer les données.</p>
+ </div>
+
+ <ol class="do">
+  <li><b>Créer le projet</b>Dans Qt Creator : Fichier → Nouveau projet → Application (Qt) → <em>Qt Widgets Application</em>. Nom : <code>ImageLibrary</code>. Système de compilation : qmake ou CMake, les deux fonctionnent, mais <strong>retenez lequel</strong> : ça comptera à l'étape 5. Nom de classe : <code>ImageLibrary</code>, classe de base : <code>QMainWindow</code>. Décochez « Générer le formulaire » : l'interface sera construite en C++, pas avec le designer, donc pas de fichier <code>.ui</code>.
+   <div class="box trap"><h4>Piège</h4>Qt Creator met souvent les noms de fichiers en minuscules (<code>imagelibrary.h</code>). Le sujet parle de <code>ImageLibrary.h</code> : corrigez les champs « Fichier d'en-tête » et « Fichier source » dans l'assistant.</div>
+   Vous obtenez : <code>main.cpp</code> (crée l'application, la fenêtre, et lance la boucle avec <code>exec()</code>), <code>ImageLibrary.h</code>, <code>ImageLibrary.cpp</code>, et le <code>.pro</code> ou <code>CMakeLists.txt</code>.</li>
+
+  <li><b>Déclarer les trois champs privés</b>Dans <code>ImageLibrary.h</code>, section <code>private:</code>, déclarez <code>model</code> de type <code>QStringListModel</code>, <code>view</code> de type <code>QListView</code> et <code>toolbar</code> de type <code>QToolBar</code>. Déclarez-les comme <em>objets</em>, pas comme pointeurs : ils naissent et meurent avec la fenêtre. Ajoutez en haut du fichier un <code>#include</code> par classe Qt utilisée ; le fichier porte le nom de la classe (<code>&lt;QListView&gt;</code>, etc.).
+   <p>Pas besoin de les « créer » dans le constructeur : un champ objet est construit automatiquement, juste avant que le corps du constructeur s'exécute. L'« initialisation » demandée par le sujet, ce sont les réglages des points 3 à 6, à écrire dans le corps du constructeur.</p></li>
+
+  <li><b>Relier le modèle à la vue</b>Appelez <code>setModel</code> sur <code>view</code>. Elle attend un <em>pointeur</em> vers un modèle : donnez l'adresse du champ <code>model</code>. Pourquoi un pointeur ? La vue ne copie pas les données, elle garde un lien vers le modèle et l'interroge à chaque affichage.</li>
+
+  <li><b>Ajouter l'action « GO ! »</b>La ligne est donnée dans le sujet. Décortiquons ses trois arguments :
+   <table class="stack"><thead><tr><th>Argument</th><th>Signification</th></tr></thead><tbody>
+    <tr><td><code>"GO !"</code></td><td>Le texte du bouton.</td></tr>
+    <tr><td><code>qApp</code></td><td>L'objet qui va réagir. <code>qApp</code> est un raccourci vers l'unique objet <code>QApplication</code> du programme (celui créé dans <code>main.cpp</code>).</td></tr>
+    <tr><td><code>&amp;QApplication::aboutQt</code></td><td>La méthode à appeler lors du clic. Pas de parenthèses : on la désigne, on ne l'appelle pas maintenant.</td></tr>
+   </tbody></table>
+   <code>addAction</code> crée un <code>QAction</code> (un élément cliquable) et le branche sur la méthode, en une seule fois.</li>
+
+  <li><b>Insérer la barre d'outils</b>Appelez <code>addToolBar</code> (méthode héritée, donc appelée directement) avec l'adresse de <code>toolbar</code>. Il existe plusieurs versions de <code>addToolBar</code> : l'une prend un titre et crée une <em>nouvelle</em> barre. Ce n'est pas celle-là qu'on veut, puisqu'on a déjà la nôtre.</li>
+
+  <li><b>Définir le widget central</b><code>setCentralWidget</code> avec l'adresse de <code>view</code> : la liste occupe toute la zone centrale.</li>
+
+  <li><b>Compiler et tester</b>Ctrl+B pour compiler, Ctrl+R pour lancer.</li>
+ </ol>
+
+ <div class="box concept"><h4>« Qt ne va pas supprimer mes champs deux fois ? »</h4>
+  <p>Une fenêtre supprime ses widgets enfants quand elle est détruite. Ici, aucun risque : les champs sont détruits <em>avant</em> la partie <code>QMainWindow</code> de l'objet, et un widget détruit se retire tout seul de la liste des enfants de son parent.</p>
+ </div>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>« incomplete type » ou « has no member » : il manque un <code>#include</code>.</li>
+  <li>« no matching function for call to setModel » : vous avez passé l'objet au lieu de son adresse.</li>
+ </ul></div>
+ <div class="box check"><h4>Vérifier</h4><ul>
+  <li>La fenêtre s'ouvre avec une zone blanche au centre.</li>
+  <li>La barre d'outils affiche « GO ! » ; un clic ouvre « À propos de Qt » (notez la version de Qt affichée, elle servira à l'étape 5).</li>
+ </ul></div>
+ <button class="done" data-s="demarrage" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ ÉTAPE 2 ============ -->
+<section class="step band" id="signaux" data-t="2 · Signaux et slots">
+<div class="wrap read">
+ <div class="kicker">Étape 2</div>
+ <h2>Signaux et slots : choisir un dossier</h2>
+ <p class="goal">Le bouton « GO ! » ouvre une boîte de sélection de dossier, puis un message indique le dossier choisi ou signale l'annulation.</p>
+
+ <div class="box concept"><h4>Comprendre</h4>
+  <p>Pensez à une sonnette. Le bouton ne sait pas qui l'écoute : quand on clique, il <em>émet</em> un <b>signal</b> (« on m'a cliqué »). Un <b>slot</b> est une méthode ordinaire qui sera appelée en réponse. <code>connect</code> fait le branchement entre les deux :</p>
+  <div class="flow"><span>émetteur</span><i>+</i><span>&amp;Classe::signal</span><i>→</i><span>récepteur</span><i>+</i><span>&amp;Classe::slot</span></div>
+  <p>Les paramètres du signal sont transmis au slot : ils doivent avoir les mêmes types, dans le même ordre. Le slot peut en avoir <em>moins</em> (il ignore alors les derniers). Exemple : <code>QAction::triggered</code> transmet un booléen ; votre méthode <code>go</code> n'a aucun paramètre ; ça fonctionne, le booléen est simplement ignoré.</p>
+  <p>Une <b>fenêtre modale</b> bloque la fenêtre principale tant qu'elle est ouverte. Côté code, l'exécution « attend » sur la ligne qui l'ouvre, jusqu'à ce que l'utilisateur réponde : la réponse est la valeur renvoyée.</p>
+ </div>
+
+ <ol class="do">
+  <li><b>Déclarer <code>go</code></b>Dans <code>ImageLibrary.h</code> : une méthode sans paramètre qui ne renvoie rien (<code>void</code>). Placez-la dans une section <code>public slots:</code>. Avec la syntaxe moderne de <code>connect</code>, n'importe quelle méthode peut servir de slot, mais la ranger dans <code>slots</code> rend l'intention claire.</li>
+  <li><b>Demander un dossier</b>Dans <code>ImageLibrary.cpp</code>, le corps de <code>go</code> commence par appeler la méthode statique <code>QFileDialog::getExistingDirectory</code> :
+   <table class="stack"><thead><tr><th>Paramètre</th><th>Ce que vous donnez</th><th>Pourquoi</th></tr></thead><tbody>
+    <tr><td>parent</td><td><code>this</code></td><td>La boîte se centre sur votre fenêtre et la bloque.</td></tr>
+    <tr><td>titre</td><td>un texte, ex. « Choisir un dossier d'images »</td><td>Affiché en haut de la boîte.</td></tr>
+    <tr><td>dossier de départ</td><td><code>QDir::homePath()</code></td><td>Le dossier personnel, ex. <code>/home/dupont</code>.</td></tr>
+   </tbody></table>
+   Elle renvoie un <code>QString</code> : le chemin choisi, ou une <strong>chaîne vide</strong> si l'utilisateur annule. Rangez-la dans une variable.</li>
+  <li><b>Tester la réponse</b>La méthode <code>isEmpty()</code> du <code>QString</code> dit si la chaîne est vide.</li>
+  <li><b>Informer l'utilisateur</b>Deux méthodes statiques de <code>QMessageBox</code>, avec les mêmes trois paramètres (parent, titre, texte) :
+   <ul><li>dossier choisi : <code>QMessageBox::information</code>, avec un texte qui contient le chemin (on peut coller deux <code>QString</code> avec <code>+</code>) ;</li>
+   <li>annulation : <code>QMessageBox::warning</code>, ex. « Aucun dossier sélectionné ».</li></ul>
+   Exemple de déroulé : l'utilisateur choisit <code>/home/dupont/Images</code> → message « Dossier choisi : /home/dupont/Images ». Il clique sur Annuler → avertissement.<br>Includes nécessaires : <code>QFileDialog</code>, <code>QMessageBox</code>, <code>QDir</code>.</li>
+  <li><b>Brancher <code>go</code> sur le bouton</b>Deux façons de faire :
+   <table class="stack"><thead><tr><th>Méthode</th><th>Comment</th></tr></thead><tbody>
+    <tr><td>En deux temps</td><td><code>addAction</code> avec seulement le texte renvoie un <code>QAction*</code> ; puis <code>connect</code> de son signal <code>triggered</code> vers <code>go</code> de <code>this</code>.</td></tr>
+    <tr><td>Deux-en-un (demandée)</td><td>Gardez l'appel de l'étape 1 et remplacez simplement le récepteur par <code>this</code> et la méthode par <code>&amp;ImageLibrary::go</code>.</td></tr>
+   </tbody></table></li>
+  <li><b>Tester</b>Choisissez un dossier, annulez, et essayez aussi le répertoire indiqué dans le sujet. Observez ce qui se passe pour un dossier que vous n'avez pas le droit de lire : la boîte vous laisse-t-elle y entrer ? C'est un cas à garder en tête pour l'étape 4.</li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>Écrire <code>&amp;ImageLibrary::go()</code> avec des parenthèses : erreur de compilation (ça tente d'appeler la méthode).</li>
+  <li>Oublier <code>this</code> comme parent : la boîte peut s'ouvrir derrière la fenêtre.</li>
+ </ul></div>
+ <div class="box check"><h4>Vérifier</h4><ul>
+  <li>« GO ! » ouvre la sélection de dossier dans votre dossier personnel.</li>
+  <li>Un choix affiche le chemin ; une annulation affiche un avertissement.</li>
+ </ul></div>
+ <button class="done" data-s="signaux" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ ÉTAPE 3 ============ -->
+<section class="step band" id="settings" data-t="3 · Paramètres persistants">
+<div class="wrap read">
+ <div class="kicker">Étape 3</div>
+ <h2>Persistance : se souvenir du dernier dossier</h2>
+ <p class="goal">Quand on relance l'application, la boîte de sélection s'ouvre directement dans le dernier dossier choisi.</p>
+
+ <div class="box concept"><h4>Comprendre</h4>
+  <p>À la fermeture, un programme oublie tout ce qui est en mémoire. <b>QSettings</b> est un petit carnet qui survit à la fermeture : on y range des valeurs sous une <em>clé</em> texte, et Qt choisit où l'écrire selon le système.</p>
+  <table class="stack"><thead><tr><th>Système</th><th>Où le carnet est rangé</th></tr></thead><tbody>
+   <tr><td>Linux</td><td>un fichier texte <code>~/.config/&lt;organisation&gt;/&lt;application&gt;.conf</code></td></tr>
+   <tr><td>Windows</td><td>la base de registre</td></tr>
+   <tr><td>macOS</td><td>un fichier <code>.plist</code></td></tr>
+  </tbody></table>
+  <p>C'est pour ça qu'il faut définir <b>organizationName</b> et <b>applicationName</b> : ils déterminent l'emplacement du carnet.</p>
+  <p><b>QVariant</b> est une boîte qui peut contenir un booléen, un entier, une chaîne… <code>value</code> renvoie cette boîte ; on la « déballe » avec <code>toString()</code>, <code>toInt()</code>, etc.</p>
+ </div>
+
+ <ol class="do">
+  <li><b>Nommer l'organisation et l'application</b>Dans <code>main.cpp</code>, après la création de l'objet application et <em>avant</em> la création de la fenêtre : <code>setOrganizationName</code> avec votre login, <code>setApplicationName</code> avec <code>ImageLibrary</code>. Ce sont des méthodes statiques de <code>QCoreApplication</code> (dont hérite <code>QApplication</code>).</li>
+  <li><b>Ouvrir le carnet dans <code>go</code></b>Au début de <code>go</code>, déclarez un objet local <code>settings</code> de type <code>QSettings</code>, avec le constructeur sans argument : il utilise automatiquement les deux noms définis dans <code>main.cpp</code>. Le recréer à chaque appel ne coûte rien, il relit le même fichier.</li>
+  <li><b>Lire le dernier dossier</b><code>value</code> prend deux paramètres : la clé (un texte de votre choix, ex. <code>lastDirectory</code>) et une valeur par défaut, utilisée la toute première fois quand la case est vide : <code>QDir::homePath()</code>. Convertissez le résultat avec <code>toString()</code>, et donnez ce chemin comme dossier de départ à <code>getExistingDirectory</code> à la place de <code>homePath</code>.</li>
+  <li><b>Enregistrer le nouveau choix</b>Seulement si l'utilisateur a choisi un dossier : <code>setValue</code> avec la même clé et le chemin. En cas d'annulation, n'écrivez rien, sinon vous remplaceriez le dernier choix par une chaîne vide.</li>
+  <li><b>Tester</b>Choisissez un dossier, fermez l'application, relancez, cliquez sur « GO ! » : la boîte s'ouvre dans ce dossier. Sous Linux, ouvrez <code>~/.config/votre_login/ImageLibrary.conf</code> dans un éditeur : vous y verrez une ligne <code>lastDirectory=…</code>.</li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>Une clé écrite différemment à la lecture et à l'écriture (<code>lastDir</code> / <code>lastDirectory</code>) : ce sont deux cases différentes du carnet, rien ne semble enregistré.</li>
+  <li>Les noms définis après la création de la fenêtre, ou pas du tout : le carnet est rangé ailleurs ou nulle part.</li>
+ </ul></div>
+ <div class="box check"><h4>Vérifier</h4><ul><li>Après redémarrage, la boîte s'ouvre dans le dernier dossier choisi.</li><li>Une annulation ne fait pas oublier le dernier choix.</li></ul></div>
+ <button class="done" data-s="settings" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ ÉTAPE 4 ============ -->
+<section class="step band" id="worker" data-t="4 · Worker">
+<div class="wrap read">
+ <div class="kicker">Étape 4</div>
+ <h2>Le Worker : lister les images de tous les sous-dossiers</h2>
+ <p class="goal">Après le choix du dossier, la liste se remplit avec le chemin de chaque image <code>png</code>, <code>jpg</code> ou <code>jpeg</code> trouvée, sous-dossiers compris.</p>
+
+ <div class="box concept"><h4>Comprendre</h4>
+  <p>On sépare <b>celui qui affiche</b> (<code>ImageLibrary</code>) de <b>celui qui travaille</b> (<code>Worker</code>). Le worker ne connaît pas la fenêtre : à chaque image trouvée, il crie « j'en ai une ! » en émettant <code>newItem</code>, et c'est la fenêtre qui décide quoi en faire. C'est cette indépendance qui permettra, à l'étape 5, de l'envoyer travailler dans un autre thread.</p>
+  <p>Pour parcourir l'arborescence, on utilise une <b>file d'attente</b> : la liste des chemins qui restent à visiter. On prend toujours le <em>premier</em>, on ajoute les nouveaux à la <em>fin</em>. Si c'est un dossier, on ajoute son contenu à la file ; si c'est un fichier, c'est une image : on l'annonce. Quand la file est vide, tout a été visité. Essayez :</p>
+ </div>
+
+ <div class="sim" id="sim">
+  <div class="simg">
+   <div><p class="lbl">Arborescence choisie</p><ul class="tree" id="tree"></ul></div>
+   <div>
+    <p class="lbl">File d'attente (on prend à gauche, on ajoute à droite)</p><div class="chips" id="q"></div>
+    <p class="lbl">Signaux <code>newItem</code> émis</p><div class="chips" id="out"></div>
+    <div class="simtxt" id="simtxt"></div>
+   </div>
+  </div>
+  <div class="ctrl"><button id="prev">Précédent</button><button class="pri" id="next">Étape suivante</button><button id="reset">Recommencer</button></div>
+ </div>
+
+ <ol class="do">
+  <li><b>Déclarer la classe <code>Worker</code></b>Dans <code>ImageLibrary.h</code>, <em>avant</em> la classe <code>ImageLibrary</code> (qui va s'en servir). Elle hérite publiquement de <code>QObject</code> et sa première ligne est <code>Q_OBJECT</code>.</li>
+  <li><b>Ses membres</b>
+   <ul>
+    <li>Section <code>private:</code> le champ <code>path</code>, de type <code>QString</code>.</li>
+    <li>Section <code>public:</code> le constructeur, qui prend un <code>const QString &amp;</code> (une référence constante : pas de copie inutile, et la promesse de ne pas modifier l'original), et la méthode <code>process</code>, sans paramètre, qui renvoie <code>void</code>.</li>
+    <li>Section <code>signals:</code> le signal <code>newItem</code>, qui prend un <code>const QString &amp;</code>. Un signal se <em>déclare</em> mais ne s'<em>implémente</em> jamais : c'est moc qui écrit son corps.</li>
+   </ul></li>
+  <li><b>Le constructeur</b>Dans <code>ImageLibrary.cpp</code>, initialisez le champ <code>path</code> avec le paramètre dans la liste d'initialisation. Si le paramètre porte le même nom que le champ, pas de conflit à cet endroit : le nom devant les parenthèses désigne le champ, celui entre les parenthèses désigne le paramètre.</li>
+  <li><b>La méthode <code>process</code></b>
+   <ul>
+    <li>Créez la file : une <code>QStringList</code> qui contient au départ <code>path</code>.</li>
+    <li>Bouclez tant que la file n'est pas vide (<code>isEmpty</code>).</li>
+    <li>Retirez le premier élément avec <code>takeFirst()</code> : il le renvoie et le supprime de la file en une fois.</li>
+    <li>Construisez un <code>QFileInfo</code> sur ce chemin et demandez-lui <code>isDir()</code>.</li>
+    <li><b>Si c'est un dossier</b> : construisez un <code>QDir</code> sur ce chemin et demandez-lui son contenu avec <code>entryInfoList</code>, en lui donnant les filtres de noms (<code>*.png</code>, <code>*.jpg</code>, <code>*.jpeg</code>) et des filtres de type (voir le tableau). Pour chaque entrée, ajoutez son chemin complet (<code>absoluteFilePath()</code>) à la fin de la file.</li>
+    <li><b>Sinon</b> : c'est forcément une image (le filtre n'a laissé entrer que ça) : émettez <code>newItem</code> avec son chemin, grâce au mot-clé <code>emit</code>.</li>
+   </ul>
+   <table class="stack"><thead><tr><th>Filtre QDir</th><th>Effet</th><th>Pourquoi</th></tr></thead><tbody>
+    <tr><td><code>QDir::Files</code></td><td>garde les fichiers</td><td>Ce sont les images.</td></tr>
+    <tr><td><code>QDir::AllDirs</code></td><td>garde <em>tous</em> les sous-dossiers, sans leur appliquer les filtres de noms</td><td>Avec <code>QDir::Dirs</code>, un dossier devrait lui aussi s'appeler <code>*.png</code> pour être gardé : la recherche ne descendrait jamais.</td></tr>
+    <tr><td><code>QDir::NoDotAndDotDot</code></td><td>exclut « . » (le dossier lui-même) et « .. » (le parent)</td><td>Sans lui, « . » est remis dans la file encore et encore : boucle infinie.</td></tr>
+    <tr><td><code>QDir::NoSymLinks</code> (facultatif)</td><td>ignore les liens symboliques</td><td>Un lien qui pointe vers un dossier parent crée aussi une boucle.</td></tr>
+   </tbody></table>
+   On combine ces drapeaux avec l'opérateur <code>|</code>. Pour ne pas rater les fichiers en majuscules (<code>PHOTO.JPG</code>), ajoutez le drapeau <code>QDir::IgnoreCase</code> ou les variantes majuscules dans les filtres de noms.</li>
+  <li><b>La méthode <code>addItem</code> de la fenêtre</b>Copiez la méthode fournie dans <code>ImageLibrary.cpp</code> et déclarez-la dans <code>ImageLibrary.h</code> (en slot, avec un paramètre <code>const QString &amp;</code>). Ce qu'elle fait : elle récupère une copie de la liste du modèle, y ajoute le chemin, puis remplace la liste entière. Simple, mais coûteux : tout est recopié à chaque image. On fera mieux à l'étape 6.</li>
+  <li><b>Lancer le worker depuis <code>go</code></b>Dans le cas « dossier choisi » : créez un objet local <code>worker</code> avec le chemin, connectez son signal <code>newItem</code> à <code>addItem</code> de <code>this</code> (émetteur : l'adresse de <code>worker</code>), puis appelez <code>process</code>.
+   <p><strong>Connectez avant de lancer</strong> : un signal émis avant le <code>connect</code> part dans le vide. Un objet local suffit ici, car <code>process</code> a fini avant la fin de <code>go</code>.</p></li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>« undefined reference to vtable for Worker » : vous avez ajouté <code>Q_OBJECT</code> sans relancer moc. Menu Compiler → Exécuter qmake (ou relancer CMake), puis recompilez.</li>
+  <li>Seules les images du premier niveau apparaissent : <code>QDir::Dirs</code> au lieu de <code>QDir::AllDirs</code>.</li>
+  <li>L'application tourne sans fin : il manque <code>QDir::NoDotAndDotDot</code>.</li>
+ </ul></div>
+ <div class="box check"><h4>Vérifier</h4><ul>
+  <li>Avec un dossier contenant des images dans des sous-dossiers, tous les chemins apparaissent.</li>
+  <li>Avec un très gros dossier, la fenêtre se fige pendant la recherche : c'est normal, et c'est le problème de l'étape suivante.</li>
+ </ul></div>
+ <button class="done" data-s="worker" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ ÉTAPE 5 ============ -->
+<section class="step band" id="async" data-t="5 · Worker asynchrone">
+<div class="wrap read">
+ <div class="kicker">Étape 5</div>
+ <h2>Worker asynchrone : chercher sans figer la fenêtre</h2>
+ <p class="goal">La recherche tourne dans un autre thread : pendant ce temps, on peut redimensionner la fenêtre et faire défiler la liste qui se remplit.</p>
+
+ <div class="box concept"><h4>Comprendre la boucle d'événements</h4>
+  <p>La dernière ligne de <code>main.cpp</code> appelle <code>exec()</code> : c'est la <b>boucle d'événements</b>. Elle attend un événement (clic, redimensionnement, besoin de redessiner), le traite, puis recommence. Tant qu'une méthode appelée depuis la boucle n'a pas rendu la main, la boucle ne tourne plus : rien n'est redessiné, aucun clic n'est traité, le système affiche « ne répond pas ». Comparez :</p>
+ </div>
+
+ <div class="sim">
+  <div class="seg"><button id="mBlk" aria-pressed="true">Version bloquante (étape 4)</button><button id="mAsy" aria-pressed="false">Version avec thread</button></div>
+  <div class="lane"><p class="lbl">Thread principal (boucle d'événements)</p><div class="bar" id="l1"></div></div>
+  <div class="lane" id="l2w"><p class="lbl" id="l2t">Thread de travail</p><div class="bar" id="l2"></div></div>
+  <p class="simtxt" id="tlTxt"></p>
+  <p class="legend"><span style="color:#2e8b3d">■</span> interface &nbsp; <span style="color:#d9773f">■</span> recherche &nbsp; <span style="color:#3f78b3">■</span> événement utilisateur &nbsp; hachuré : événement en attente</p>
+ </div>
+
+ <div class="box concept"><h4>Trois règles à retenir sur les threads Qt</h4>
+  <p><b>1. Seul le thread principal touche à l'interface</b> (widgets, modèle affiché). Le worker ne doit jamais modifier la vue lui-même : il émet des signaux.</p>
+  <p><b>2. Chaque QObject « habite » un thread</b>, celui où il a été créé. <code>moveToThread</code> le fait déménager : ses slots déclenchés par des signaux s'exécuteront alors dans son nouveau thread.</p>
+  <p><b>3. Un signal qui traverse les threads est mis en file.</b> Par défaut (<code>Qt::AutoConnection</code>), si le récepteur n'habite pas le thread qui émet, Qt dépose un « message » dans la boucle d'événements du récepteur (<code>Qt::QueuedConnection</code>) ; le slot s'exécutera quand cette boucle reprendra la main. Résultat : <code>addItem</code> s'exécute dans le thread principal, en toute sécurité. Condition : le thread du récepteur doit avoir une boucle d'événements qui tourne. Gardez ça en tête pour l'étape 7.</p>
+ </div>
+
+ <h3>Version A : QThread et moveToThread</h3>
+ <p>Le sujet donne le schéma en huit lignes. Ce qu'elles font, dans l'ordre :</p>
+ <table class="stack"><thead><tr><th>Ligne</th><th>Rôle</th><th>Pourquoi</th></tr></thead><tbody>
+  <tr><td class="r">1</td><td>Créer le <code>QThread</code> avec <code>new</code></td><td>Il doit survivre à la fin de <code>go</code> : un objet local serait détruit en plein travail.</td></tr>
+  <tr><td class="r">2</td><td>Créer le worker avec <code>new</code>, sans parent</td><td>Même raison ; et un objet qui a un parent ne peut pas déménager.</td></tr>
+  <tr><td class="r">3</td><td><code>moveToThread</code></td><td>Le worker habite désormais le nouveau thread.</td></tr>
+  <tr><td class="r">4</td><td><code>started</code> du thread → <code>process</code></td><td>Au démarrage, le thread appelle <code>process</code>, qui s'exécute donc dans le nouveau thread.</td></tr>
+  <tr><td class="r">5</td><td><code>finished</code> du worker → <code>quit</code> du thread</td><td>Le travail est fini : on arrête la boucle du thread.</td></tr>
+  <tr><td class="r">6</td><td><code>finished</code> du worker → <code>deleteLater</code> du worker</td><td>Suppression propre du worker.</td></tr>
+  <tr><td class="r">7</td><td><code>finished</code> du thread → <code>deleteLater</code> du thread</td><td>Puis du thread, une fois arrêté.</td></tr>
+  <tr><td class="r">8</td><td><code>start</code></td><td>C'est parti.</td></tr>
+ </tbody></table>
+ <p><b>Pourquoi <code>deleteLater</code> et pas <code>delete</code> ?</b> On ne détruit pas un objet qui est peut-être encore en train de servir. <code>deleteLater</code> demande : « détruis-le la prochaine fois que tu repasses par la boucle d'événements », à un moment sûr.</p>
+ <ol class="do">
+  <li><b>Adapter <code>Worker</code></b>Ajoutez un signal <code>finished</code>, sans paramètre, dans la section <code>signals</code>. Émettez-le à la toute fin de <code>process</code>, après la boucle. Rangez <code>process</code> dans une section <code>public slots:</code>, puisqu'elle est déclenchée par un signal.</li>
+  <li><b>Adapter <code>go</code></b>Remplacez la création du worker local par le schéma du sujet. Gardez la connexion <code>newItem</code> → <code>addItem</code>, en utilisant maintenant le pointeur <code>worker</code> comme émetteur, et placez-la avant <code>start</code>. N'appelez surtout pas <code>process</code> vous-même : il s'exécuterait dans le thread principal et tout serait de nouveau bloqué.</li>
+  <li><b>Tester</b>Lancez une recherche sur un gros dossier ; pendant qu'elle tourne, redimensionnez la fenêtre et faites défiler la liste.</li>
+ </ol>
+
+ <h3>Version B : QtConcurrent::run</h3>
+ <div class="box concept"><h4>Comprendre</h4><p>Qt garde en réserve un <b>pool</b> de threads prêts à l'emploi (environ un par cœur du processeur). <code>QtConcurrent::run</code> prend une fonction et l'exécute dans un thread libre du pool. Pas de <code>QThread</code> à créer, pas de <code>moveToThread</code>. Elle renvoie un <code>QFuture</code>, un « ticket » qui permet de suivre le travail ; ici on peut l'ignorer.</p></div>
+ <ol class="do">
+  <li><b>Ajouter le module Concurrent</b>Il n'est pas inclus par défaut. Avec qmake : ajoutez <code>concurrent</code> sur la ligne <code>QT</code> du fichier <code>.pro</code>. Avec CMake : ajoutez <code>Concurrent</code> dans <code>find_package</code> à côté de <code>Widgets</code>, et la bibliothèque <code>Concurrent</code> dans <code>target_link_libraries</code>, en recopiant la forme de celle de <code>Widgets</code> déjà présente (par exemple <code>Qt5::Concurrent</code>). Relancez qmake ou CMake, puis incluez <code>&lt;QtConcurrent&gt;</code>.</li>
+  <li><b>Réécrire <code>go</code></b>Créez le worker avec <code>new</code>. Connectez <code>newItem</code> → <code>addItem</code>, et <code>finished</code> → <code>deleteLater</code> du worker. Puis appelez <code>QtConcurrent::run</code> en lui donnant le pointeur vers le worker et <code>&amp;Worker::process</code>.
+   <div class="box trap"><h4>L'ordre des arguments dépend de la version de Qt</h4>En Qt 5 : l'objet d'abord, puis la méthode. En Qt 6 : la méthode d'abord, puis l'objet. Le bouton « GO ! » de l'étape 1 affichait justement votre version de Qt.</div></li>
+  <li><b>Pourquoi les signaux arrivent quand même au bon endroit</b>Le worker habite toujours le thread principal, mais <code>process</code> s'exécute dans un thread du pool. Au moment de l'<code>emit</code>, Qt compare le thread qui émet à celui du récepteur (la fenêtre) : ils diffèrent, donc le signal est mis en file et <code>addItem</code> s'exécute dans le thread principal.</li>
+ </ol>
+ <table class="stack"><thead><tr><th></th><th>QThread + moveToThread</th><th>QtConcurrent::run</th></tr></thead><tbody>
+  <tr><td>Mise en place</td><td>8 lignes, plus de choses à comprendre</td><td>une ligne et un module à ajouter</td></tr>
+  <tr><td>Boucle d'événements dans le thread</td><td>oui : le worker peut <em>recevoir</em> des signaux</td><td>non : le worker peut émettre, mais pas recevoir</td></tr>
+  <tr><td>Quand l'utiliser</td><td>tâche longue qui doit réagir à des signaux</td><td>calcul ponctuel « lance et oublie »</td></tr>
+ </tbody></table>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>« QObject::moveToThread: Cannot move objects with a parent » : le worker a été créé avec un parent.</li>
+  <li>La fenêtre fige toujours : <code>process</code> est appelé directement au lieu de passer par <code>start</code> ou <code>run</code>.</li>
+  <li>« QtConcurrent: No such file » : le module n'est pas ajouté, ou qmake / CMake n'a pas été relancé.</li>
+ </ul></div>
+ <div class="box check"><h4>Vérifier</h4><ul><li>Les deux versions remplissent la liste au fil de l'eau.</li><li>La fenêtre reste réactive pendant toute la recherche.</li></ul></div>
+ <button class="done" data-s="async" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ ÉTAPE 6 ============ -->
+<section class="step band" id="miniatures" data-t="6 · Miniatures">
+<div class="wrap read">
+ <div class="kicker">Étape 6</div>
+ <h2>Miniatures : un vrai modèle de données</h2>
+ <p class="goal">Une grille de miniatures de 128 pixels maximum, proportions respectées, avec le chemin de l'image en infobulle.</p>
+
+ <div class="box concept"><h4>Comprendre les rôles</h4>
+  <p><code>QStringListModel</code> ne sait stocker que du texte. On veut un chemin <em>et</em> une image : il faut écrire son propre modèle. Pour chaque ligne, la vue demande au modèle plusieurs informations, une par <b>rôle</b> :</p>
+  <table class="stack"><thead><tr><th>Rôle</th><th>Ce que la vue en fait</th><th>Ici</th></tr></thead><tbody>
+   <tr><td><code>Qt::DisplayRole</code></td><td>le texte affiché sous ou à côté de l'icône</td><td>rien (pas de texte sous les miniatures)</td></tr>
+   <tr><td><code>Qt::DecorationRole</code></td><td>l'icône (<code>QImage</code>, <code>QPixmap</code> ou <code>QIcon</code>)</td><td>la miniature</td></tr>
+   <tr><td><code>Qt::ToolTipRole</code></td><td>l'infobulle au survol</td><td>le chemin</td></tr>
+  </tbody></table>
+  <p>Pour un rôle que vous ne gérez pas, renvoyez un <code>QVariant</code> vide : la vue n'affiche rien pour ce rôle.</p>
+  <p><b>Pourquoi <code>QImage</code> et pas <code>QPixmap</code> ?</b> <code>QPixmap</code> est optimisé pour l'affichage mais ne doit être utilisé que dans le thread principal. <code>QImage</code> peut être créé et manipulé dans n'importe quel thread : c'est donc lui que le worker fabrique.</p>
+ </div>
+
+ <h3>Partie 1 : les classes Item et Model</h3>
+ <ol class="do">
+  <li><b>La classe <code>Item</code></b>Dans <code>ImageLibrary.h</code> : deux champs publics, <code>path</code> (<code>QString</code>) et <code>thumbnail</code> (<code>QImage</code>), et un constructeur qui prend un <code>const QString &amp;</code> et un <code>const QImage &amp;</code>. Dans le <code>.cpp</code>, le constructeur initialise les deux champs dans la liste d'initialisation. Pas de <code>Q_OBJECT</code> ici : <code>Item</code> n'a pas de signaux, et un <code>QObject</code> ne peut pas être copié, alors que la liste du modèle doit copier des items.</li>
+  <li><b>La classe <code>Model</code></b>Elle hérite publiquement de <code>QAbstractListModel</code>, commence par <code>Q_OBJECT</code>, et a un champ privé <code>items</code> de type <code>QList&lt;Item&gt;</code>. Son constructeur par défaut prend un parent <code>QObject*</code> optionnel (valeur par défaut <code>nullptr</code>) et le transmet à la classe de base dans la liste d'initialisation.</li>
+  <li><b><code>rowCount</code></b>Recopiez exactement la signature de la documentation (un paramètre <code>const QModelIndex &amp; parent</code>, méthode <code>const</code>, renvoie un <code>int</code>) et ajoutez <code>override</code>. Elle renvoie le nombre d'items. Bonne pratique : si <code>parent</code> est valide, renvoyez 0 (une liste n'a pas de sous-éléments).
+   <div class="box concept"><h4>À quoi sert <code>override</code> ?</h4>Le compilateur vérifie que vous redéfinissez bien une méthode de la classe de base. Si vous oubliez un <code>const</code>, il vous prévient, au lieu de créer silencieusement une autre méthode que la vue n'appellera jamais.</div></li>
+  <li><b><code>data</code></b>Même méthode : signature de la documentation, <code>const</code>, <code>override</code>. Elle reçoit un index et un rôle. Vérifiez que l'index est valide et que <code>index.row()</code> est dans les bornes de la liste ; récupérez l'item de cette ligne ; puis, selon le rôle (<code>switch</code> ou <code>if</code>) : la miniature pour <code>DecorationRole</code>, le chemin pour <code>ToolTipRole</code>, un <code>QVariant</code> vide pour tout le reste. Un <code>QImage</code> se range directement dans un <code>QVariant</code>.</li>
+  <li><b>Le slot <code>addItem</code> du modèle</b>Paramètres : un chemin et une image. Avant d'ajouter, appelez <code>beginInsertRows</code> avec : un index racine (un <code>QModelIndex</code> construit sans argument), la première et la dernière ligne insérées. Le nouvel item va à la fin, donc les deux valent le nombre actuel d'items. Ajoutez l'item, puis appelez <code>endInsertRows</code>.
+   <div class="box concept"><h4>Pourquoi begin / end ?</h4>La vue garde des informations sur les lignes (hauteur de défilement, sélection…). <code>beginInsertRows</code> dit « attention, je vais insérer les lignes n à n », <code>endInsertRows</code> dit « c'est fait, mets-toi à jour ». Sans eux, la vue ne voit rien, ou plante.</div></li>
+  <li><b>Remplacer le modèle de la fenêtre</b>Le champ <code>model</code> de <code>ImageLibrary</code> devient de type <code>Model</code>. L'appel à <code>setModel</code> ne change pas. Supprimez <code>ImageLibrary::addItem</code>, devenue inutile, et connectez <code>newItem</code> directement au modèle : récepteur = adresse de <code>model</code>, méthode = <code>&amp;Model::addItem</code>.</li>
+ </ol>
+
+ <h3>Partie 2 : fabriquer les miniatures</h3>
+ <ol class="do">
+  <li><b>La macro</b>En haut de <code>ImageLibrary.h</code> : une macro <code>THUMBNAIL_SIZE</code> qui vaut 128, avec <code>#define</code>.</li>
+  <li><b>Changer la signature de <code>newItem</code></b>Elle prend maintenant un <code>const QString &amp;</code> et un <code>const QImage &amp;</code> : exactement les paramètres de <code>Model::addItem</code>.</li>
+  <li><b>La méthode statique <code>Thumbnail</code></b>Le mot <code>static</code> s'écrit dans la déclaration (le <code>.h</code>) seulement. Elle prend un chemin et renvoie un <code>QImage</code> :
+   <ul>
+    <li>charger l'image : construire un <code>QImage</code> à partir du chemin ;</li>
+    <li>si elle n'a pas pu être lue (<code>isNull()</code>), renvoyer une image vide ;</li>
+    <li>sinon, renvoyer le résultat de <code>scaled</code> avec : largeur max <code>THUMBNAIL_SIZE</code>, hauteur max <code>THUMBNAIL_SIZE</code>, <code>Qt::KeepAspectRatio</code>, <code>Qt::SmoothTransformation</code>.</li>
+   </ul>
+   <code>scaled</code> ne modifie pas l'image : elle en <em>renvoie</em> une nouvelle. C'est ce résultat qu'il faut renvoyer.<br>
+   <b>Pourquoi statique ?</b> Elle n'utilise aucun champ du worker, seulement son paramètre. On pourra la passer telle quelle à <code>QtConcurrent</code> à l'étape 7.
+   <table><thead><tr><th>Image d'origine</th><th class="r">Avec KeepAspectRatio</th></tr></thead><tbody>
+    <tr><td>1920 × 1080 (paysage)</td><td class="r">128 × 72</td></tr>
+    <tr><td>600 × 800 (portrait)</td><td class="r">96 × 128</td></tr>
+    <tr><td>1000 × 1000 (carrée)</td><td class="r">128 × 128</td></tr>
+    <tr><td>50 × 40 (plus petite)</td><td class="r">128 × 102</td></tr>
+   </tbody></table>
+   L'image entière tient dans le carré de 128 sans être déformée. Attention, <code>scaled</code> agrandit aussi les petites images (dernière ligne). <code>Qt::IgnoreAspectRatio</code> déformerait ; <code>Qt::KeepAspectRatioByExpanding</code> remplirait le carré en débordant.</li>
+  <li><b>L'utiliser dans <code>process</code></b>Dans la branche « fichier », émettez <code>newItem</code> avec le chemin et le résultat de <code>Thumbnail</code> sur ce chemin.</li>
+  <li><b>Afficher en grille</b>Dans le constructeur de la fenêtre, réglez la vue :
+   <table class="stack"><thead><tr><th>Méthode</th><th>Valeur</th><th>Effet</th></tr></thead><tbody>
+    <tr><td><code>setViewMode</code></td><td><code>QListView::IconMode</code></td><td>grille d'icônes au lieu d'une liste</td></tr>
+    <tr><td><code>setGridSize</code></td><td>un <code>QSize</code> un peu plus grand que 128, ex. 140 × 140</td><td>taille d'une case, marge comprise</td></tr>
+    <tr><td><code>setIconSize</code></td><td><code>QSize</code> de 128 × 128</td><td>sans ça, les miniatures peuvent être affichées en petit</td></tr>
+    <tr><td><code>setResizeMode</code></td><td><code>QListView::Adjust</code></td><td>la grille se réorganise quand on redimensionne</td></tr>
+    <tr><td><code>setUniformItemSizes</code></td><td><code>true</code></td><td>toutes les cases ont la même taille : affichage plus rapide</td></tr>
+   </tbody></table></li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>La grille reste vide : <code>beginInsertRows</code> / <code>endInsertRows</code> oubliés, ou signature de <code>data</code> / <code>rowCount</code> fausse (sans <code>override</code>, le compilateur ne dit rien).</li>
+  <li>Erreur de <code>connect</code> sur <code>newItem</code> → <code>Model::addItem</code> : les deux signatures ne correspondent pas.</li>
+  <li>Images déformées : <code>KeepAspectRatio</code> oublié.</li>
+ </ul></div>
+ <div class="box check"><h4>Vérifier</h4><ul><li>Les miniatures s'affichent en grille, sans déformation.</li><li>Le survol d'une miniature affiche son chemin.</li><li>Agrandir la fenêtre réorganise la grille.</li></ul></div>
+ <button class="done" data-s="miniatures" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ ÉTAPE 7 ============ -->
+<section class="step band" id="parallele" data-t="7 · Miniatures en parallèle">
+<div class="wrap read">
+ <div class="kicker">Étape 7</div>
+ <h2>Miniatures asynchrones : tous les cœurs au travail</h2>
+ <p class="goal">Les chemins s'affichent instantanément, dans l'ordre ; les miniatures sont calculées en parallèle et viennent se placer chacune dans sa case.</p>
+
+ <div class="box concept"><h4>Comprendre</h4>
+  <p>Fabriquer une miniature, c'est lire le fichier, décoder l'image et la réduire : plusieurs dizaines de millisecondes pour une grosse photo. Le worker les fait une par une. <b><code>QtConcurrent::mapped</code></b> applique une même fonction à chaque élément d'une liste, en parallèle sur tous les cœurs, et renvoie un <code>QFuture</code> qui contiendra tous les résultats. Exemple : 400 photos sur une machine à 8 cœurs, environ 8 miniatures calculées en même temps.</p>
+  <p>On ne peut pas « attendre » le <code>QFuture</code> sans bloquer. Le <b><code>QFutureWatcher</code></b> est un QObject qui surveille le ticket et émet des signaux :</p>
+  <table class="stack"><thead><tr><th>Signal</th><th>Quand</th></tr></thead><tbody>
+   <tr><td><code>resultReadyAt(int k)</code></td><td>le résultat numéro <code>k</code> est prêt ; <code>k</code> est la position de l'élément dans la liste de départ</td></tr>
+   <tr><td><code>finished()</code></td><td>tous les résultats sont prêts</td></tr>
+  </tbody></table>
+  <div class="flow"><span>process : liste des chemins</span><i>→</i><span>mapped (MappedItem)</span><i>→</i><span>watcher : resultReadyAt(k)</span><i>→</i><span>processItem(k)</span><i>→</i><span>emit newItem</span></div>
+  <p><b>Pourquoi revenir à QThread ?</b> Le watcher envoie ses signaux au worker. Ce sont des signaux reçus <em>par</em> le worker : ils sont mis en file dans la boucle d'événements de son thread. Un <code>QThread</code> en a une (par défaut, il lance <code>exec()</code>). Un thread du pool de <code>QtConcurrent::run</code> n'en a pas : les signaux attendraient pour toujours. C'est la règle 3 de l'étape 5.</p>
+ </div>
+
+ <h3>Partie 1 : générer en parallèle</h3>
+ <ol class="do">
+  <li><b>Revenir à la version A de l'étape 5</b>Dans <code>go</code>, reprenez le schéma <code>QThread</code> + <code>moveToThread</code>.</li>
+  <li><b>La méthode statique <code>MappedItem</code></b>Elle prend un <code>const QString &amp;</code> (le chemin) et renvoie un <code>Item</code> construit avec ce chemin et sa miniature (<code>Thumbnail</code>). C'est la forme exigée par <code>mapped</code> : un paramètre du type des éléments de la liste, en référence constante, et le résultat en retour.
+   <div class="box trap"><h4>Erreur possible avec Qt 5</h4>« no matching function for call to Item::Item() » : <code>QtConcurrent</code> a besoin de pouvoir créer un <code>Item</code> vide. Donnez des valeurs par défaut aux deux paramètres du constructeur d'<code>Item</code> (il reste ainsi l'unique constructeur).</div></li>
+  <li><b>Modifier <code>process</code></b>
+   <ul>
+    <li>Dans la branche « fichier », n'émettez plus : ajoutez le chemin à une liste de chemins.</li>
+    <li>Après la boucle, créez le watcher : un <code>QFutureWatcher&lt;Item&gt;</code> créé avec <code>new</code> et le worker (<code>this</code>) comme parent. Il habite ainsi le même thread que le worker et sera détruit avec lui. Gardez son adresse dans un champ du worker, <code>processItem</code> en aura besoin.</li>
+    <li>Connectez <code>resultReadyAt</code> du watcher à <code>processItem</code> du worker, et <code>finished</code> du watcher au signal <code>finished</code> du worker (on peut connecter un signal à un autre signal : le worker relaie la fin).</li>
+    <li>Lancez <code>QtConcurrent::mapped</code> avec la liste et <code>&amp;Worker::MappedItem</code>, puis donnez le <code>QFuture</code> obtenu au watcher avec <code>setFuture</code>. Connectez toujours avant <code>setFuture</code>, pour ne rater aucun signal.</li>
+   </ul>
+   <div class="box trap"><h4>Le piège principal de cette étape</h4>Supprimez l'<code>emit finished</code> de la fin de <code>process</code>. Sinon le thread s'arrête et le worker est détruit alors que les miniatures sont encore en calcul : plus personne pour les recevoir. Le travail n'est fini que quand le watcher le dit.</div></li>
+  <li><b>Le slot <code>processItem(int k)</code></b>Il récupère le résultat numéro <code>k</code> avec <code>resultAt(k)</code> du watcher, puis émet <code>newItem</code> avec le chemin et la miniature de cet item.</li>
+ </ol>
+
+ <div class="box concept"><h4>Le défaut inattendu : l'ordre</h4>
+  <p><code>resultReadyAt</code> arrive dans l'ordre où les calculs <em>se terminent</em>, pas dans l'ordre de la liste. Avec <code>[grosse.jpg, petite.png]</code>, la petite est prête en 5 ms, la grosse en 300 ms : la petite apparaît en premier. Solution : ajouter chaque item tout de suite, sans image, et lui envoyer sa miniature plus tard, à la bonne place.</p>
+ </div>
+
+ <h3>Partie 2 : ajouter tout de suite, compléter plus tard</h3>
+ <ol class="do">
+  <li><b><code>newItem</code> ne transporte plus que le chemin</b>Sa signature redevient un seul <code>const QString &amp;</code>. Émettez-le dans la branche « fichier » de <code>process</code>, en plus de l'ajout du chemin à la liste.</li>
+  <li><b><code>Model::addItem</code> en conséquence</b>Il ne prend plus que le chemin et ajoute un item avec une image vide (un <code>QImage</code> construit sans argument), toujours encadré par <code>beginInsertRows</code> / <code>endInsertRows</code>.</li>
+  <li><b>Le signal <code>newThumbnail</code></b>Dans <code>Worker</code> : deux paramètres, l'indice <code>int</code> et la miniature <code>const QImage &amp;</code>. <code>processItem</code> émet désormais <code>newThumbnail(k, miniature du résultat k)</code> au lieu de <code>newItem</code>.</li>
+  <li><b>Le slot <code>Model::setThumbnail</code></b>Mêmes paramètres. Vérifiez que l'indice est dans les bornes, remplacez la miniature de l'item à cet indice, puis émettez <code>dataChanged</code> avec l'index de cette ligne en début et en fin (la méthode <code>index(k)</code>, fournie par <code>QAbstractListModel</code>, le fabrique). On peut préciser en troisième argument la liste des rôles changés : <code>Qt::DecorationRole</code>.
+   <div class="box concept"><h4>Pourquoi <code>dataChanged</code> ?</h4>C'est l'équivalent de begin / end pour une <em>modification</em> : sans lui, la vue ne sait pas qu'il faut redessiner la case, l'image reste vide.</div></li>
+  <li><b>Connecter dans <code>go</code></b><code>newItem</code> → <code>Model::addItem</code>, <code>newThumbnail</code> → <code>Model::setThumbnail</code>.</li>
+ </ol>
+ <div class="box trap"><h4>Pourquoi <code>k</code> tombe sur la bonne ligne… et quand ça casse</h4>
+  <p>Les chemins sont ajoutés au modèle et à la liste dans le même ordre : le k-ième chemin de la liste est la k-ième ligne du modèle, <strong>à condition que le modèle soit vide au début de la recherche</strong>. Si on clique deux fois sur « GO ! », les miniatures de la deuxième recherche s'affichent sur les items de la première. Solution : une méthode <code>clear</code> dans le modèle (encadrée par <code>beginResetModel</code> / <code>endResetModel</code>) appelée au début de <code>go</code>.</p>
+ </div>
+ <div class="box check"><h4>Vérifier</h4><ul>
+  <li>Les cases apparaissent tout de suite, dans l'ordre de parcours.</li>
+  <li>Les miniatures se remplissent ensuite, dans le désordre, mais chacune dans sa propre case.</li>
+  <li>La fenêtre reste fluide ; relancer une recherche ne mélange pas les images.</li>
+ </ul></div>
+ <button class="done" data-s="parallele" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ BONUS ============ -->
+<section class="step band" id="bonus" data-t="Pour aller plus loin">
+<div class="wrap read">
+ <div class="kicker">Bonus</div>
+ <h2>Pour aller plus loin</h2>
+ <h3>Accélérer le chargement</h3>
+ <p>Charger une photo de 12 mégapixels en entier pour la réduire à 128 pixels, c'est beaucoup de travail perdu. <code>QImageReader</code> permet de faire mieux : sa méthode <code>size()</code> donne les dimensions sans décoder l'image ; on calcule la taille cible proportionnelle (<code>QSize::scaled</code> avec <code>Qt::KeepAspectRatio</code>) ; on la donne à <code>setScaledSize</code> avant <code>read()</code>. Pour les JPEG, le décodeur réduit l'image pendant la lecture : c'est nettement plus rapide. <code>Qt::FastTransformation</code> au lieu de <code>Qt::SmoothTransformation</code> est aussi plus rapide, au prix d'un rendu un peu moins lisse.</p>
+ <h3>Exercices complémentaires du sujet</h3>
+ <table class="stack"><thead><tr><th>Exercice</th><th>Piste</th></tr></thead><tbody>
+  <tr><td>Rendu dédié</td><td>Dériver de <code>QStyledItemDelegate</code> (version pratique de <code>QAbstractItemDelegate</code>) et redéfinir <code>paint</code> pour dessiner soi-même chaque case : cadre au survol, coins arrondis, nom raccourci. Puis <code>setItemDelegate</code> sur la vue.</td></tr>
+  <tr><td>Image en grand au double-clic</td><td>Le signal <code>doubleClicked</code> de la vue transmet un <code>QModelIndex</code>. Récupérez le chemin via le modèle (<code>data</code> avec <code>ToolTipRole</code>), affichez l'image dans un <code>QLabel</code> placé dans un <code>QDockWidget</code> rendu flottant avec <code>setFloating</code>.</td></tr>
+  <tr><td>Zoom et défilement</td><td>Placez le <code>QLabel</code> dans un <code>QScrollArea</code> (barres de défilement automatiques) et changez la taille de l'image affichée. Ou bien <code>QGraphicsView</code> + <code>QGraphicsScene</code>, avec <code>scale</code> pour zoomer à la molette.</td></tr>
+ </tbody></table>
+</div>
+</section>
+
+<!-- ============ PIÈGES ============ -->
+<section class="step band" id="depannage" data-t="Dépannage">
+<div class="wrap read">
+ <h2>Dépannage : symptôme → cause</h2>
+ <table class="stack"><thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead><tbody>
+  <tr><td>« undefined reference to vtable »</td><td><code>Q_OBJECT</code> ajouté, moc pas relancé</td><td>Exécuter qmake / relancer CMake, recompiler</td></tr>
+  <tr><td>Pas d'images des sous-dossiers</td><td>dossiers filtrés par les noms</td><td><code>QDir::AllDirs</code></td></tr>
+  <tr><td>L'application ne s'arrête jamais de chercher</td><td>« . » et « .. » remis dans la file</td><td><code>QDir::NoDotAndDotDot</code></td></tr>
+  <tr><td>La vue reste vide</td><td>connect après le lancement, ou begin / end oubliés, ou signature sans <code>override</code></td><td>Connecter avant, encadrer les insertions, vérifier les signatures</td></tr>
+  <tr><td>La fenêtre fige</td><td><code>process</code> appelé directement</td><td>Passer par <code>thread-&gt;start</code> ou <code>QtConcurrent::run</code></td></tr>
+  <tr><td>Les miniatures n'arrivent jamais (étape 7)</td><td>pas de boucle d'événements, ou <code>finished</code> émis trop tôt</td><td>Version QThread ; relayer le <code>finished</code> du watcher</td></tr>
+  <tr><td>« Cannot move objects with a parent »</td><td>worker créé avec un parent</td><td>Le créer sans parent</td></tr>
+  <tr><td>Miniatures minuscules</td><td>taille d'icône par défaut</td><td><code>setIconSize</code></td></tr>
+  <tr><td>Images dans les mauvaises cases</td><td>modèle non vidé entre deux recherches</td><td>Vider le modèle au début de <code>go</code></td></tr>
+  <tr><td>Avertissement sur les QPixmap hors du thread GUI</td><td><code>QPixmap</code> utilisé dans le worker</td><td>Utiliser <code>QImage</code></td></tr>
+ </tbody></table>
+</div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="step band" id="quiz" data-t="Quiz">
+<div class="wrap read">
+ <h2>Quiz : avez-vous compris ?</h2>
+ <p>Douze questions sur le pourquoi plus que sur le comment. <span class="score" id="score"></span></p>
+ <div id="qz"></div>
+ <div class="ctrl"><button id="qreset">Recommencer le quiz</button></div>
+</div>
+</section>
+</main>
+</div>
+
+<div class="tp2">
+<nav class="steps" aria-label="Étapes du TP 2"><div class="scroll" id="nav2"></div></nav>
+<main>
+
+<!-- ============ TP2 ÉTAPE 0 ============ -->
+<section class="step band" id="t2-avant" data-t="Avant de commencer">
+<div class="wrap read">
+ <div class="kicker">Étape 0</div>
+ <h2>Avant de commencer : client, serveur et protocole</h2>
+ <p class="goal">Comprendre ce que font les deux programmes et comment ils se parlent, puis récupérer et lire le code fourni.</p>
+
+ <div class="box concept"><h4>Comprendre</h4>
+  <p>Un <b>serveur</b> est un programme qui attend. Des <b>clients</b> s'y connectent. Ici, chaque élève lance un client, tous se connectent au même serveur, et le serveur fait circuler les messages entre eux.</p>
+  <p>Un <b>socket TCP</b> est un tuyau à double sens entre deux programmes : ce qu'on écrit d'un côté arrive de l'autre, dans le même ordre, sans perte.</p>
+  <p>Un <b>protocole</b> est la règle de conversation. Ici : du texte, <strong>une ligne par message</strong>, chaque ligne terminée par un retour à la ligne. Les commandes envoyées par le client commencent par <code>/</code>, celles envoyées par le serveur par <code>#</code>. Tout le reste est un message normal.</p>
+  <div class="flow"><span>client : alice</span><i>→</i><span>serveur : #alias alice</span><i>→</i><span>serveur : #list alice bob</span><i>→</i><span>bob reçoit : #connected alice</span></div>
+ </div>
+
+ <h3>Le protocole en un tableau</h3>
+ <table class="stack"><thead><tr><th>Opération</th><th>Le client envoie</th><th>Le serveur répond</th></tr></thead><tbody>
+  <tr><td>Choisir un pseudo</td><td>le pseudo, en toute première ligne</td><td>succès : <code>#alias pseudo</code>, puis <code>#list …</code> ; les autres reçoivent <code>#connected pseudo</code>. Échec : <code>#error invalid_alias</code></td></tr>
+  <tr><td>Message</td><td>une ligne sans <code>/</code> au début</td><td>le message est diffusé à tous, auteur compris</td></tr>
+  <tr><td>Message privé</td><td><code>/private destinataire message</code></td><td>le destinataire reçoit <code>#private auteur message</code>. Échec : <code>#error missing_argument</code> ou <code>#error invalid_recipient</code></td></tr>
+  <tr><td>Liste des connectés</td><td><code>/list</code></td><td><code>#list pseudo1 pseudo2 …</code></td></tr>
+  <tr><td>Changer de pseudo</td><td><code>/alias nouveau</code></td><td><code>#alias nouveau</code> à l'auteur, <code>#renamed ancien nouveau</code> à tous. Échec : <code>#error invalid_alias</code></td></tr>
+  <tr><td>Se déconnecter</td><td><code>/quit</code></td><td>la connexion est fermée ; les autres reçoivent <code>#disconnected pseudo</code></td></tr>
+  <tr><td>Commande inconnue</td><td><code>/grrrr</code></td><td><code>#error invalid_command</code></td></tr>
+ </tbody></table>
+
+ <ol class="do">
+  <li><b>Forker le dépôt ChatClient</b>Sur GitLab, le bouton « Fork » copie le dépôt indiqué dans le sujet dans votre propre espace : vous pouvez y pousser vos commits sans toucher à l'original. Clonez ensuite <em>votre</em> fork et ouvrez le projet dans Qt Creator.</li>
+  <li><b>Lire le code avant d'écrire</b>Une bonne partie du travail consiste à compléter du code existant. Repérez et notez :
+   <ul>
+    <li>dans la classe <code>Chat</code> : le socket, la table <code>PROCESSORS</code>, le processeur de <code>#error</code> (votre modèle), la méthode qui envoie une ligne au serveur, les signaux déjà déclarés ;</li>
+    <li>dans <code>ChatWindow</code> : la zone d'affichage des messages et la méthode qui y ajoute du texte, l'endroit où la connexion au serveur est lancée (adresse et port).</li>
+   </ul></li>
+  <li><b>Parler au serveur à la main</b>Avant de coder, essayez le protocole avec <code>nc</code> (netcat) dans un terminal, en lui donnant l'adresse et le port du serveur. Tapez un pseudo puis Entrée : vous verrez arriver <code>#alias</code> et <code>#list</code>. Tapez <code>/list</code>, <code>/grrrr</code>… C'est exactement ce que votre client devra comprendre.</li>
+ </ol>
+
+ <h3>Mini-lexique du TP 2</h3>
+ <div class="lex">
+  <div><b>Signal relayé</b>Qt permet de connecter un signal à un autre signal : quand le premier est émis, le second l'est aussi, avec les mêmes arguments.</div>
+  <div><b>Lambda</b>Une fonction sans nom écrite sur place. Les crochets disent ce qu'elle utilise de l'extérieur (par exemple <code>this</code>), les parenthèses ses paramètres.</div>
+  <div><b>std::map</b>Un dictionnaire : à chaque clé (ici <code>"#list"</code>) correspond une valeur (ici la méthode qui traite cette commande).</div>
+  <div><b>Pointeur sur membre</b>L'adresse d'une méthode d'une classe, sans objet. Pour l'appeler, il faut lui fournir un objet avec l'opérateur <code>-&gt;*</code> ou <code>.*</code>.</div>
+  <div><b>Processeur</b>Dans ce TP : une méthode dédiée à un seul type de commande (<code>#list</code>, <code>/private</code>…).</div>
+  <div><b>Asynchrone</b>On lance une opération en donnant ce qu'il faudra faire quand elle sera finie ; la fonction rend la main tout de suite.</div>
+  <div><b>shared_ptr</b>Un pointeur qui compte ses propriétaires et détruit l'objet quand le dernier disparaît.</div>
+ </div>
+ <div class="box concept"><h4>À propos du code fourni</h4><p>Ce guide ne reproduit pas le code de départ. Quand un nom exact en dépend (la méthode d'envoi, le signal des messages normaux…), il vous dit quoi chercher dans les fichiers du dépôt.</p></div>
+ <button class="done" data-s="t2-avant" aria-pressed="false">J'ai compris cette étape</button>
+</div>
+</section>
+
+<!-- ============ TP2 ÉTAPE 1 ============ -->
+<section class="step band" id="t2-connexion" data-t="1 · Connexion">
+<div class="wrap read">
+ <div class="kicker">Partie 1 · client Qt · Étape 1</div>
+ <h2>Connexion / déconnexion : relayer les signaux du socket</h2>
+ <p class="goal"><code>Chat</code> émet ses propres signaux <code>connected</code> et <code>disconnected</code> quand son socket se connecte ou se déconnecte.</p>
+ <div class="box concept"><h4>Comprendre</h4>
+  <p><code>ChatWindow</code> ne doit parler qu'à <code>Chat</code>, jamais directement au socket qui est caché à l'intérieur. C'est <code>Chat</code> qui « retransmet » : quand le socket annonce qu'il est connecté, <code>Chat</code> l'annonce à son tour.</p>
+  <div class="flow"><span>QTcpSocket::connected</span><i>→</i><span>Chat::connected</span><i>→</i><span>ChatWindow (étape 3)</span></div>
+  <p>Pas besoin d'écrire une méthode intermédiaire : on connecte directement le signal du socket au signal de <code>Chat</code>.</p>
+ </div>
+ <ol class="do">
+  <li><b>Vérifier les signaux de <code>Chat</code></b>Dans le <code>.h</code> de <code>Chat</code>, section <code>signals</code>, il doit y avoir <code>connected</code> et <code>disconnected</code>, sans paramètre (comme ceux du socket). S'ils manquent, déclarez-les.</li>
+  <li><b>Les relayer dans le constructeur</b>Deux <code>connect</code> : émetteur = l'adresse du socket, signal = <code>&amp;QTcpSocket::connected</code>, récepteur = <code>this</code>, « slot » = <code>&amp;Chat::connected</code>. Même chose pour <code>disconnected</code>.
+   <p>Les deux signaux portent le même nom mais ne se confondent pas : <code>&amp;QTcpSocket::connected</code> et <code>&amp;Chat::connected</code> appartiennent à deux classes différentes.</p></li>
+  <li><b>Tester</b>Le vrai test viendra à l'étape 3. En attendant, vous pouvez connecter temporairement <code>Chat::connected</code> à une lambda qui affiche un message avec <code>qDebug()</code>.</li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>Confondre <code>connectToHost</code> (la <em>demande</em> de connexion) et <code>connected</code> (le signal émis quand la connexion a réussi).</li>
+  <li>Placer ces <code>connect</code> après le lancement de la connexion : le signal pourrait partir avant d'être branché.</li>
+ </ul></div>
+ <button class="done" data-s="t2-connexion" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ TP2 ÉTAPE 2 ============ -->
+<section class="step band" id="t2-processeurs" data-t="2 · Processeurs">
+<div class="wrap read">
+ <div class="kicker">Partie 1 · client Qt · Étape 2</div>
+ <h2>Processeurs : analyser chaque ligne reçue</h2>
+ <p class="goal">Chaque ligne envoyée par le serveur est découpée. Si son premier mot est une commande connue, le processeur correspondant reçoit le reste de la ligne ; sinon la ligne est traitée comme un message normal.</p>
+
+ <div class="box concept"><h4>Comprendre la lecture sur un socket</h4>
+  <p>Le signal <code>readyRead</code> veut dire « des octets sont arrivés », pas « une ligne est arrivée ». Si le serveur envoie <code>#alias alice</code> puis <code>#list alice bob</code>, vous pouvez recevoir les deux lignes d'un coup, ou bien <code>#list ali</code> puis <code>ce bob</code> en deux fois.</p>
+  <p>D'où la <b>boucle de lecture</b> : tant qu'une ligne <em>complète</em> est disponible (<code>canReadLine</code>), on la lit (<code>readLine</code>) et on la traite. Un morceau de ligne incomplet reste dans le socket jusqu'au prochain <code>readyRead</code>.</p>
+ </div>
+ <div class="box concept"><h4>Comprendre la table PROCESSORS</h4>
+  <p><code>PROCESSORS</code> est une <code>std::map</code> : clé = la commande (<code>"#list"</code>), valeur = la méthode qui la traite. Pour chercher une clé, on utilise <code>find</code>. Elle renvoie un <em>itérateur</em> : soit vers la paire trouvée (<code>first</code> = la clé, <code>second</code> = la valeur), soit égal à <code>end()</code> si la clé n'existe pas.</p>
+  <p>N'utilisez pas les crochets <code>[ ]</code> pour chercher : si la clé n'existe pas, ils <em>créent</em> une entrée vide.</p>
+  <p>La valeur est un <b>pointeur sur membre</b> : l'adresse d'une méthode de <code>Chat</code>, sans objet. C'est comme le bouton « 3 » d'une télécommande : il faut une télé pour appuyer dessus. Ici, la télé c'est <code>this</code>, et on « appuie » avec l'opérateur <code>-&gt;*</code>. Mettez des parenthèses autour de l'ensemble objet + opérateur + pointeur avant les arguments : l'appel avec <code>( )</code> est prioritaire sur <code>-&gt;*</code>.</p>
+ </div>
+
+ <div class="sim" id="ana">
+  <p class="lbl">Essayez : une ligne reçue du serveur</p>
+  <input class="inp" id="anaIn" value="#list alice bob carol" aria-label="Ligne reçue du serveur" spellcheck="false">
+  <div class="exb" id="anaEx"></div>
+  <table id="anaOut"></table>
+ </div>
+
+ <ol class="do">
+  <li><b>Repérer la boucle</b>Dans le constructeur de <code>Chat</code>, le signal <code>readyRead</code> du socket est déjà relié à du code de lecture. Ce qu'il vous reste à écrire, c'est l'intérieur de la boucle.</li>
+  <li><b>Lire une ligne propre</b><code>readLine</code> renvoie un <code>QByteArray</code> qui contient encore le retour à la ligne final. Convertissez-le en <code>QString</code> (<code>QString::fromUtf8</code>) puis retirez le retour à la ligne avec <code>trimmed()</code>.</li>
+  <li><b>Séparer le premier mot du reste</b><code>indexOf(' ')</code> donne la position du premier espace, ou −1 s'il n'y en a pas. Avec cette position : <code>left</code> donne le premier mot, <code>mid</code> (à partir de la position + 1) donne le reste. Autre possibilité : <code>section(' ', 0, 0)</code> pour le premier mot et <code>section(' ', 1)</code> pour le reste.
+   <table class="stack"><thead><tr><th>Ligne</th><th>Premier mot</th><th>Reste</th></tr></thead><tbody>
+    <tr><td><code>#list alice bob</code></td><td><code>#list</code></td><td><code>alice bob</code></td></tr>
+    <tr><td><code>#error invalid_alias</code></td><td><code>#error</code></td><td><code>invalid_alias</code></td></tr>
+    <tr><td><code>#list</code></td><td><code>#list</code></td><td>vide (pas d'espace : toute la ligne est le premier mot)</td></tr>
+    <tr><td><code>salut tout le monde</code></td><td><code>salut</code></td><td>pas une commande : message normal</td></tr>
+   </tbody></table></li>
+  <li><b>Chercher le processeur</b><code>find</code> sur <code>PROCESSORS</code> avec le premier mot, puis comparez le résultat à <code>end()</code>. Regardez comment <code>#error</code> est enregistré pour savoir si la clé contient le <code>#</code>.</li>
+  <li><b>Appeler, ou traiter comme message</b>Trouvé : appelez le processeur (le <code>second</code> de l'itérateur) sur <code>this</code> avec le <em>reste</em> de la ligne. Pas trouvé : émettez le signal prévu pour les messages normaux dans le code fourni, avec la ligne <em>entière</em>.</li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>Oublier <code>trimmed()</code> : le dernier mot devient <code>bob\n</code>, qui n'est pas égal à <code>bob</code>.</li>
+  <li>Lire avec <code>readAll</code> : plusieurs lignes mélangées, ou une ligne coupée en deux.</li>
+  <li>Chercher avec <code>PROCESSORS[mot]</code> : une entrée vide est créée, puis appelée → plantage.</li>
+ </ul></div>
+ <button class="done" data-s="t2-processeurs" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ TP2 ÉTAPE 3 ============ -->
+<section class="step band" id="t2-interface" data-t="3 · Interface">
+<div class="wrap read">
+ <div class="kicker">Partie 1 · client Qt · Étape 3</div>
+ <h2>Interface : écrire, se présenter, être prévenu</h2>
+ <p class="goal">Une zone de saisie en bas de la fenêtre : Entrée envoie le texte puis l'efface. À la connexion, on demande le pseudo ; à la déconnexion, on prévient l'utilisateur.</p>
+ <div class="box concept"><h4>Comprendre</h4>
+  <p>Un <b>QDockWidget</b> est un panneau accroché à un bord d'une <code>QMainWindow</code>, comme les panneaux de Qt Creator. Il contient un seul widget, qu'on lui donne avec <code>setWidget</code>.</p>
+  <p>Une <b>lambda</b> évite d'écrire une méthode pour deux lignes de réaction. Avec <code>connect</code>, on donne : l'émetteur, le signal, un <em>objet de contexte</em> (en général <code>this</code>), puis la lambda. L'objet de contexte coupe automatiquement la connexion s'il est détruit. La lambda capture <code>this</code> pour accéder aux champs de la fenêtre, et ses paramètres reprennent ceux du signal.</p>
+ </div>
+ <h3>A. La zone de saisie</h3>
+ <ol class="do">
+  <li><b>Créer les widgets</b>Un <code>QLineEdit</code> (la ligne de saisie) et un <code>QDockWidget</code> avec un titre, par exemple « Message ». Gardez la ligne de saisie dans un champ de la fenêtre : vous en aurez besoin dans plusieurs lambdas.</li>
+  <li><b>Les assembler</b>Placez la ligne de saisie dans le dock avec <code>setWidget</code>, puis accrochez le dock en bas avec <code>addDockWidget</code> et <code>Qt::BottomDockWidgetArea</code>.</li>
+  <li><b>Empêcher de fermer le panneau</b>Conseillé : <code>setFeatures(QDockWidget::NoDockWidgetFeatures)</code>. Sinon l'utilisateur peut fermer le dock par erreur et n'a plus aucun moyen d'écrire.</li>
+  <li><b>Envoyer avec Entrée</b>Connectez <code>returnPressed</code> de la ligne de saisie à une lambda qui : récupère le texte (<code>text()</code>), ne fait rien s'il est vide, sinon l'envoie avec la méthode d'envoi de <code>Chat</code>, puis vide la zone (<code>clear()</code>).
+   <div class="box trap"><h4>Le retour à la ligne</h4>Le serveur lit « jusqu'au retour à la ligne ». Si la méthode d'envoi fournie n'ajoute pas <code>\n</code> à la fin, ajoutez-le : sans lui, le serveur attend indéfiniment la fin de la ligne et rien ne se passe. Sur le socket, on écrit des octets : la conversion se fait avec <code>toUtf8()</code>.</div></li>
+ </ol>
+ <h3>B. Connexion et pseudo</h3>
+ <ol class="do">
+  <li><b>Réagir à <code>connected</code></b>Connectez <code>Chat::connected</code> à une lambda qui ouvre <code>QInputDialog::getText</code> :
+   <table class="stack"><thead><tr><th>Paramètre</th><th>Ce que vous donnez</th></tr></thead><tbody>
+    <tr><td>parent</td><td><code>this</code></td></tr>
+    <tr><td>titre</td><td>« Pseudonyme »</td></tr>
+    <tr><td>libellé</td><td>« Choisissez votre pseudonyme : »</td></tr>
+    <tr><td>mode d'affichage</td><td><code>QLineEdit::Normal</code></td></tr>
+    <tr><td>texte initial</td><td>vide, ou le dernier pseudo utilisé</td></tr>
+    <tr><td>ok</td><td>l'adresse d'un booléen déclaré juste avant : <code>getText</code> y écrit vrai si l'utilisateur a cliqué OK, faux s'il a annulé</td></tr>
+   </tbody></table></li>
+  <li><b>Envoyer le pseudo ou abandonner</b>Si ok est vrai et le pseudo non vide : envoyez-le, c'est la toute première ligne attendue par le serveur. Sinon : déconnectez-vous, on ne peut pas rester connecté sans pseudo.</li>
+  <li><b>La suite dépend du serveur</b>Pseudo accepté : vous recevrez <code>#alias</code> puis <code>#list</code> (traités à l'étape 4). Pseudo refusé : <code>#error invalid_alias</code>, puis le serveur ferme la connexion, ce qui déclenche <code>disconnected</code>.</li>
+  <li><b>Réagir à <code>disconnected</code></b>Une lambda qui écrit « Déconnecté du serveur » dans la zone de messages et désactive la saisie (<code>setEnabled(false)</code>). Réactivez-la dans la lambda de <code>connected</code>. À l'étape 5, elle videra aussi la liste des utilisateurs.</li>
+ </ol>
+
+ <div class="sim" id="seq">
+  <div class="seg"><button id="sOk" aria-pressed="true">Pseudo accepté</button><button id="sKo" aria-pressed="false">Pseudo refusé</button></div>
+  <table class="seqt"><thead><tr><th>De</th><th>Vers</th><th>Ce qui se passe</th></tr></thead><tbody id="seqB"></tbody></table>
+  <div class="ctrl"><button id="sPrev">Précédent</button><button class="pri" id="sNext">Étape suivante</button><button id="sReset">Recommencer</button></div>
+ </div>
+
+ <div class="box check"><h4>Vérifier</h4><ul>
+  <li>À la connexion, la boîte de pseudo s'ouvre ; un pseudo libre affiche <code>#alias</code> et <code>#list</code> (en brut tant que l'étape 4 n'est pas faite).</li>
+  <li>Un pseudo déjà pris provoque une erreur puis la déconnexion, et la saisie se désactive.</li>
+  <li>Entrée envoie le message et vide la zone ; le message revient du serveur (il est diffusé à tous, vous compris).</li>
+ </ul></div>
+ <button class="done" data-s="t2-interface" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ TP2 ÉTAPE 4 ============ -->
+<section class="step band" id="t2-commandes" data-t="4 · Commandes">
+<div class="wrap read">
+ <div class="kicker">Partie 1 · client Qt · Étape 4</div>
+ <h2>Commandes : un signal par commande serveur</h2>
+ <p class="goal"><code>Chat</code> comprend toutes les commandes du serveur et transmet des informations déjà découpées ; <code>ChatWindow</code> affiche chaque événement sous forme de phrase.</p>
+ <div class="box concept"><h4>Choisir la signature d'un signal</h4>
+  <p>Un signal doit transporter des informations <em>prêtes à l'emploi</em> : l'interface ne doit pas avoir à redécouper du texte. On choisit donc les paramètres d'après ce que contient la commande.</p>
+  <table class="stack"><thead><tr><th>Exemple reçu</th><th>Signal</th><th>Paramètres</th></tr></thead><tbody>
+   <tr><td><code>#alias alice</code></td><td><code>alias</code></td><td>un <code>QString</code> : votre pseudo</td></tr>
+   <tr><td><code>#connected bob</code></td><td><code>user_connected</code></td><td>un <code>QString</code> : le nouveau venu</td></tr>
+   <tr><td><code>#disconnected bob</code></td><td><code>user_disconnected</code></td><td>un <code>QString</code> : celui qui part</td></tr>
+   <tr><td><code>#renamed bob robert</code></td><td><code>user_renamed</code></td><td>deux <code>QString</code> : ancien et nouveau pseudo</td></tr>
+   <tr><td><code>#list alice bob carol</code></td><td><code>user_list</code></td><td>un <code>QStringList</code> : tous les pseudos</td></tr>
+   <tr><td><code>#private bob salut ça va</code></td><td><code>user_private</code></td><td>deux <code>QString</code> : l'auteur et le message</td></tr>
+  </tbody></table>
+  <p><b>Le piège de <code>#private</code></b> : le message contient des espaces. On ne coupe qu'au <em>premier</em> espace : avant, l'auteur (<code>bob</code>) ; après, tout le message (<code>salut ça va</code>). Couper à chaque espace donnerait quatre morceaux.</p>
+  <p><b>Pour <code>#list</code></b> : on coupe à chaque espace avec <code>split</code> et l'option qui ignore les morceaux vides (<code>Qt::SkipEmptyParts</code> depuis Qt 5.14, <code>QString::SkipEmptyParts</code> avant). Sans elle, une liste vide donnerait un pseudo vide.</p>
+ </div>
+ <ol class="do">
+  <li><b>Étudier le modèle</b>Le processeur de <code>#error</code> est déjà écrit : il reçoit le reste de la ligne et émet un signal. Les vôtres doivent avoir <em>exactement</em> la même signature (mêmes paramètres, même type de retour) : sinon ils ne peuvent pas être rangés dans la même table.</li>
+  <li><b>Déclarer les six signaux</b>Dans la section <code>signals</code> de <code>Chat</code>, avec les paramètres du tableau (en <code>const &amp;</code>).</li>
+  <li><b>Écrire les six processeurs</b>Déclarez-les à côté de celui de <code>#error</code>, puis implémentez-les : découper le reste de la ligne si besoin, puis émettre le signal correspondant.</li>
+  <li><b>Les enregistrer dans <code>PROCESSORS</code></b>Là où la paire de <code>#error</code> est définie, ajoutez une paire par commande : la clé (<code>"#alias"</code>…) et l'adresse du processeur. Si vous oubliez une commande, ses lignes s'afficheront comme des messages normaux : c'est un bon indice.</li>
+  <li><b>Afficher dans <code>ChatWindow</code></b>Dans le constructeur, connectez chaque signal de <code>Chat</code> à une lambda dont les paramètres reprennent ceux du signal, et qui ajoute une phrase dans la zone de messages :
+   <table class="stack"><thead><tr><th>Signal</th><th>Exemple de phrase affichée</th></tr></thead><tbody>
+    <tr><td><code>alias</code></td><td>Vous êtes connecté en tant que alice.</td></tr>
+    <tr><td><code>user_connected</code></td><td>bob a rejoint la discussion.</td></tr>
+    <tr><td><code>user_disconnected</code></td><td>bob a quitté la discussion.</td></tr>
+    <tr><td><code>user_renamed</code></td><td>bob s'appelle désormais robert.</td></tr>
+    <tr><td><code>user_list</code></td><td>Connectés : alice, bob, carol (avec <code>join(", ")</code>).</td></tr>
+    <tr><td><code>user_private</code></td><td>[privé] bob : salut ça va</td></tr>
+    <tr><td>erreur</td><td>Erreur : ce destinataire n'existe pas (traduisez les codes en phrases).</td></tr>
+   </tbody></table></li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>Erreur de compilation en ajoutant une paire dans la table : la signature du processeur diffère de celle de <code>#error</code>.</li>
+  <li>Messages privés tronqués à un seul mot : découpage à chaque espace.</li>
+  <li>Un <code>connect</code> vers une lambda refuse de compiler : ses paramètres ne correspondent pas à ceux du signal.</li>
+ </ul></div>
+ <button class="done" data-s="t2-commandes" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ TP2 ÉTAPE 5 ============ -->
+<section class="step band" id="t2-users" data-t="5 · Utilisateurs">
+<div class="wrap read">
+ <div class="kicker">Partie 1 · client Qt · Étape 5</div>
+ <h2>Utilisateurs connectés : une liste toujours juste</h2>
+ <p class="goal">À droite, la liste des connectés reste à jour en toutes circonstances, et un double-clic sur un nom permet de lui écrire en privé.</p>
+ <div class="box concept"><h4>Comprendre : qui modifie la liste ?</h4>
+  <p>« En toute circonstance » veut dire : chaque événement qui change la liste doit être traité.</p>
+  <table class="stack"><thead><tr><th>Événement</th><th>Action sur la liste</th></tr></thead><tbody>
+   <tr><td><code>user_list</code></td><td>tout remplacer : vider, puis ajouter tous les noms</td></tr>
+   <tr><td><code>user_connected</code></td><td>ajouter le nom</td></tr>
+   <tr><td><code>user_disconnected</code></td><td>retirer le nom</td></tr>
+   <tr><td><code>user_renamed</code></td><td>trouver l'ancien nom et le remplacer par le nouveau</td></tr>
+   <tr><td>vous êtes déconnecté</td><td>vider la liste</td></tr>
+  </tbody></table>
+  <p>Le plus simple est un <b>QListWidget</b>, qui gère lui-même ses éléments : <code>addItem</code> / <code>addItems</code> pour ajouter, <code>clear</code> pour vider, <code>findItems</code> (avec <code>Qt::MatchExactly</code>) pour trouver les éléments portant un texte, <code>setText</code> sur un élément pour le renommer, et détruire un élément (ou <code>takeItem</code>) pour le retirer. <code>sortItems</code> trie par ordre alphabétique.</p>
+ </div>
+ <ol class="do">
+  <li><b>Créer la liste</b>Un <code>QListWidget</code> dans un second <code>QDockWidget</code> (titre « Connectés »), accroché à droite avec <code>Qt::RightDockWidgetArea</code>.</li>
+  <li><b>La tenir à jour</b>Dans les lambdas de l'étape 4 (et celle de <code>disconnected</code>), ajoutez l'action du tableau. <code>findItems</code> renvoie une <em>liste</em> d'éléments, qui peut être vide : vérifiez-la avant de toucher au premier élément.</li>
+  <li><b>Double-clic : message privé</b>Connectez <code>itemDoubleClicked</code> (qui transmet l'élément cliqué) à une lambda qui récupère le nom (<code>text()</code>), ouvre <code>QInputDialog::getText</code> avec un titre comme « Message privé à bob », puis, si l'utilisateur valide un texte non vide, envoie la commande client <code>/private bob texte</code> avec la méthode d'envoi : exactement comme si l'utilisateur l'avait tapée.
+   <p>Variante plus riche : une vraie fenêtre de conversation privée (<code>QDialog</code> avec zone de texte et saisie) par interlocuteur, gardée dans une <code>std::map</code> pseudo → fenêtre ; les <code>#private</code> reçus s'affichent alors dans la bonne fenêtre.</p></li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>Noms en double après une reconnexion : <code>user_list</code> ajoute sans vider d'abord.</li>
+  <li>Plantage quand quelqu'un part : accès au premier résultat de <code>findItems</code> alors qu'il est vide.</li>
+ </ul></div>
+ <div class="box check"><h4>Vérifier (avec deux clients lancés)</h4><ul>
+  <li>Un autre client se connecte : il apparaît ; il quitte : il disparaît ; il change de pseudo : le nom change.</li>
+  <li>Vous vous déconnectez : liste vide ; vous vous reconnectez : liste correcte, sans doublon.</li>
+  <li>Le double-clic envoie un message privé que seul le destinataire reçoit.</li>
+ </ul></div>
+ <button class="done" data-s="t2-users" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<div class="band partband"><div class="wrap read"><div class="kicker">Partie 2</div><h2>Le serveur, en C++ standard avec Asio</h2><p>Plus de Qt ici : des <code>std::string</code>, des <code>std::list</code>, des <code>std::shared_ptr</code>, et la bibliothèque Asio pour le réseau. Les idées, elles, sont les mêmes que côté client : une boucle d'événements, une table de processeurs, des lignes de texte.</p></div></div>
+
+<!-- ============ TP2 ÉTAPE 6 ============ -->
+<section class="step band" id="t2-asio" data-t="6 · Asio">
+<div class="wrap read">
+ <div class="kicker">Partie 2 · serveur · Étape 6</div>
+ <h2>Comprendre le serveur : Asio et pointeurs intelligents</h2>
+ <p class="goal">Savoir compiler, lancer et tester le serveur, et comprendre pourquoi il est écrit avec des lambdas et des <code>shared_ptr</code>.</p>
+ <div class="box concept"><h4>Synchrone ou asynchrone ?</h4>
+  <p>Une lecture <b>synchrone</b> attend que la ligne arrive. Avec trente clients, il faudrait trente threads qui attendent chacun le leur. En <b>asynchrone</b>, on lance la lecture en donnant une lambda (un <em>handler</em>) à appeler quand ce sera fini, et la fonction rend la main tout de suite. Un seul thread suffit pour tous les clients.</p>
+  <p><code>io_context</code> est la boucle d'événements d'Asio : sa méthode <code>run</code> attend qu'une opération se termine et appelle le handler correspondant. C'est l'équivalent du <code>exec()</code> de Qt.</p>
+  <table class="stack"><thead><tr><th>Asio</th><th>Rôle</th><th>Équivalent Qt</th></tr></thead><tbody>
+   <tr><td><code>io_context::run</code></td><td>la boucle d'événements</td><td><code>exec()</code></td></tr>
+   <tr><td><code>acceptor.async_accept</code></td><td>attendre un nouveau client</td><td><code>QTcpServer::newConnection</code></td></tr>
+   <tr><td><code>asio::async_read_until</code></td><td>lire jusqu'au <code>'\n'</code> dans un <code>streambuf</code></td><td><code>readyRead</code> + <code>canReadLine</code></td></tr>
+   <tr><td><code>asio::async_write</code></td><td>envoyer des octets</td><td><code>write</code></td></tr>
+   <tr><td>le handler (lambda)</td><td>ce qu'on fait quand c'est fini</td><td>le slot connecté</td></tr>
+  </tbody></table>
+  <p>Chaque handler reçoit un code d'erreur (<code>error_code</code>) : vide si tout s'est bien passé. Testez-le toujours ; une erreur veut souvent dire que le client est parti. Et pour lire en continu, chaque handler de lecture relance une nouvelle lecture : c'est une « boucle » sans boucle.</p>
+ </div>
+ <div class="box concept"><h4>Pourquoi des shared_ptr ?</h4>
+  <p>Un handler s'exécute <em>plus tard</em>. Si le <code>Client</code> a été détruit entre-temps, la lambda travaille sur un objet mort : le serveur s'arrête brutalement.</p>
+  <p>Un <code>std::shared_ptr</code> compte combien de pointeurs partagent l'objet ; l'objet n'est détruit qu'à la disparition du dernier, comme la dernière personne qui quitte la pièce éteint la lumière. Si la lambda garde une copie du pointeur (dans sa capture), le client reste vivant au moins jusqu'à ce qu'elle ait été exécutée. <code>std::make_shared</code> crée l'objet et son premier pointeur en une seule fois. <code>ClientPtr</code> est simplement un surnom du type « pointeur partagé vers un <code>Client</code> ».</p>
+  <p>Regardez comment les lambdas déjà écrites dans le code fourni capturent le client, et faites pareil dans les vôtres.</p>
+ </div>
+ <ol class="do">
+  <li><b>Forker ChatServer et cloner</b>Comme pour le client.</li>
+  <li><b>Compiler</b>Dans le dossier du projet, lancez <code>make</code> : il produit l'exécutable <code>server</code>. Asio est <em>header only</em> : rien à compiler, il suffit que le compilateur trouve ses en-têtes. Si vous obtenez « asio.hpp: No such file », vérifiez dans le <code>Makefile</code> le chemin d'inclusion (option <code>-I</code>) vers la copie d'Asio indiquée dans le sujet.</li>
+  <li><b>Lancer et tester</b>Lancez <code>./server</code>, trouvez le port dans le code, puis connectez-vous avec <code>nc</code> (adresse <code>localhost</code>) ou avec votre client Qt. Au départ, <code>start</code> est incomplète : il ne se passe rien après le pseudo, c'est normal.</li>
+  <li><b>Lire <code>server.hpp</code></b>Repérez dans <code>Server</code> : <code>m_context</code>, <code>m_acceptor</code>, <code>m_clients</code>, <code>PROCESSORS</code>, <code>find</code>, <code>broadcast</code>, <code>process</code> et le processeur de <code>/quit</code> (votre modèle). Dans <code>Client</code> : <code>m_server</code>, <code>m_socket</code>, <code>m_buffer</code>, <code>m_alias</code>, <code>m_active</code>, <code>start</code>, et les méthodes déjà écrites pour envoyer une ligne et pour attendre la commande suivante.</li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>Modifier <code>server.hpp</code> et tester l'ancien exécutable : relancez <code>make</code> à chaque fois.</li>
+  <li>« Address already in use » : un ancien serveur tourne encore (arrêtez-le avec Ctrl+C), ou un camarade utilise le même port sur la même machine (changez de port).</li>
+ </ul></div>
+ <button class="done" data-s="t2-asio" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ TP2 ÉTAPE 7 ============ -->
+<section class="step band" id="t2-find" data-t="7 · find et broadcast">
+<div class="wrap read">
+ <div class="kicker">Partie 2 · serveur · Étape 7</div>
+ <h2><code>find</code> et <code>broadcast</code> : retrouver un client, parler à tous</h2>
+ <p class="goal">Le serveur sait retrouver un client à partir de son pseudo, et diffuser une ligne à tous les clients.</p>
+ <div class="box concept"><h4>Comprendre</h4>
+  <p><code>m_clients</code> est une <code>std::list</code> de <code>ClientPtr</code>. On la parcourt avec une boucle <code>for</code> « pour chaque élément de la liste ». L'algorithme standard <code>std::find_if</code> fait la même recherche en une ligne : il parcourt la liste et renvoie un itérateur vers le premier élément pour lequel une lambda renvoie vrai, ou <code>end()</code> si aucun.</p>
+  <p><code>Client</code> est une classe <em>interne</em> à <code>Server</code> : <code>Server</code> ne peut pas lire directement les champs privés d'un <code>Client</code>. S'il n'existe pas déjà de méthode pour lire le pseudo, ajoutez-en une dans <code>Client</code>.</p>
+ </div>
+ <h3><code>find</code></h3>
+ <ol class="do">
+  <li><b>Parcourir et comparer</b>Pour chaque client de <code>m_clients</code>, comparez son pseudo à celui reçu en paramètre.</li>
+  <li><b>Renvoyer le résultat</b>Trouvé : renvoyez ce <code>ClientPtr</code>. Fin de la liste sans résultat : renvoyez un pointeur vide (<code>nullptr</code>). Celui qui appelle <code>find</code> teste ensuite si le résultat est vide.
+   <p>Exemple : clients alice, bob, et un client qui n'a pas encore choisi de pseudo. <code>find("bob")</code> renvoie bob ; <code>find("zoe")</code> renvoie un pointeur vide.</p></li>
+  <li><b>Ignorer les clients sans pseudo</b>Un client en cours de connexion a un pseudo vide : il ne doit pas pouvoir être « trouvé ».</li>
+ </ol>
+ <h3><code>broadcast</code></h3>
+ <ol class="do">
+  <li><b>Envoyer à chacun</b>Pour chaque client actif qui a un pseudo, envoyez la ligne avec sa méthode d'envoi existante.</li>
+  <li><b>« Tous » ou « tous les autres » ?</b>Le protocole distingue : les messages normaux et <code>#renamed</code> vont à tous, auteur compris ; <code>#connected</code> va à tous <em>les autres</em> ; <code>#disconnected</code> va aux utilisateurs restants. Si <code>broadcast</code> ne permet pas d'exclure un client, ajoutez-lui un paramètre facultatif : le client à exclure, vide par défaut.</li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>Retirer un client de <code>m_clients</code> pendant qu'on la parcourt : l'itérateur devient invalide, plantage.</li>
+  <li>Un nouveau client reçoit des messages avant même d'avoir choisi son pseudo : les clients sans pseudo ne sont pas filtrés.</li>
+ </ul></div>
+ <button class="done" data-s="t2-find" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ TP2 ÉTAPE 8 ============ -->
+<section class="step band" id="t2-process" data-t="8 · process">
+<div class="wrap read">
+ <div class="kicker">Partie 2 · serveur · Étape 8</div>
+ <h2><code>process</code> et <code>process_list</code> : aiguiller chaque ligne</h2>
+ <p class="goal">Chaque ligne reçue d'un client est soit diffusée comme message, soit confiée au bon processeur, soit refusée avec <code>#error invalid_command</code>.</p>
+ <div class="box concept"><h4>Comprendre</h4>
+  <p>C'est le même travail que la boucle de lecture du client, côté serveur et en C++ standard : <code>std::string</code> au lieu de <code>QString</code>.</p>
+  <table class="stack"><thead><tr><th>Besoin</th><th>QString (client)</th><th>std::string (serveur)</th></tr></thead><tbody>
+   <tr><td>position du premier espace</td><td><code>indexOf(' ')</code>, −1 si absent</td><td><code>find(' ')</code>, <code>std::string::npos</code> si absent</td></tr>
+   <tr><td>le début jusqu'à une position</td><td><code>left(pos)</code></td><td><code>substr(0, pos)</code></td></tr>
+   <tr><td>la suite après une position</td><td><code>mid(pos)</code></td><td><code>substr(pos)</code></td></tr>
+   <tr><td>est vide ?</td><td><code>isEmpty()</code></td><td><code>empty()</code></td></tr>
+   <tr><td>premier caractère</td><td><code>startsWith('/')</code></td><td><code>front()</code> ou <code>[0]</code>, après avoir vérifié que la chaîne n'est pas vide</td></tr>
+  </tbody></table>
+ </div>
+ <h3><code>process</code></h3>
+ <ol class="do">
+  <li><b>Ligne vide</b>Ignorez-la.</li>
+  <li><b>Pas de <code>/</code> au début : message normal</b>Diffusez-le à tous, auteur compris, en indiquant qui l'a écrit (par exemple le pseudo suivi de deux-points : gardez le format prévu par le protocole du sujet).</li>
+  <li><b><code>/</code> au début : commande</b>Séparez le premier mot du reste, cherchez le premier mot dans <code>PROCESSORS</code> avec <code>find</code>, comparez à <code>end()</code>. Regardez comment <code>/quit</code> est enregistré pour savoir si la clé contient le <code>/</code>.</li>
+  <li><b>Appeler ou refuser</b>Trouvé : appelez le processeur sur <code>this</code> avec l'opérateur <code>-&gt;*</code>, en lui passant les mêmes arguments que ceux reçus par le processeur de <code>/quit</code> (le client et le reste de la ligne). Pas trouvé : répondez à ce client seulement <code>#error invalid_command</code>.</li>
+ </ol>
+ <h3><code>process_list</code></h3>
+ <ol class="do">
+  <li><b>Déclarer</b>Avec exactement la même signature que le processeur de <code>/quit</code>, même si le reste de la ligne ne lui sert à rien : c'est obligatoire pour entrer dans la table.</li>
+  <li><b>Construire la réponse</b>Partez de <code>#list</code>, puis ajoutez un espace et le pseudo de chaque client qui en a un. Exemple : alice, bob et carol connectés donnent <code>#list alice bob carol</code>.</li>
+  <li><b>Répondre au demandeur seul</b>Envoyez la ligne au client qui a fait la demande, pas à tous.</li>
+  <li><b>Enregistrer</b>Ajoutez la paire <code>/list</code> → <code>process_list</code> dans <code>PROCESSORS</code>.</li>
+ </ol>
+
+ <div class="sim" id="srv">
+  <p class="lbl">Simulateur : vous êtes <b id="srvMe">carol</b>. Tapez une ligne comme si vous l'envoyiez au serveur.</p>
+  <p class="legend" id="srvState"></p>
+  <input class="inp" id="srvIn" value="/private bob salut ça va" aria-label="Ligne envoyée au serveur" spellcheck="false">
+  <div class="exb" id="srvEx"></div>
+  <div class="ctrl"><button class="pri" id="srvGo">Envoyer</button><button id="srvReset">Réinitialiser</button></div>
+  <table id="srvOut"></table>
+ </div>
+
+ <button class="done" data-s="t2-process" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ TP2 ÉTAPE 9 ============ -->
+<section class="step band" id="t2-start" data-t="9 · Client::start">
+<div class="wrap read">
+ <div class="kicker">Partie 2 · serveur · Étape 9</div>
+ <h2><code>Client::start</code> : accueillir un nouveau client</h2>
+ <p class="goal">Un nouveau client est accueilli : son pseudo est lu et vérifié, il reçoit la liste des connectés, les autres sont prévenus, puis le serveur attend ses commandes.</p>
+ <div class="box concept"><h4>Comprendre</h4>
+  <p>La méthode est linéaire, mais asynchrone : on lance la lecture du pseudo, et tout le reste se passe dans le handler, quand la ligne est arrivée.</p>
+  <div class="flow"><span>lire le pseudo</span><i>→</i><span>valide ?</span><i>oui →</i><span>#alias</span><i>→</i><span>#list</span><i>→</i><span>#connected aux autres</span><i>→</i><span>attendre la commande suivante</span></div>
+  <div class="flow"><span>valide ?</span><i>non →</i><span>#error invalid_alias</span><i>→</i><span>fermer la connexion</span></div>
+ </div>
+ <ol class="do">
+  <li><b>Lancer la lecture du pseudo</b><code>asio::async_read_until</code> avec le socket, le tampon <code>m_buffer</code>, le délimiteur <code>'\n'</code>, et une lambda qui capture de quoi garder le client vivant (comme le code fourni).</li>
+  <li><b>Dans la lambda : vérifier l'erreur</b>Si le code d'erreur n'est pas vide, le client est parti : on s'arrête là.</li>
+  <li><b>Extraire la ligne</b>Créez un <code>std::istream</code> sur le tampon et lisez une ligne avec <code>std::getline</code> : cela <em>consomme</em> la ligne dans le tampon. Retirez un éventuel <code>'\r'</code> final (envoyé par certains clients, dont <code>nc</code> selon le système).</li>
+  <li><b>Valider le pseudo</b>
+   <table class="stack"><thead><tr><th>Pseudo reçu</th><th>Valide ?</th><th>Pourquoi</th></tr></thead><tbody>
+    <tr><td><code>alice</code></td><td>oui</td><td>un seul mot, libre</td></tr>
+    <tr><td>vide</td><td>non</td><td>un pseudo vide se confondrait avec les clients pas encore identifiés</td></tr>
+    <tr><td><code>jean dupont</code></td><td>non</td><td>l'espace casserait <code>#list</code> et <code>/private</code></td></tr>
+    <tr><td><code>/list</code> ou <code>#bob</code></td><td>non</td><td>se confondrait avec une commande</td></tr>
+    <tr><td><code>bob</code> (déjà connecté)</td><td>non</td><td><code>find</code> ne renvoie pas un pointeur vide</td></tr>
+   </tbody></table>
+   Écrivez cette vérification dans une méthode à part : <code>/alias</code> en aura besoin aussi (étape 10).</li>
+  <li><b>Pseudo invalide</b>Envoyez <code>#error invalid_alias</code> à ce client, puis fermez sa connexion de la même façon que le processeur de <code>/quit</code>.</li>
+  <li><b>Pseudo valide</b>Dans cet ordre : enregistrez-le dans <code>m_alias</code> ; envoyez <code>#alias pseudo</code> ; appelez <code>process_list</code> pour ce client (il reçoit <code>#list</code>) ; diffusez <code>#connected pseudo</code> à tous les autres avec <code>broadcast</code> ; enfin lancez l'attente de la commande suivante avec la méthode de lecture déjà écrite dans <code>Client</code>.</li>
+ </ol>
+ <div class="box trap"><h4>Erreurs fréquentes</h4><ul>
+  <li>Le client se connecte mais plus rien ne passe ensuite : l'attente de la commande suivante n'a pas été lancée.</li>
+  <li>Le nouveau venu apparaît deux fois dans sa propre liste : il a reçu son propre <code>#connected</code>.</li>
+  <li>Plantage quand un client ferme pendant la saisie du pseudo : le code d'erreur n'est pas testé.</li>
+ </ul></div>
+ <button class="done" data-s="t2-start" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ TP2 ÉTAPE 10 ============ -->
+<section class="step band" id="t2-cmds" data-t="10 · Processeurs serveur">
+<div class="wrap read">
+ <div class="kicker">Partie 2 · serveur · Étape 10</div>
+ <h2>Les processeurs manquants : <code>/private</code> et <code>/alias</code></h2>
+ <p class="goal">Toutes les commandes du protocole fonctionnent. Utilisez le simulateur de l'étape 8 pour vérifier chaque réponse attendue.</p>
+ <h3><code>/private</code></h3>
+ <ol class="do">
+  <li><b>Découper</b>Le reste de la ligne, par exemple <code>bob salut ça va</code> : avant le premier espace, le destinataire ; après, le message entier.</li>
+  <li><b>Vérifier</b>Pas de destinataire ou message vide : <code>#error missing_argument</code> à l'auteur. <code>find</code> renvoie un pointeur vide : <code>#error invalid_recipient</code> à l'auteur.</li>
+  <li><b>Transmettre</b>Au destinataire seulement : <code>#private</code>, le pseudo de l'auteur, puis le message.</li>
+ </ol>
+ <h3><code>/alias</code></h3>
+ <ol class="do">
+  <li><b>Valider</b>Le reste de la ligne est le nouveau pseudo : appliquez la même méthode de validation que dans <code>start</code>. Invalide ou déjà pris : <code>#error invalid_alias</code> à l'auteur.</li>
+  <li><b>Renommer</b>Gardez l'ancien pseudo de côté, enregistrez le nouveau (une méthode de <code>Client</code> pour modifier <code>m_alias</code> peut être nécessaire), envoyez <code>#alias nouveau</code> à l'auteur, puis diffusez <code>#renamed ancien nouveau</code> à tous.</li>
+ </ol>
+ <h3>Enregistrer et tester</h3>
+ <ol class="do">
+  <li><b>Table</b>Ajoutez <code>/private</code> et <code>/alias</code> dans <code>PROCESSORS</code>, avec la même signature que les autres processeurs.</li>
+  <li><b>Tester à plusieurs</b>Lancez deux clients (Qt ou <code>nc</code>) et essayez chaque ligne du protocole, erreurs comprises.</li>
+ </ol>
+ <div class="box check"><h4>Vérifier</h4><ul>
+  <li>Votre client Qt de la partie 1 fonctionne entièrement avec votre serveur.</li>
+  <li><code>/private</code> vers un inconnu, <code>/private</code> sans message, <code>/alias</code> vers un pseudo pris et <code>/grrrr</code> renvoient chacun la bonne erreur.</li>
+ </ul></div>
+ <button class="done" data-s="t2-cmds" aria-pressed="false">Étape terminée</button>
+</div>
+</section>
+
+<!-- ============ TP2 DÉPANNAGE ============ -->
+<section class="step band" id="t2-depannage" data-t="Dépannage">
+<div class="wrap read">
+ <h2>Dépannage : symptôme → cause</h2>
+ <table class="stack"><thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead><tbody>
+  <tr><td>Le serveur ne réagit jamais à ce que le client envoie</td><td>pas de <code>\n</code> en fin de ligne</td><td>Terminer chaque envoi par un retour à la ligne</td></tr>
+  <tr><td>Toutes les commandes serveur s'affichent en brut</td><td>processeurs non enregistrés, ou clé sans <code>#</code></td><td>Compléter <code>PROCESSORS</code>, même forme de clé que <code>#error</code></td></tr>
+  <tr><td>Le dernier pseudo de la liste ne correspond jamais</td><td>retour à la ligne resté collé</td><td><code>trimmed()</code> côté client, retirer <code>'\r'</code> côté serveur</td></tr>
+  <tr><td>Messages privés coupés au premier mot</td><td>découpage à chaque espace</td><td>Couper au premier espace seulement</td></tr>
+  <tr><td>Doublons dans la liste des connectés</td><td><code>#list</code> ajouté sans vider, ou <code>#connected</code> reçu pour soi-même</td><td>Vider avant de remplir ; exclure le nouveau du <code>broadcast</code></td></tr>
+  <tr><td>Plus rien ne passe après la connexion (serveur)</td><td>lecture suivante pas relancée</td><td>Finir <code>start</code> par l'attente de la commande suivante</td></tr>
+  <tr><td>Le serveur s'arrête brutalement</td><td>objet détruit avant l'exécution d'un handler</td><td>Capturer un <code>shared_ptr</code> dans les lambdas</td></tr>
+  <tr><td>« Address already in use »</td><td>port déjà pris</td><td>Arrêter l'ancien serveur ou changer de port</td></tr>
+  <tr><td>Erreur de compilation en remplissant une table de processeurs</td><td>signature différente du modèle</td><td>Reprendre exactement celle de <code>#error</code> / <code>/quit</code></td></tr>
+ </tbody></table>
+</div>
+</section>
+
+<!-- ============ TP2 QUIZ ============ -->
+<section class="step band" id="t2-quiz" data-t="Quiz">
+<div class="wrap read">
+ <h2>Quiz : avez-vous compris ?</h2>
+ <p>Douze questions sur le TP 2. <span class="score" id="score2"></span></p>
+ <div id="qz2"></div>
+ <div class="ctrl"><button id="qreset2">Recommencer le quiz</button></div>
+</div>
+</section>
+</main>
+</div>
+
+<footer class="band"><div class="wrap">Révisions BUT Informatique · Programmation système · Documentation de référence : doc.qt.io (Qt 5), cppreference.com, documentation Asio</div></footer>
+
+<script>
+{
+/* ---- utilitaires ---- */
+const el=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---- progression + navigation ---- */
+const done=store.get('ps-tp1-done')||{};
+const navs=[[el('nav'),[...document.querySelectorAll('.tp1 section.step')]],[el('nav2'),[...document.querySelectorAll('.tp2 section.step')]]];
+function drawNav(){for(const [n,secs] of navs)n.innerHTML=secs.map(s=>'<a href="#'+s.id+'" class="'+(done[s.id]?'ok':'')+'">'+esc(s.dataset.t)+'</a>').join('')}
+drawNav();
+document.querySelectorAll('.done').forEach(b=>{
+ const id=b.dataset.s,first=b.textContent;
+ const upd=()=>{b.setAttribute('aria-pressed',!!done[id]);b.textContent=done[id]?'Terminé':first};
+ upd();b.addEventListener('click',()=>{done[id]=!done[id];store.set('ps-tp1-done',done);upd();drawNav()});
+});
+
+/* ---- onglets TP ---- */
+const t1=el('t1'),t2=el('t2');
+function tab(n,save){document.body.classList.toggle('show2',n===2);t1.setAttribute('aria-selected',n===1);t2.setAttribute('aria-selected',n===2);if(save)store.set('ps-tab',n)}
+t1.addEventListener('click',()=>tab(1,true));t2.addEventListener('click',()=>tab(2,true));
+function fromHash(){const h=location.hash.slice(1);const t=h&&document.getElementById(h);if(t&&t.closest('.tp2')){tab(2);return true}if(t&&t.closest('.tp1')){tab(1);return true}return false}
+if(fromHash()){const t=document.getElementById(location.hash.slice(1));if(t)setTimeout(()=>t.scrollIntoView(),50)}else tab(store.get('ps-tab')===2?2:1);
+window.addEventListener('hashchange',fromHash);
+
+/* ---- TP1 : simulation file d'attente ---- */
+const tree=[['Images/',0],['vacances.jpg',1],['notes.txt',1],['2024/',1],['plage.png',2],['Noel/',2],['sapin.JPEG',3],['logo.png',1]];
+const S=[
+ {cur:-1,q:['Images/'],out:[],t:"Départ : la file contient seulement le dossier choisi par l'utilisateur."},
+ {cur:0,q:['vacances.jpg','2024/','logo.png'],nw:3,out:[],ign:[2],t:"On retire « Images/ ». C'est un dossier : on ajoute son contenu en fin de file. « notes.txt » n'entre pas : le filtre *.png / *.jpg / *.jpeg l'écarte. « 2024/ » entre grâce à QDir::AllDirs."},
+ {cur:1,q:['2024/','logo.png'],out:['vacances.jpg'],ign:[2],t:"On retire « vacances.jpg ». Ce n'est pas un dossier : c'est une image, on émet newItem."},
+ {cur:3,q:['logo.png','plage.png','Noel/'],nw:2,out:['vacances.jpg'],ign:[2],t:"On retire « 2024/ ». Dossier : son contenu passe en fin de file, derrière « logo.png »."},
+ {cur:7,q:['plage.png','Noel/'],out:['vacances.jpg','logo.png'],ign:[2],t:"On retire « logo.png » : image, newItem."},
+ {cur:4,q:['Noel/'],out:['vacances.jpg','logo.png','plage.png'],ign:[2],t:"On retire « plage.png » : image, newItem."},
+ {cur:5,q:['sapin.JPEG'],nw:1,out:['vacances.jpg','logo.png','plage.png'],ign:[2],t:"On retire « Noel/ » : dossier, on ajoute « sapin.JPEG » (gardé seulement si le filtre ignore la casse)."},
+ {cur:6,q:[],out:['vacances.jpg','logo.png','plage.png','sapin.JPEG'],ign:[2],t:"On retire « sapin.JPEG » : image, newItem."},
+ {cur:-1,q:[],out:['vacances.jpg','logo.png','plage.png','sapin.JPEG'],ign:[2],t:"La file est vide : la boucle s'arrête, process est terminé. Remarquez l'ordre : niveau par niveau (parcours en largeur)."}
+];
+const seenAt=[[],[0],[0,1],[0,1,3],[0,1,3,7],[0,1,3,7,4],[0,1,3,7,4,5],[0,1,3,7,4,5,6],[0,1,3,7,4,5,6]];
+let si=0;
+function drawSim(){
+ const s=S[si];
+ el('tree').innerHTML=tree.map((n,i)=>{let c='';if(i===s.cur)c='cur';else if((s.ign||[]).includes(i))c='ign';else if(seenAt[si].includes(i))c='seen';return '<li class="'+c+'" style="padding-left:'+(6+n[1]*20)+'px">'+esc(n[0])+'</li>'}).join('');
+ const nw=s.nw||0;
+ el('q').innerHTML=s.q.length?s.q.map((x,i)=>'<span class="chip'+(x.endsWith('/')?' dir':'')+(i>=s.q.length-nw?' new':'')+'">'+esc(x)+'</span>').join(''):'<span class="chip">vide</span>';
+ el('out').innerHTML=s.out.length?s.out.map(x=>'<span class="chip out">'+esc(x)+'</span>').join(''):'<span class="chip">aucun</span>';
+ el('simtxt').textContent=s.t;
+ el('prev').disabled=si===0;el('next').disabled=si===S.length-1;
+}
+el('next').addEventListener('click',()=>{if(si<S.length-1){si++;drawSim()}});
+el('prev').addEventListener('click',()=>{if(si>0){si--;drawSim()}});
+el('reset').addEventListener('click',()=>{si=0;drawSim()});
+drawSim();
+
+/* ---- TP1 : frise threads ---- */
+const TL={
+ blk:{l1:[['b-ev',0,8,'clic GO'],['b-work',8,65,'process() : parcours de 10 000 fichiers'],['b-gui',73,8,'affichage'],['b-ev',81,6,'redim.'],['b-ev',88,6,'défil.']],l2:[['b-wait',30,51,'redimensionnement puis défilement : en attente']],l2t:"Actions de l'utilisateur",
+  t:"Tout se passe dans le thread principal. Le redimensionnement (30 %) et le défilement (50 %) attendent la fin de process() : la fenêtre est figée pendant les deux tiers du temps, puis tout est traité d'un coup."},
+ asy:{l1:[['b-ev',0,8,'clic GO'],['b-gui',12,9,'addItem'],['b-ev',24,8,'redim.'],['b-gui',36,9,'addItem'],['b-ev',48,8,'défil.'],['b-gui',60,9,'addItem'],['b-gui',73,9,'addItem']],l2:[['b-work',8,70,'process() dans le thread de travail']],
+  t:"process() tourne dans le thread de travail. Le thread principal reste libre : il traite le redimensionnement et le défilement tout de suite, et reçoit les newItem au fil de l'eau (connexions mises en file)."}
+};
+function drawTL(m){
+ const d=TL[m];
+ const bars=a=>a.map(x=>'<div class="'+x[0]+'" style="left:'+x[1]+'%;width:'+x[2]+'%" title="'+esc(x[3])+'">'+esc(x[3])+'</div>').join('');
+ el('l1').innerHTML=bars(d.l1);
+ el('l2t').textContent=d.l2t||'Thread de travail';el('l2').innerHTML=bars(d.l2);
+ el('tlTxt').textContent=d.t;
+ el('mBlk').setAttribute('aria-pressed',m==='blk');el('mAsy').setAttribute('aria-pressed',m==='asy');
+}
+el('mBlk').addEventListener('click',()=>drawTL('blk'));el('mAsy').addEventListener('click',()=>drawTL('asy'));
+drawTL('blk');
+
+/* ---- TP2 : analyseur de ligne (client) ---- */
+const cut=s=>{const p=s.indexOf(' ');return p<0?[s,'']:[s.slice(0,p),s.slice(p+1)]};
+const qs=s=>'« '+s+' »';
+const CMD={
+ '#alias':r=>({sig:'alias',args:[qs(r)],show:'Vous êtes connecté en tant que '+r+'.'}),
+ '#connected':r=>({sig:'user_connected',args:[qs(r)],show:r+' a rejoint la discussion.'}),
+ '#disconnected':r=>({sig:'user_disconnected',args:[qs(r)],show:r+' a quitté la discussion.'}),
+ '#renamed':r=>{const [a,b]=cut(r);return {sig:'user_renamed',args:[qs(a),qs(b)],show:a+" s'appelle désormais "+b+'.'}},
+ '#list':r=>{const l=r.split(' ').filter(Boolean);return {sig:'user_list',args:['['+l.map(qs).join(', ')+']'],show:'Connectés : '+l.join(', ')}},
+ '#private':r=>{const [a,m]=cut(r);return {sig:'user_private',args:[qs(a),qs(m)],show:'[privé] '+a+' : '+m}},
+ '#error':r=>({sig:"signal d'erreur fourni",args:[qs(r)],show:'Erreur : '+r})
+};
+const anaEx=['#alias alice','#list alice bob carol','#connected dave','#renamed bob robert','#private bob salut ça va','#error invalid_recipient','#disconnected carol','alice : bonjour à tous'];
+el('anaEx').innerHTML=anaEx.map(x=>'<button type="button">'+esc(x)+'</button>').join('');
+el('anaEx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el('anaIn').value=b.textContent;ana()});
+function ana(){
+ const line=el('anaIn').value.trim();
+ if(!line){el('anaOut').innerHTML='<tbody><tr><td>Tapez une ligne.</td></tr></tbody>';return}
+ const [first,rest]=cut(line);const f=CMD[first];
+ const rows=[['Ligne lue (après trimmed)',esc(line)],['Premier mot',esc(first)],['Reste',rest?esc(rest):'vide']];
+ if(f){const r=f(rest);rows.push(['Dans PROCESSORS ?','<span class="ok">oui</span> : processeur de '+esc(first)+', appelé avec le reste'],['Signal émis',esc(r.sig)+' ( '+r.args.map(esc).join(', ')+' )'],['ChatWindow affiche',esc(r.show)])}
+ else rows.push(['Dans PROCESSORS ?','<span class="ko">non</span> : ce n\'est pas une commande connue'],['Signal émis','le signal des messages normaux, avec la ligne <em>entière</em>'],['ChatWindow affiche',esc(line)]);
+ el('anaOut').innerHTML='<thead><tr><th>Étape</th><th>Résultat</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</tbody>';
+}
+el('anaIn').addEventListener('input',ana);ana();
+
+/* ---- TP2 : séquence de connexion ---- */
+const base=[['ChatWindow','Chat','demande la connexion au serveur (adresse, port)'],['QTcpSocket','Chat','signal connected : la connexion TCP est établie'],['Chat','ChatWindow','Chat::connected, relayé à l\'étape 1'],['ChatWindow','utilisateur','QInputDialog::getText : « Choisissez votre pseudonyme »']];
+const SEQ={
+ ok:base.concat([['utilisateur','ChatWindow','tape « alice », clique OK'],['Chat','serveur','envoie la ligne « alice », terminée par \\n'],['serveur','Chat','« #alias alice » → processeur → signal alias → message de bienvenue'],['serveur','Chat','« #list alice bob » → processeur → signal user_list → liste de droite remplie'],['serveur','client de bob','« #connected alice » → chez bob, user_connected ajoute alice à sa liste']]),
+ ko:base.concat([['utilisateur','ChatWindow','tape « bob » (déjà pris), clique OK'],['Chat','serveur','envoie la ligne « bob »'],['serveur','Chat','« #error invalid_alias » → processeur de #error → message d\'erreur affiché'],['serveur','Chat','ferme la connexion'],['Chat','ChatWindow','Chat::disconnected → « Déconnecté du serveur », saisie désactivée']])
+};
+let sm='ok',sk=0;
+function drawSeq(){
+ const a=SEQ[sm];
+ el('seqB').innerHTML=a.map((r,i)=>i>sk?'':'<tr class="'+(i===sk?'cur':'')+'"><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('');
+ el('sPrev').disabled=sk===0;el('sNext').disabled=sk===a.length-1;
+ el('sOk').setAttribute('aria-pressed',sm==='ok');el('sKo').setAttribute('aria-pressed',sm==='ko');
+}
+el('sNext').addEventListener('click',()=>{if(sk<SEQ[sm].length-1){sk++;drawSeq()}});
+el('sPrev').addEventListener('click',()=>{if(sk>0){sk--;drawSeq()}});
+el('sReset').addEventListener('click',()=>{sk=0;drawSeq()});
+el('sOk').addEventListener('click',()=>{sm='ok';sk=0;drawSeq()});
+el('sKo').addEventListener('click',()=>{sm='ko';sk=0;drawSeq()});
+drawSeq();
+
+/* ---- TP2 : simulateur serveur ---- */
+let st;
+const resetSrv=()=>{st={users:['alice','bob'],me:'carol',on:true}};
+resetSrv();
+const okAlias=a=>!!a&&!/\s/.test(a)&&!/^[#\/]/.test(a);
+function srv(line){
+ if(!st.on)return {by:'aucun : la connexion est fermée, le serveur ne lit plus rien',rows:[]};
+ line=line.trim();
+ const all=st.users.concat(st.me);
+ if(!line)return {by:'ligne vide : ignorée',rows:[]};
+ if(line[0]!=='/')return {by:'message normal (pas de / au début) → broadcast',rows:[['tous ('+all.join(', ')+')',st.me+' : '+line]]};
+ const [c,rest]=cut(line);
+ if(c==='/list')return {by:'processeur de /list (process_list)',rows:[[st.me,'#list '+all.join(' ')]]};
+ if(c==='/private'){const [d,m]=cut(rest.trim());
+  if(!d||!m.trim())return {by:'processeur de /private',rows:[[st.me,'#error missing_argument']]};
+  if(!all.includes(d))return {by:'processeur de /private : find renvoie un pointeur vide',rows:[[st.me,'#error invalid_recipient']]};
+  return {by:'processeur de /private',rows:[[d,'#private '+st.me+' '+m.trim()]]}}
+ if(c==='/alias'){const n=rest.trim();
+  if(!okAlias(n)||all.includes(n))return {by:'processeur de /alias : pseudo invalide ou déjà pris',rows:[[st.me,'#error invalid_alias']]};
+  const old=st.me;st.me=n;return {by:'processeur de /alias',rows:[[n,'#alias '+n],['tous ('+st.users.concat(n).join(', ')+')','#renamed '+old+' '+n]]}}
+ if(c==='/quit'){st.on=false;return {by:'processeur de /quit (fourni)',rows:[[st.me,'fermeture de la connexion'],['restants ('+st.users.join(', ')+')','#disconnected '+st.me]]}}
+ return {by:'aucun processeur pour '+c+' dans PROCESSORS',rows:[[st.me,'#error invalid_command']]};
+}
+const srvEx=['bonjour à tous','/list','/private bob salut ça va','/private zoe coucou','/private bob','/alias bob','/alias caro','/grrrr','/quit'];
+el('srvEx').innerHTML=srvEx.map(x=>'<button type="button">'+esc(x)+'</button>').join('');
+function drawState(){el('srvMe').textContent=st.me;el('srvState').textContent=st.on?'Connectés : '+st.users.join(', ')+', '+st.me+' (vous)':'Vous êtes déconnecté. Réinitialisez pour recommencer.'}
+function srvRun(){const r=srv(el('srvIn').value);
+ el('srvOut').innerHTML='<thead><tr><th>Destinataire</th><th>Ce que le serveur envoie</th></tr></thead><tbody><tr><td>Aiguillage</td><td>'+esc(r.by)+'</td></tr>'+r.rows.map(x=>'<tr><td>'+esc(x[0])+'</td><td><code>'+esc(x[1])+'</code></td></tr>').join('')+'</tbody>';
+ drawState()}
+el('srvEx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el('srvIn').value=b.textContent;srvRun()});
+el('srvGo').addEventListener('click',srvRun);
+el('srvIn').addEventListener('keydown',e=>{if(e.key==='Enter')srvRun()});
+el('srvReset').addEventListener('click',()=>{resetSrv();el('srvOut').innerHTML='';drawState()});
+drawState();
+
+/* ---- quiz ---- */
+function quiz(Q,box,score,reset){
+ let ans={};
+ function draw(){
+  el(box).innerHTML=Q.map((q,i)=>'<div class="q"><p>'+(i+1)+'. '+esc(q[0])+'</p>'+q[1].map((o,j)=>{let c='';if(i in ans){if(j===q[2])c='good';else if(j===ans[i])c='bad'}return '<button data-q="'+i+'" data-o="'+j+'" class="'+c+'">'+esc(o)+'</button>'}).join('')+((i in ans)?'<div class="ex">'+esc(q[3])+'</div>':'')+'</div>').join('');
+  const n=Object.keys(ans).length,g=Object.entries(ans).filter(([i,o])=>Q[i][2]===o).length;
+  el(score).textContent=n?'Score : '+g+' / '+n:'';
+ }
+ el(box).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.q;if(i in ans)return;ans[i]=+b.dataset.o;draw()});
+ el(reset).addEventListener('click',()=>{ans={};draw()});
+ draw();
+}
+quiz([
+ ["Que renvoie QFileDialog::getExistingDirectory si l'utilisateur clique sur Annuler ?",["Une chaîne vide","Le dossier de départ","Une exception","QDir::homePath()"],0,"On teste donc le résultat avec isEmpty() avant de s'en servir."],
+ ["Pourquoi écrit-on l'adresse de view (&view) dans setCentralWidget ?",["Pour copier le widget","Parce que la méthode attend un pointeur vers un widget","Pour le rendre constant","C'est facultatif"],1,"view est un objet ; la méthode demande un QWidget* : on lui donne l'adresse de l'objet."],
+ ["Dans connect, que désigne &ImageLibrary::go (sans parenthèses) ?",["Le résultat de go","Un appel immédiat à go","La méthode go elle-même, à appeler plus tard","Un signal"],2,"Avec des parenthèses, on appellerait la méthode tout de suite ; sans, on la désigne."],
+ ["À quoi servent setOrganizationName et setApplicationName pour QSettings ?",["À afficher le titre de la fenêtre","À déterminer où les paramètres sont rangés","À chiffrer les paramètres","À rien sous Linux"],1,"Sous Linux : ~/.config/organisation/application.conf."],
+ ["Pourquoi utiliser QDir::AllDirs plutôt que QDir::Dirs ?",["C'est plus rapide","AllDirs inclut les fichiers cachés","Les filtres de noms (*.png…) ne s'appliquent alors pas aux dossiers","Dirs ne fonctionne pas sous Linux"],2,"Avec Dirs, un dossier devrait s'appeler *.png pour être gardé."],
+ ["Que se passe-t-il si on oublie QDir::NoDotAndDotDot ?",["Rien","« . » est remis dans la file sans fin : boucle infinie","Les images sont en double","Le programme ne compile pas"],1,"« . » désigne le dossier courant : il serait revisité encore et encore."],
+ ["Dans le schéma QThread, qui déclenche process ?",["go, directement","Le signal started du thread","Le constructeur du worker","deleteLater"],1,"started → process : process s'exécute alors dans le nouveau thread."],
+ ["Le worker (autre thread) émet newItem vers la fenêtre. Où s'exécute le slot ?",["Dans le thread du worker","Dans le thread principal, via une connexion mise en file","Dans un thread du pool","Nulle part"],1,"Récepteur dans un autre thread : Qt dépose l'appel dans la boucle d'événements du thread principal."],
+ ["Pourquoi QtConcurrent::run ne convient pas à l'étape 7 ?",["Il est trop lent","Il ne gère pas les images","Les threads du pool n'ont pas de boucle d'événements : les signaux du watcher ne seraient jamais traités","Il n'existe pas en Qt 5"],2,"Le worker doit recevoir des signaux : il lui faut la boucle d'un QThread."],
+ ["Une image de 1000 × 500 réduite avec KeepAspectRatio dans 128 × 128 donne :",["128 × 128","128 × 64","64 × 128","256 × 128"],1,"La largeur est le côté limitant : 1000 → 128, donc 500 → 64."],
+ ["Après avoir modifié la miniature d'un item dans setThumbnail, il faut :",["Appeler beginInsertRows","Émettre dataChanged pour cette ligne","Recréer le modèle","Rien, la vue le voit seule"],1,"dataChanged prévient la vue qu'une case doit être redessinée."],
+ ["Pourquoi le worker fabrique des QImage et pas des QPixmap ?",["QImage est plus léger","QPixmap ne doit être utilisé que dans le thread principal","QPixmap ne gère pas le PNG","Par convention seulement"],1,"QImage peut être manipulé dans n'importe quel thread."]
+],'qz','score','qreset');
+quiz([
+ ["Pourquoi Chat relaie-t-il les signaux de son socket au lieu de laisser ChatWindow s'y connecter ?",["C'est obligatoire avec QTcpSocket","ChatWindow ne doit connaître que Chat, pas ce qu'il contient","Pour aller plus vite","Pour chiffrer la connexion"],1,"Chat cache le socket : l'interface ne dépend que de Chat."],
+ ["Quand readyRead est émis, qu'est-ce qui est garanti ?",["Une ligne complète est arrivée","Exactement une ligne est arrivée","Des octets sont arrivés, sans garantie sur les lignes","La connexion va se fermer"],2,"D'où la boucle : tant que canReadLine, lire une ligne."],
+ ["Pourquoi ne pas chercher un processeur avec PROCESSORS[premierMot] ?",["Ce n'est pas du C++ valide","Si la clé n'existe pas, une entrée vide est créée","C'est plus lent que find","Les crochets ne marchent qu'avec des entiers"],1,"find renvoie end() sans rien modifier."],
+ ["Pour appeler, depuis une méthode de Chat, le pointeur sur membre trouvé dans la table, il faut :",["L'appeler directement comme une fonction","Un objet (this) et l'opérateur ->*","Le convertir en lambda","Le rendre statique"],1,"Un pointeur sur membre n'a pas d'objet : on le lui fournit avec this->*."],
+ ["« #private bob salut ça va » : que transmet user_private ?",["« bob » et « salut »","« bob » et « salut ça va »","« salut ça va » seulement","Quatre mots séparés"],1,"On coupe au premier espace seulement : le message garde ses espaces."],
+ ["Le pseudo est envoyé mais le serveur ne réagit jamais. Cause la plus probable ?",["Le pseudo est trop long","La ligne n'est pas terminée par \\n","Le serveur est en Qt 6","getText n'est pas modal"],1,"Le serveur lit jusqu'au retour à la ligne : sans lui, il attend."],
+ ["Quel type de paramètre est le plus adapté au signal user_list ?",["Un QString avec les pseudos séparés par des espaces","Un int","Un QStringList","Un QVariant"],2,"L'interface reçoit une liste prête à l'emploi, sans redécouper."],
+ ["Pourquoi les lambdas Asio capturent-elles un shared_ptr vers le client ?",["Pour aller plus vite","Pour garder le client en vie jusqu'à l'exécution de la lambda","Parce qu'Asio interdit les pointeurs normaux","Pour pouvoir le copier"],1,"Tant qu'une copie du shared_ptr existe, l'objet n'est pas détruit."],
+ ["Que doit renvoyer Server::find si le pseudo n'existe pas ?",["Le premier client","Un pointeur vide (nullptr)","Une exception","Le client sans pseudo"],1,"L'appelant teste si le résultat est vide."],
+ ["Qui doit recevoir « #connected alice » quand alice arrive ?",["Tout le monde","Seulement alice","Tous les autres utilisateurs","Personne"],2,"Sinon alice se retrouve en double dans sa propre liste."],
+ ["À la fin de Client::start, une fois le pseudo validé, il faut encore :",["Fermer la connexion","Lancer l'attente de la commande suivante","Relancer le serveur","Vider m_clients"],1,"Sans cette lecture, le client ne peut plus rien envoyer."],
+ ["Que répond le serveur à « /grrrr » ?",["Rien","#error invalid_command","#error invalid_alias","Il diffuse « /grrrr » à tous"],1,"Commande inconnue : aucun processeur dans la table."]
+],'qz2','score2','qreset2');
+}
+</script>
+</body>
+</html>

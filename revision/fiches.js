@@ -16,7 +16,8 @@ window.REVISION_DOMAINES = {
   gestion:    { label: "Gestion & SI",      couleur: "amber" },
   conception: { label: "Conception objet",  couleur: "green" },
   outils:     { label: "Outils du dev",     couleur: "cyan" },
-  langues:    { label: "Langues",           couleur: "red" }
+  langues:    { label: "Langues",           couleur: "red" },
+  prog:       { label: "Programmation",     couleur: "green" }
 };
 
 window.REVISION_ACTIVITES = {
@@ -32,6 +33,16 @@ window.REVISION_ACTIVITES = {
 
 window.REVISION_FICHES = [
   /* ---------------- Semestre 3 ---------------- */
+  {
+    titre: "Programmation système (C++ / Qt)",
+    href: "revision_prog_systeme_S3.html",
+    nouveau: true,
+    semestres: ["S3"],
+    domaine: "prog",
+    description: "Les deux TP pas à pas, sans code tout fait : galerie de miniatures avec threads (QThread, QtConcurrent), puis messagerie instantanée avec client Qt et serveur Asio. Simulateurs, pièges fréquents et quiz.",
+    notions: ["Qt", "Signaux et slots", "QSettings", "QThread", "QtConcurrent", "Modèle / vue", "QAbstractListModel", "QTcpSocket", "Protocole", "std::map", "Pointeurs sur membre", "Lambdas", "Asio", "shared_ptr"],
+    activites: ["tp", "outils", "quiz"]
+  },
   {
     titre: "Anglais",
     href: "revision_anglais_S3.html",
@@ -85,8 +96,8 @@ window.REVISION_FICHES = [
     href: "revision-sql/index.html",
     semestres: ["S3"],
     domaine: "bdd",
-    description: "Bases du cours et des TP, les 10 pièges classiques, flashcards, quiz, exercices et mémento PDF.",
-    notions: ["SQL", "PL/SQL", "Curseurs", "Procédures", "Fonctions", "Exceptions", "Triggers", "Pièges classiques", "Mémento"],
+    description: "Bases du cours et des TP, QCM blanc PL/SQL (blocs anonymes, exceptions, curseurs), les 10 pièges classiques, flashcards, quiz, exercices et mémento PDF.",
+    notions: ["SQL", "PL/SQL", "Blocs anonymes", "Curseurs", "Procédures", "Fonctions", "Exceptions", "PRAGMA EXCEPTION_INIT", "Triggers", "Pièges classiques", "Mémento"],
     activites: ["cours", "tp", "fiche", "flash", "quiz", "exos"]
   },
   {
@@ -209,7 +220,6 @@ window.REVISION_FICHES = [
   {
     titre: "Git : cas pratiques",
     href: "revision_git_cas.html",
-    nouveau: true,
     semestres: ["S1"],
     domaine: "outils",
     description: "Décris ta situation (commit sur la mauvaise branche, push refusé, conflit, commits perdus…) et la recherche propose les commandes adaptées : plus de 110 cas, classés aussi par commande.",

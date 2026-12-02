@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTRiOGE2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGQ3ZjcyIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDIuOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLEFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iODAwIiBmb250LXNpemU9IjMwIiBmaWxsPSIjZmZmIj5QTDwvdGV4dD48L3N2Zz4=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <header class="topbar">
@@ -34,11 +34,20 @@
     <div>
       <div class="eyebrow">BUT Informatique · Bases de données avancées</div>
       <h1>Réviser SQL <em>&amp;</em> PL/SQL avant l'examen</h1>
-      <p class="lead">Les 7 CM résumés en 17 fiches avec la base du cours (PILOTE, AVION, VOL, AFFECTATION), et les TP corrigés sur la base hôtel (requêtes, contraintes, privilèges, triggers). Puis des flashcards, un quiz et des exercices corrigés pour vérifier ce qui est acquis. Le memento autorisé à l'examen est téléchargeable.</p>
+      <p class="lead">Les 7 CM résumés en fiches avec la base du cours (PILOTE, AVION, VOL, AFFECTATION), et les TP corrigés sur la base hôtel (requêtes, contraintes, privilèges, triggers, blocs PL/SQL, exceptions, curseurs). Puis des flashcards, un quiz et des exercices corrigés pour vérifier ce qui est acquis. Le memento autorisé à l'examen est téléchargeable.</p>
       <div class="hero-actions">
         <a class="btn primary" href="#fiches" id="resumeBtn">Ouvrir les fiches</a>
         <a class="btn signal" href="#quiz-exam" id="examBtn">Lancer un examen blanc</a>
         <a class="btn" href="#memento">Télécharger le memento</a>
+      </div>
+      <div class="panel tp-panel">
+        <div class="eyebrow">QCM n°3 · généralités PL/SQL, exceptions, curseurs (TP06 + TP07)</div>
+        <h2>Préparer le QCM n°3</h2>
+        <div class="mode-grid">
+          <a class="tool-card" href="#fiche-plsql"><span class="n">1 · Cours</span><b>Fiches PL-01 à PL-03</b><span>Bloc, variables, substitution, exceptions prédéfinies ou non, curseurs implicites et explicites.</span></a>
+          <a class="tool-card" href="#fiche-tp06"><span class="n">2 · TP corrigés</span><b>Fiches TP06 et TP07</b><span>Tous les exercices corrigés, avec les tests attendus et les pièges de chaque question.</span></a>
+          <a class="tool-card" href="#quiz-qcm3"><span class="n" id="statQ3">— questions</span><b>QCM blanc n°3</b><span>30 questions tirées sur les 5 thèmes, chronométré 45 min. Le tirage change à chaque essai.</span></a>
+        </div>
       </div>
       <div class="panel tp-panel">
         <div class="eyebrow">TP03 + TP04 · base hôtel</div>
@@ -138,6 +147,16 @@
   </div>
 
   <div id="quizPicker">
+    <div class="eyebrow mode-head">QCM n°3 · généralités PL/SQL, exceptions, curseurs (TP06 + TP07)</div>
+    <div class="mode-grid">
+      <button class="mode-card featured" type="button" data-mode="qcm3">
+        <span class="n">30 questions · 45 min</span>
+        <b>QCM blanc n°3</b>
+        <span class="d">Au moins 5 questions sur chaque thème : PL-01, PL-02, PL-03, TP06 et TP07. Le tirage change à chaque essai.</span>
+        <span class="go">Lancer le chrono →</span>
+      </button>
+    </div>
+
     <div class="eyebrow mode-head">Réviser les TP03 + TP04 · base hôtel</div>
     <div class="mode-grid">
       <button class="mode-card featured" type="button" data-mode="type">
@@ -199,7 +218,7 @@
         <div id="exList"></div>
       </div>
       <aside class="ex-side panel">
-        <h3>Schéma de référence</h3>
+        <h3 id="schemaExTitle">Schéma de référence</h3>
         <div class="schema" id="schemaEx" style="grid-template-columns:1fr 1fr"></div>
         <p style="font-size:13px;color:var(--muted);margin:10px 0 0">Écrivez votre requête, puis comparez avec la correction. Plusieurs méthodes sont souvent acceptées.</p>
       </aside>
@@ -230,9 +249,10 @@
 </main>
 <div class="toast" id="toast" hidden></div>
 
-<script src="js/data-cours.js?v=3"></script>
-<script src="js/data-pratique.js?v=3"></script>
-<script src="js/data-tp.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/data-cours.js?v=4"></script>
+<script src="js/data-pratique.js?v=4"></script>
+<script src="js/data-tp.js?v=4"></script>
+<script src="js/data-qcm3.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

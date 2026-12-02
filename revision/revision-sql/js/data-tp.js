@@ -1,4 +1,4 @@
-/* ============ TP CORRIGÉS : BASE HÔTEL (TP01 à TP04) ============ */
+/* ============ TP CORRIGÉS : BASE HÔTEL (TP01 à TP04 ; TP06-07 dans data-qcm3.js) ============ */
 // Chargé après data-cours.js et data-pratique.js : complète GROUPS, MODULES, CARDS, QUIZ, GAPS, ORDERS.
 
 GROUPS.tp = "TP base hôtel";
@@ -14,7 +14,7 @@ const SCHEMA_TP = [
 ["EMAIL",[["eml_id","PK"],["cli_id","FK"],["eml_adresse",""],["eml_localisation",""]]],
 ["TYPE",[["typ_code","PK"],["typ_lib",""]]],
 ["CHAMBRE",[["chb_id","PK"],["chb_communique","FK"],["agt_id","FK"],["chb_numero",""],["chb_etage",""],["chb_couchage",""]]],
-["AGENT_ENTRETIEN",[["agt_id","PK"],["agt_nom",""],["agt_sx",""],["agt_dnais",""],["agt_dpt",""],["agt_salaire",""]]],
+["AGENT_ENTRETIEN",[["agt_id","PK"],["agt_nom",""],["agt_prenom",""],["agt_sx",""],["agt_dnais",""],["agt_emb",""],["agt_dpt",""],["agt_salaire",""]]],
 ["PLANNING",[["chb_id","PK FK"],["pln_jour","PK"],["cli_id","FK"],["nb_pers",""]]],
 ["FACTURE",[["fac_id","PK"],["pmt_code","FK"],["cli_id, adr_id","FK"],["fac_date",""],["fac_dat_pmt",""],["total",""]]],
 ["LIGNE_FACTURE",[["lif_id","PK"],["fac_id","FK"],["qte",""],["mnt",""],["remise_pourcent",""],["remise_mnt",""],["taux_tva",""]]],

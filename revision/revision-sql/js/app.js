@@ -24,9 +24,9 @@ const KW = ("SELECT FROM WHERE AND OR NOT IN IS NULL LIKE BETWEEN EXISTS ANY ALL
   "PACKAGE BODY TRIGGER BEFORE AFTER INSTEAD OF EACH ROW STATEMENT COMPOUND FOLLOWS REFERENCING NEW OLD IS TYPE RECORD SUBTYPE " +
   "CONSTANT EXECUTE VARIABLE PRINT ACCEPT PROMPT COMMIT ROLLBACK TRANSACTION ISOLATION SERIALIZABLE READ COMMITTED " +
   "GENERATED ALWAYS VIRTUAL NOCYCLE SIBLINGS CURRENT UPDATE ENABLE DISABLE TRIGGERS SCHEMA DATABASE EXPLAIN PLAN STORAGE " +
-  "NUMBER VARCHAR2 CHAR INTEGER DATE BOOLEAN NOT").split(" ");
+  "NUMBER VARCHAR2 CHAR INTEGER DATE BOOLEAN NOT SERVEROUTPUT VERIFY OFF").split(" ");
 const KWSET = new Set(KW);
-const FN = new Set("COUNT SUM AVG MIN MAX NVL NVL2 DECODE SUBSTR LPAD UPPER LENGTH TRUNC ROUND TO_DATE TO_CHAR SYSDATE MONTHS_BETWEEN EXTRACT ROWNUM DBMS_OUTPUT PUT_LINE RAISE_APPLICATION_ERROR SQLCODE SQLERRM NO_DATA_FOUND TOO_MANY_ROWS DUP_VAL_ON_INDEX USER DUAL".split(" "));
+const FN = new Set("COUNT SUM AVG MIN MAX NVL NVL2 DECODE SUBSTR LPAD UPPER LENGTH TRUNC ROUND TO_DATE TO_CHAR SYSDATE MONTHS_BETWEEN EXTRACT ROWNUM DBMS_OUTPUT PUT_LINE RAISE_APPLICATION_ERROR SQLCODE SQLERRM NO_DATA_FOUND TOO_MANY_ROWS DUP_VAL_ON_INDEX ZERO_DIVIDE VALUE_ERROR INVALID_NUMBER INVALID_CURSOR CURSOR_ALREADY_OPEN SQL USER DUAL".split(" "));
 function hl(src) {
   const re = /(--[^\n]*)|('(?:[^']|'')*')|(%(?:TYPE|ROWTYPE|NOTFOUND|FOUND|ROWCOUNT|ISOPEN))|(:(?:NEW|OLD|new|old)\b)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_$#]*)|([\s\S])/g;
   let out = "", m;
@@ -69,7 +69,7 @@ let done = store.get("done", {});
 function setDone(id, v) { done[id] = v; store.set("done", done); renderBoard(); renderToc(); }
 
 /* ---------- navigation ---------- */
-const QUIZ_LINKS = { "quiz-type": "type", "quiz-tp": "tpexam", "quiz-exam": "exam" };
+const QUIZ_LINKS = { "quiz-type": "type", "quiz-tp": "tpexam", "quiz-exam": "exam", "quiz-qcm3": "qcm3" };
 const VIEWS = ["accueil", "fiches", "flashcards", "quiz", "exercices", "memento"];
 function route() {
   let h = (location.hash || "#accueil").slice(1);
@@ -108,6 +108,7 @@ $("#schemaEx").innerHTML = schemaHTML();
 $("#schemaTP").innerHTML = schemaHTML(SCHEMA_TP);
 $("#statCards").textContent = CARDS.length + " cartes";
 $("#statQuiz").textContent = QUIZ.length + " questions";
+$("#statQ3").textContent = QUIZ.filter((q) => QCM3_EXAM.includes(q.m)).length + " questions";
 $("#statExos").textContent = (EXOS.length + GAPS.length + ORDERS.length) + " exercices";
 
 /* ---------- options de module (selects) ---------- */
@@ -260,8 +261,8 @@ const LET = "ABCDEFGH";
 const isMulti = (q) => Array.isArray(q.a);
 const fmtTime = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 function bestLabel() {
-  const b = store.get("bestExam", null), t = store.get("bestExamTP", null);
-  $("#quizBest").textContent = "Examen blanc : " + (b === null ? "—" : b + " / 20") + " · QCM blanc TP : " + (t === null ? "—" : t + " / 30");
+  const b = store.get("bestExam", null), t = store.get("bestExamTP", null), q3 = store.get("bestQCM3", null);
+  $("#quizBest").textContent = "QCM blanc n°3 : " + (q3 === null ? "—" : q3 + " / 30") + " · Examen blanc : " + (b === null ? "—" : b + " / 20") + " · QCM blanc TP : " + (t === null ? "—" : t + " / 30");
 }
 bestLabel();
 function startQuiz(mode) {
@@ -269,10 +270,11 @@ function startQuiz(mode) {
   let pool;
   if (mode === "exam") pool = shuffle(QUIZ).slice(0, 20);
   else if (mode === "tpexam") pool = shuffle(QUIZ.filter((q) => TP_EXAM.includes(q.m))).slice(0, 30);
+  else if (mode === "qcm3") pool = qcm3Pool();
   else if (mode === "type") pool = QUIZ.filter((q) => q.t);
   else { const mod = mode || $("#quizModule").value; pool = shuffle(QUIZ.filter((q) => mod === "all" || q.m === mod)); mode = undefined; }
-  qz = { label: MODE_LABELS[mode] || ("Quiz · " + (modById[$("#quizModule").value] ? modById[$("#quizModule").value].code + " · " + modById[$("#quizModule").value].title : "tous les thèmes")), mode, exam: mode === "exam" || mode === "tpexam", list: pool.map((q) => ({ q, order: q.keep ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)) })), i: 0, score: 0, wrong: [], left: null };
-  if (mode === "tpexam") {
+  qz = { label: MODE_LABELS[mode] || ("Quiz · " + (modById[$("#quizModule").value] ? modById[$("#quizModule").value].code + " · " + modById[$("#quizModule").value].title : "tous les thèmes")), mode, exam: mode === "exam" || mode === "tpexam" || mode === "qcm3", list: pool.map((q) => ({ q, order: q.keep ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)) })), i: 0, score: 0, wrong: [], left: null };
+  if (mode === "tpexam" || mode === "qcm3") {
     qz.left = 45 * 60;
     qTimer = setInterval(() => {
       qz.left--;
@@ -289,21 +291,31 @@ $("#quizQuit").addEventListener("click", () => {
   clearInterval(qTimer); qz = null; renderQ();
   if (location.hash !== "#quiz") location.hash = "quiz"; else window.scrollTo(0, 0);
 });
-const MODE_LABELS = { exam: "Examen blanc · 20 questions", tpexam: "QCM blanc TP03 + TP04 · 30 questions · 45 min", type: "Questions type · 8 questions" };
-function optHTML(txt) { return /SELECT|WHERE|FROM|CONNECT|PRAGMA|RAISE|:new|:old|new\.|GRANT|REVOKE|INSERT INTO|ALTER |CHECK \(/i.test(txt) ? "<code>" + esc(txt) + "</code>" : esc(txt); }
+const MODE_LABELS = { exam: "Examen blanc · 20 questions", tpexam: "QCM blanc TP03 + TP04 · 30 questions · 45 min", type: "Questions type · 8 questions", qcm3: "QCM blanc n°3 · PL/SQL, exceptions, curseurs · 30 questions · 45 min" };
+// QCM n°3 : 30 questions, au moins 5 par thème, le reste au hasard
+function qcm3Pool() {
+  const byMod = QCM3_EXAM.map((m) => shuffle(QUIZ.filter((q) => q.m === m)));
+  const base = byMod.flatMap((l) => l.slice(0, 5));
+  const rest = shuffle(byMod.flatMap((l) => l.slice(5)));
+  return shuffle(base.concat(rest).slice(0, 30));
+}
+const CODE_RX = /SELECT|WHERE|FROM|CONNECT|PRAGMA|RAISE|:new|:old|new\.|GRANT|REVOKE|INSERT INTO|ALTER |CHECK \(|PUT_LINE|FETCH|EXIT WHEN|%ROWCOUNT|%NOTFOUND|%ROWTYPE|ELSIF|ELSEIF|ELIF|:=/i;
+// Toutes les options d'une question en code, ou aucune : la mise en forme ne doit pas trahir la réponse
+function codeOpts(q) { return q.o.filter((o) => CODE_RX.test(o)).length * 2 >= q.o.length; }
+function optHTML(txt, asCode) { return asCode ? "<code>" + esc(txt) + "</code>" : esc(txt); }
 function renderQ() {
   const box = $("#quizBox");
   $("#quizPicker").hidden = !!qz; $("#quizRun").hidden = !qz;
   if (!qz) { box.innerHTML = ""; return; }
   $("#quizModeLabel").textContent = qz.label;
   if (qz.i >= qz.list.length) return renderScore();
-  const { q, order } = qz.list[qz.i], m = modById[q.m], multi = isMulti(q);
+  const { q, order } = qz.list[qz.i], m = modById[q.m], multi = isMulti(q), asCode = codeOpts(q);
   box.innerHTML = '<div class="q-progress"><span>Question ' + (qz.i + 1) + " / " + qz.list.length + "</span><span>" + m.code + " · " + m.title + "</span><span>" +
     (qz.left !== null ? '<span class="q-timer" id="qTimer">' + fmtTime(qz.left) + "</span> · " : "") + "Score " + qz.score + "</span></div>" +
     '<div class="q-bar"><i style="width:' + (100 * qz.i / qz.list.length) + '%"></i></div>' +
     (multi ? '<div class="eyebrow" style="margin-bottom:6px">Plusieurs réponses possibles</div>' : "") +
     '<div class="q-text">' + esc(q.q) + "</div>" + (q.c ? codeBox(q.c) : "") + '<div class="opts">' +
-    order.map((oi, k) => '<button class="opt" type="button" data-o="' + oi + '"><span class="l">' + LET[k] + "</span><span>" + optHTML(q.o[oi]) + "</span></button>").join("") +
+    order.map((oi, k) => '<button class="opt" type="button" data-o="' + oi + '"><span class="l">' + LET[k] + "</span><span>" + optHTML(q.o[oi], asCode) + "</span></button>").join("") +
     "</div>" + (multi ? '<div class="card-ctrl" style="justify-content:flex-end" id="qValidRow"><button class="btn primary" type="button" id="qValid">Valider</button></div>' : "") +
     '<div id="qFeedback"></div>';
   if (multi) {
@@ -331,17 +343,19 @@ function renderScore() {
   const n = qz.list.length, pct = Math.round(100 * qz.score / n), note = Math.round(20 * qz.score / n * 10) / 10;
   if (qz.mode === "exam") { const b = store.get("bestExam", null); if (b === null || qz.score > b) store.set("bestExam", qz.score); }
   if (qz.mode === "tpexam") { const b = store.get("bestExamTP", null); if (b === null || qz.score > b) store.set("bestExamTP", qz.score); }
+  if (qz.mode === "qcm3") { const b = store.get("bestQCM3", null); if (b === null || qz.score > b) store.set("bestQCM3", qz.score); }
   bestLabel();
-  const label = { exam: "Examen blanc", tpexam: "QCM blanc TP03 + TP04", type: "Questions type" }[qz.mode] || "Résultat";
+  const label = { exam: "Examen blanc", tpexam: "QCM blanc TP03 + TP04", type: "Questions type", qcm3: "QCM blanc n°3" }[qz.mode] || "Résultat";
   const msg = pct >= 85 ? "Très solide. Passez aux exercices pour vérifier l'écriture." : pct >= 60 ? "Bonne base. Relisez les fiches des questions ratées." : "Reprenez les fiches concernées puis les flashcards avant de retenter.";
   $("#quizBox").innerHTML = '<div class="panel"><div class="eyebrow">' + label + (qz.timeout ? " · temps écoulé" : "") + '</div><div class="score-big">' + qz.score + "<span style=\"font-size:.4em;color:var(--muted)\"> / " + n + "</span></div>" +
     "<p>Soit <b>" + note + " / 20</b> (" + pct + " %). " + msg + "</p>" +
-    '<div class="card-ctrl" style="justify-content:flex-start"><button class="btn primary" type="button" id="qAgain">Recommencer</button><button class="btn" type="button" id="qExam2">Nouvel examen blanc</button><button class="btn" type="button" id="qTP2">Nouveau QCM blanc TP</button></div>' +
+    '<div class="card-ctrl" style="justify-content:flex-start"><button class="btn primary" type="button" id="qAgain">Recommencer</button><button class="btn" type="button" id="qQ32">Nouveau QCM blanc n°3</button><button class="btn" type="button" id="qExam2">Nouvel examen blanc</button><button class="btn" type="button" id="qTP2">Nouveau QCM blanc TP</button></div>' +
     (qz.wrong.length ? '<h3 style="margin-top:var(--s5)">Questions à revoir</h3><div class="review-list">' + qz.wrong.map((q) =>
       '<div class="review-item"><b>' + esc(q.q) + "</b><br>Réponse : <code>" + esc(goodList(q).map((i) => q.o[i]).join(" + ")) + "</code><br><span style=\"color:var(--muted)\">" + esc(q.e) + '</span> <a href="#fiche-' + q.m + '">Fiche</a></div>').join("") + "</div>" : "") + "</div>";
   const again = qz.mode;
   $("#qAgain").addEventListener("click", () => startQuiz(again));
   $("#qExam2").addEventListener("click", () => startQuiz("exam"));
+  $("#qQ32").addEventListener("click", () => startQuiz("qcm3"));
   $("#qTP2").addEventListener("click", () => startQuiz("tpexam"));
 }
 renderQ();
@@ -356,12 +370,16 @@ $$(".tabs button").forEach((b) => b.addEventListener("click", () => {
 let drafts = store.get("drafts", {});
 const usedMods = MODULES.filter((m) => EXOS.some((x) => x.m === m.id));
 $("#exModule").innerHTML = '<option value="all">Tous les thèmes</option>' + usedMods.map((m) => '<option value="' + m.id + '">' + m.code + " · " + m.title + "</option>").join("");
+const PL_MODS = ["plsql", "exceptions", "curseurs", "sousprog", "triggers", "tp06", "tp07"];
 function renderExos() {
   const mod = $("#exModule").value;
+  const hotel = mod !== "all" && modById[mod] && modById[mod].group === "tp";
+  $("#schemaEx").innerHTML = schemaHTML(hotel ? SCHEMA_TP : SCHEMA);
+  $("#schemaExTitle").textContent = hotel ? "Schéma de la base hôtel" : "Schéma de référence";
   $("#exList").innerHTML = EXOS.map((x, i) => ({ x, i })).filter(({ x }) => mod === "all" || x.m === mod).map(({ x, i }) =>
-    '<div class="ex-item"><h3><span>Exercice ' + (i + 1) + '</span><span class="chip">' + modById[x.m].code + '</span><span class="chip">' + "●".repeat(x.lvl) + "○".repeat(3 - x.lvl) + "</span></h3>" +
+    '<div class="ex-item"><h3><span>Exercice ' + (i + 1) + '</span><span class="chip">' + modById[x.m].code + '</span><span class="chip">' + "●".repeat(x.lvl) + "○".repeat(3 - x.lvl) + "</span>" + (modById[x.m].group === "tp" ? '<span class="chip">base hôtel</span>' : "") + "</h3>" +
     "<p style=\"margin:0 0 10px\">" + esc(x.q) + "</p>" +
-    '<label class="eyebrow" for="ex-' + i + '">Votre réponse</label><textarea id="ex-' + i + '" spellcheck="false" placeholder="SELECT …">' + esc(drafts[i] || "") + "</textarea>" +
+    '<label class="eyebrow" for="ex-' + i + '">Votre réponse</label><textarea id="ex-' + i + '" spellcheck="false" placeholder="' + (PL_MODS.includes(x.m) ? "DECLARE …" : "SELECT …") + '">' + esc(drafts[i] || "") + "</textarea>" +
     '<div class="ex-actions"><button class="btn small primary" type="button" data-sol="' + i + '">Voir la correction</button></div>' +
     '<div class="sol" id="sol-' + i + '" hidden>' + (x.n ? '<div class="tip"><span>' + esc(x.n) + "</span></div>" : "") + x.s.map(([t, c]) => "<h4>" + esc(t) + "</h4>" + codeBox(c)).join("") + "</div></div>").join("");
 }
