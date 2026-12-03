@@ -34,9 +34,18 @@ window.REVISION_ACTIVITES = {
 window.REVISION_FICHES = [
   /* ---------------- Semestre 3 ---------------- */
   {
+    titre: "Algèbre linéaire",
+    href: "revision_algebre_lineaire_S3.html",
+    nouveau: true,
+    semestres: ["S3"],
+    domaine: "maths",
+    description: "Espaces vectoriels, bases, applications linéaires, matrices, transformations géométriques, changement de base et compression d'images : cours, méthodes, exercices corrigés, sujet blanc, visualiseur 2×2 et questions générées à l'infini.",
+    notions: ["ℝⁿ", "Vect", "Base", "Dimension", "Déterminant", "Sarrus", "Coordonnées", "Application linéaire", "Matrice", "Composition", "Rotation", "Symétrie", "Projection", "Pivot de Gauss", "Matrice de passage", "Compression"],
+    activites: ["cours", "fiche", "exos", "sujets", "quiz", "outils"]
+  },
+  {
     titre: "Programmation système (C++ / Qt)",
     href: "revision_prog_systeme_S3.html",
-    nouveau: true,
     semestres: ["S3"],
     domaine: "prog",
     description: "Les deux TP pas à pas, sans code tout fait : galerie de miniatures avec threads (QThread, QtConcurrent), puis messagerie instantanée avec client Qt et serveur Asio. Simulateurs, pièges fréquents et quiz.",

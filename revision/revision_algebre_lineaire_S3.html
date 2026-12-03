@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision — Algèbre linéaire</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/400.css">
+<style>
+:root{
+  --paper:#fbfaf5; --card:#ffffff; --ink:#1b2747; --ink2:#4b5675; --mute:#7a8399;
+  --blue:#2449b8; --blue-soft:#e8edfb; --red:#c4392d; --red-soft:#fbeceb;
+  --green:#1f7a4d; --green-soft:#e6f4ec; --amber:#a8650f; --amber-soft:#fdf3e2;
+  --line:#dde2ee; --grid:rgba(36,73,184,.06);
+  --serif:"Fraunces",Georgia,serif; --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.62 var(--sans);background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+a{color:var(--blue)}
+header{position:sticky;top:0;z-index:20;background:rgba(251,250,245,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top{max-width:1180px;margin:0 auto;padding:14px 20px 0;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.top h1{font:600 1.45rem/1.2 var(--serif);margin:0;letter-spacing:-.01em}
+.top h1 span{color:var(--red)}
+.back{font-size:.88rem;color:var(--ink2);text-decoration:none}
+.back:hover{color:var(--blue)}
+nav{max-width:1180px;margin:0 auto;padding:6px 14px 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{border:0;background:none;font:600 .92rem var(--sans);color:var(--ink2);padding:9px 12px 11px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ink);border-bottom-color:var(--red)}
+main{max-width:1180px;margin:0 auto;padding:26px 20px 80px}
+.page{display:none}
+.page.on{display:block}
+h2{font:600 1.7rem/1.2 var(--serif);margin:0 0 6px;letter-spacing:-.01em}
+h3{font:600 1.25rem/1.3 var(--serif);margin:34px 0 10px;padding-top:6px}
+h4{font-size:1rem;margin:20px 0 6px}
+.lead{color:var(--ink2);margin:0 0 22px;max-width:760px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 28px;box-shadow:0 1px 0 rgba(27,39,71,.04)}
+.layout{display:grid;grid-template-columns:210px 1fr;gap:26px;align-items:start}
+.toc{position:sticky;top:120px;font-size:.9rem}
+.toc a{display:block;color:var(--ink2);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--blue);border-left-color:var(--blue)}
+.toc .btn{margin-top:14px;width:100%}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.toc{display:none}.sheet{padding:18px 16px}}
+.box{border-radius:8px;padding:12px 16px;margin:14px 0;border-left:4px solid}
+.box > b:first-child,.box .lab{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.def{background:var(--blue-soft);border-color:var(--blue)} .def .lab{color:var(--blue)}
+.key{background:var(--red-soft);border-color:var(--red)} .key .lab{color:var(--red)}
+.exm{background:#f4f5f8;border-color:#9aa3b8} .exm .lab{color:var(--ink2)}
+.trap{background:var(--amber-soft);border-color:var(--amber)} .trap .lab{color:var(--amber)}
+.plus{background:#fff;border:1px dashed #9aa3b8;border-left:4px dashed #9aa3b8} .plus .lab{color:var(--mute)}
+.box p{margin:6px 0}
+ul.tight,ol.tight{margin:6px 0;padding-left:22px}
+.btn{font:600 .9rem var(--sans);border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:7px;padding:8px 14px;cursor:pointer}
+.btn:hover{background:var(--blue);border-color:var(--blue)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--blue-soft);color:var(--blue);border-color:var(--blue)}
+.btn.small{padding:5px 10px;font-size:.82rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+/* méthodes */
+.recipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.recipe{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.recipe h3{margin:0 0 8px;font-size:1.12rem}
+.recipe ol{padding-left:20px;margin:6px 0}
+.recipe li{margin:4px 0}
+.phrase{font-style:italic;color:var(--ink2);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:.93rem}
+/* sujet */
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:0}
+details{margin-top:6px}
+summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:.92rem;user-select:none}
+details[open] summary{margin-bottom:6px}
+.corr{background:var(--green-soft);border-left:4px solid var(--green);border-radius:6px;padding:10px 14px}
+.pts{font:400 .85rem var(--mono);color:var(--mute);margin-left:6px}
+/* exercices générés */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+.chip{font:600 .85rem var(--sans);border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--ink2)}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.rand{border-style:dashed}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:16px}
+.ex .tag{display:inline-block;font:600 .74rem var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--blue);background:var(--blue-soft);padding:2px 8px;border-radius:4px}
+.ex .num{font:600 .85rem var(--mono);color:var(--mute);margin-right:8px}
+.ex-stmt{margin:10px 0}
+.ex-input{margin:10px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 12px;margin:6px 0;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--blue)}
+.opt.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt.good{border-color:var(--green);background:var(--green-soft)}
+.opt.bad{border-color:var(--red);background:var(--red-soft)}
+.opt:disabled{cursor:default}
+.nums{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.nums label{display:flex;align-items:center;gap:6px;font-family:var(--mono)}
+input.n{width:64px;font:1rem var(--mono);padding:6px 8px;border:1px solid #b9c0d2;border-radius:6px;text-align:center;background:#fff;color:var(--ink)}
+input.n:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+input.n.good{border-color:var(--green);background:var(--green-soft)}
+input.n.bad{border-color:var(--red);background:var(--red-soft)}
+.mat{display:inline-grid;gap:6px;padding:6px 12px;position:relative;vertical-align:middle}
+.mat::before,.mat::after{content:"";position:absolute;top:0;bottom:0;width:9px;border:2px solid var(--ink)}
+.mat::before{left:0;border-right:0;border-radius:9px 0 0 9px}
+.mat::after{right:0;border-left:0;border-radius:0 9px 9px 0}
+.feedback{font-weight:600;margin:8px 0 0}
+.feedback.good{color:var(--green)} .feedback.bad{color:var(--red)}
+.ex-sol{display:none;margin-top:10px}
+.ex-sol.on{display:block}
+.scorebar{position:sticky;top:98px;z-index:5;background:var(--ink);color:#fff;border-radius:8px;padding:8px 14px;margin:0 0 14px;display:flex;justify-content:space-between;font-weight:600}
+/* visualiseur */
+.visu{display:grid;grid-template-columns:minmax(280px,520px) 1fr;gap:24px;align-items:start}
+@media (max-width:860px){.visu{grid-template-columns:1fr}}
+canvas{width:100%;aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:10px;display:block}
+.matin{display:inline-grid;grid-template-columns:repeat(2,70px);gap:8px;padding:8px 16px;position:relative}
+.matin::before,.matin::after{content:"";position:absolute;top:0;bottom:0;width:10px;border:2px solid var(--ink)}
+.matin::before{left:0;border-right:0;border-radius:10px 0 0 10px}
+.matin::after{right:0;border-left:0;border-radius:0 10px 10px 0}
+.matin input{width:70px}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:.9rem}
+.legend i{width:14px;height:4px;border-radius:2px;display:inline-block}
+/* erreurs */
+table.stats{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0 20px}
+table.stats td,table.stats th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+table.stats th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:80px}
+.bar > i{display:block;height:100%;background:var(--green)}
+.err{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:12px 16px;margin-bottom:12px}
+.err .meta{font-size:.8rem;color:var(--mute);display:flex;justify-content:space-between;gap:10px}
+.empty{color:var(--mute);font-style:italic}
+.sq{display:inline-block;vertical-align:middle;margin:2px 6px}
+.sqsvg{display:block}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:.85rem}
+/* impression : fiche de cours */
+@media print{
+  body{background:#fff;font-size:11pt}
+  header,footer,.toc,.noprint{display:none!important}
+  main{padding:0;max-width:none}
+  .page{display:none!important}
+  #cours{display:block!important}
+  .layout{display:block}
+  .sheet{border:0;box-shadow:none;padding:0}
+  .box,.recipe{break-inside:avoid}
+  h3{break-after:avoid;margin-top:18px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <a class="back" href="index.html">← Révisions</a>
+    <h1>Algèbre linéaire <span>·</span> révision</h1>
+  </div>
+  <nav id="nav">
+    <button data-p="cours" class="on">Cours</button>
+    <button data-p="methodes">Méthodes</button>
+    <button data-p="td">Exercices type TD</button>
+    <button data-p="visu">Visualiser</button>
+    <button data-p="sujet">Sujet blanc corrigé</button>
+    <button data-p="entrainement">Entraînement</button>
+    <button data-p="qcm">QCM de cours</button>
+    <button data-p="erreurs">Erreurs &amp; progression</button>
+  </nav>
+</header>
+
+<main>
+<!-- ======================= COURS ======================= -->
+<section class="page on" id="cours">
+  <h2>Fiche de cours</h2>
+  <p class="lead">Les notions des TD 1 à 4, de la fiche de synthèse et du sujet blanc, avec un exemple pour chaque notion.</p>
+  <div class="layout">
+    <aside class="toc">
+      <a href="#c1">1. Vecteurs de ℝⁿ</a>
+      <a href="#c2">2. Vect et nature géométrique</a>
+      <a href="#c3">3. Bases et dimension</a>
+      <a href="#c4">4. Déterminant</a>
+      <a href="#c5">5. Coordonnées et systèmes</a>
+      <a href="#c6">6. Applications linéaires</a>
+      <a href="#c7">7. Matrices</a>
+      <a href="#c8">8. Transformations géométriques</a>
+      <a href="#c9">9. Changement de base</a>
+      <a href="#c10">10. Compression d'images</a>
+      <button class="btn ghost" onclick="window.print()">Imprimer la fiche</button>
+    </aside>
+    <div class="sheet">
+
+<h3 id="c1" style="margin-top:0">1. Les vecteurs de ℝⁿ</h3>
+<p>$\mathbb R^2$ est l'ensemble des couples $(x,y)$ de réels, appelés vecteurs. Deux opérations :</p>
+<ul class="tight">
+  <li><b>addition</b> : $(x,y)+(x',y')=(x+x',\ y+y')$ ;</li>
+  <li><b>multiplication par un réel</b> : $\alpha\cdot(x,y)=(\alpha x,\ \alpha y)$.</li>
+</ul>
+<p>Une <b>combinaison linéaire</b> mélange les deux : $\alpha\vec u+\beta\vec v$. Même chose dans $\mathbb R^3$ avec des triplets, et dans $\mathbb R^n$ avec des n-uplets (plus dessinables au-delà de $n=3$).</p>
+<div class="box def"><span class="lab">Vision géométrique</span>
+  <p>On dessine toujours un vecteur en partant de l'origine $O$ : le vecteur $(x,y)$ et le point $(x,y)$ se confondent.</p>
+  <ul class="tight">
+    <li>$\alpha\vec u$ : même direction que $\vec u$, longueur multipliée par $|\alpha|$, sens inversé si $\alpha\lt0$.</li>
+    <li>$\{\alpha\vec u,\ \alpha\in\mathbb R\}$ : la <b>droite</b> passant par $O$ dirigée par $\vec u$.</li>
+    <li>$\{\alpha\vec u+\beta\vec v\}$ avec $\vec u,\vec v$ non colinéaires : un <b>plan</b> passant par $O$ (dans $\mathbb R^2$, c'est tout le plan).</li>
+  </ul>
+</div>
+<div class="box exm"><span class="lab">Exemple</span>
+  <p>$2\cdot(1,-1)+3\cdot(0,2)=(2,-2)+(0,6)=(2,4)$.</p>
+</div>
+
+<h3 id="c2">2. Sous-espaces vectoriels, Vect et nature géométrique</h3>
+<div class="box def"><span class="lab">Sous-espace vectoriel (SEV)</span>
+  <p>$F$ est un SEV si $\vec 0\in F$ et si, pour tous $\vec u,\vec v\in F$ et $\lambda\in\mathbb R$, $\lambda\vec u+\vec v\in F$.</p>
+</div>
+<div class="box key"><span class="lab">Vect</span>
+  <p>$\mathrm{Vect}(\vec v_1,\dots,\vec v_p)$ est l'ensemble de toutes les combinaisons linéaires de ces vecteurs. <b>Un Vect est toujours un SEV.</b></p>
+</div>
+<div class="box key"><span class="lab">Nature géométrique d'un Vect</span>
+  <p>On enlève les vecteurs « en trop » (nuls, colinéaires à un autre, combinaison des autres), puis on compte ceux qui restent :</p>
+  <ul class="tight">
+    <li>aucun : le point $\{\vec 0\}$ ;</li>
+    <li>1 vecteur : une <b>droite</b> passant par $O$ ;</li>
+    <li>2 vecteurs non colinéaires : un <b>plan</b> passant par $O$ ;</li>
+    <li>$n$ vecteurs libres dans $\mathbb R^n$ : tout l'espace.</li>
+  </ul>
+  <p>Ex. : $\mathrm{Vect}\big((1,2,3),(2,4,6)\big)$ est une droite, car $(2,4,6)=2(1,2,3)$.<br>
+  Ex. : $\{(x,y,z)\mid x=0,\ y=z\}=\{\alpha(0,1,1)\}$ est la droite dirigée par $(0,1,1)$.</p>
+</div>
+
+<h3 id="c3">3. Bases, coordonnées et dimension</h3>
+<div class="box def"><span class="lab">Base</span>
+  <p>Une base de $\mathbb R^n$ est une famille telle que <b>tout vecteur s'écrit de façon unique</b> comme combinaison linéaire de ses vecteurs. Les coefficients de cette combinaison sont les <b>coordonnées</b> du vecteur dans la base.</p>
+  <p>Autrement dit : une famille <b>libre</b> (aucun vecteur n'est combinaison des autres) et <b>génératrice</b> (elle engendre tout l'espace).</p>
+</div>
+<div class="box exm"><span class="lab">Exemple</span>
+  <p>Base canonique de $\mathbb R^2$ : $\vec i=(1,0)$, $\vec j=(0,1)$. $\vec u=(4,7)=4\vec i+7\vec j$ : coordonnées $(4,7)$.</p>
+  <p>Dans la base $\{(1,2);(1,1)\}$ : $(4,7)=3(1,2)+1(1,1)$, donc les coordonnées deviennent $(3,1)$. Même vecteur, autres coordonnées.</p>
+</div>
+<div class="box key"><span class="lab">Dimension et règle de comptage</span>
+  <p>Une base de $\mathbb R^2$ contient <b>2</b> vecteurs non colinéaires, et une base de $\mathbb R^3$ en contient <b>3</b>, non coplanaires. C'est la <b>dimension</b>.</p>
+  <ul class="tight">
+    <li>Moins de $n$ vecteurs : pas assez pour engendrer $\mathbb R^n$, donc <b>pas une base</b>.</li>
+    <li>Plus de $n$ vecteurs : famille forcément <b>liée</b>, l'écriture n'est pas unique, donc <b>pas une base</b>.</li>
+    <li>Exactement $n$ vecteurs : il suffit de montrer que la famille est <b>libre</b>.</li>
+  </ul>
+</div>
+<div class="box key"><span class="lab">Critères pratiques de liberté</span>
+  <p><b>ℝ² (2 vecteurs)</b> : non colinéaires. Les coordonnées ne sont pas proportionnelles, ou $\det\neq0$.</p>
+  <p><b>ℝ³ (3 vecteurs)</b> : non coplanaires. Aucun n'est combinaison des deux autres, ou $\det\neq0$ (Sarrus).</p>
+</div>
+<div class="box trap"><span class="lab">Familles liées à repérer d'un coup d'œil</span>
+  <ul class="tight">
+    <li>deux vecteurs colinéaires : $(2,-1)$ et $(-4,2)$, ou $(3,3,3)$ et $(1,1,1)$ ;</li>
+    <li>un vecteur est la somme d'autres : $(2,3,5)=(1,1,2)+(1,2,3)$ ;</li>
+    <li>dans $\mathbb R^4$, si une même coordonnée est nulle pour tous les vecteurs, ils ne peuvent pas engendrer $\mathbb R^4$.</li>
+  </ul>
+</div>
+<div class="box exm"><span class="lab">Rédaction type — ℝ²</span>
+  <p>$\{(3,1);(1,2)\}$ : 2 vecteurs, $\dim\mathbb R^2=2$. $\det=3\times2-1\times1=5\neq0$, donc non colinéaires : <b>c'est une base</b>.</p>
+</div>
+<div class="box exm"><span class="lab">Rédaction type — ℝ³</span>
+  <p>$\vec u=(1,0,0)$, $\vec v=(0,1,0)$, $\vec w=(1,1,1)$ : 3 vecteurs et $\dim\mathbb R^3=3$, il suffit de montrer que la famille est libre.</p>
+  <p><i>Coordonnées :</i> $\vec u,\vec v$ non colinéaires. Si $\vec w=a\vec u+b\vec v$, alors $(1,1,1)=(a,b,0)$ : impossible (3e coordonnée).</p>
+  <p><i>Déterminant :</i> $\begin{vmatrix}1&0&1\\0&1&1\\0&0&1\end{vmatrix}=1\neq0$. La famille est libre : <b>c'est une base</b>.</p>
+</div>
+
+<h3 id="c4">4. Le déterminant</h3>
+<p>On range les vecteurs <b>en colonnes</b>.</p>
+<div class="box key"><span class="lab">2 × 2</span>
+  $$\begin{vmatrix}a&c\\b&d\end{vmatrix}=ad-bc$$
+  <p>$|\det|$ est l'aire du parallélogramme construit sur les deux vecteurs. $\det=0$ signifie vecteurs colinéaires (onglet <a href="#" data-go="visu">Visualiser</a>).</p>
+</div>
+<div class="box key"><span class="lab">3 × 3 — règle de Sarrus</span>
+  $$\begin{vmatrix}a&b&c\\d&e&f\\g&h&i\end{vmatrix}=aei+bfg+cdh-ceg-afh-bdi$$
+  <p>On recopie les deux premières colonnes à droite. Les 3 diagonales qui descendent comptent en <b>+</b>, les 3 qui montent en <b>−</b>. Uniquement en 3×3.</p>
+  <p>Ex. : $\begin{vmatrix}1&0&1\\0&1&1\\1&1&0\end{vmatrix}=(0+0+0)-(1+1+0)=-2$.</p>
+  <p>$\det\neq0$ : les vecteurs sont libres, donc ils forment une base. $\det=0$ : famille liée.</p>
+</div>
+
+<h3 id="c5">5. Coordonnées dans une base : les systèmes</h3>
+<p>Pour trouver les coordonnées $(a,b)$ de $\vec x$ dans une base $(\vec u,\vec v)$, on écrit $\vec x=a\vec u+b\vec v$ et on traduit coordonnée par coordonnée.</p>
+<div class="box exm"><span class="lab">Exemple</span>
+  <p>Coordonnées de $(7,4)$ dans $\{(3,1);(1,2)\}$ :</p>
+  $$a(3,1)+b(1,2)=(7,4)\iff\begin{cases}3a+b=7\\ a+2b=4\end{cases}$$
+  <p>La 1re donne $b=7-3a$, puis $a+2(7-3a)=4$, donc $-5a=-10$ : $a=2$, $b=1$. Vérification : $2(3,1)+(1,2)=(7,4)$ ✓</p>
+</div>
+<div class="box key"><span class="lab">Résoudre vite</span>
+  <ul class="tight">
+    <li><b>Substitution</b> : on isole une inconnue dans l'équation la plus simple.</li>
+    <li><b>Système « circulaire »</b> ($a+c$, $a+b$, $b+c$, comme dans le sujet blanc) : on additionne les trois équations pour obtenir $a+b+c$, puis on retranche chacune.</li>
+    <li><b>Toujours vérifier</b> en recalculant la combinaison.</li>
+  </ul>
+</div>
+<p>Sens inverse : si on connaît les coordonnées dans la base, on calcule directement $a\vec u+b\vec v$ (pas de système).</p>
+
+<h3 id="c6">6. Applications linéaires</h3>
+<div class="box def"><span class="lab">Définition</span>
+  <p>$f:E\to F$ est linéaire si :</p>
+  <ol class="tight"><li>$\forall\vec u,\vec v\in E$ : $f(\vec u+\vec v)=f(\vec u)+f(\vec v)$ ;</li><li>$\forall\vec u\in E,\ \forall\lambda\in\mathbb R$ : $f(\lambda\vec u)=\lambda f(\vec u)$.</li></ol>
+</div>
+<div class="box key"><span class="lab">Propriété d'or</span>
+  <p>Si $f$ est linéaire, alors $f(\vec 0_E)=\vec 0_F$. Donc si $f(\vec 0)\neq\vec 0$, <b>f n'est pas linéaire</b>.</p>
+  <p>Mais $f(\vec 0)=\vec 0$ ne prouve rien : $x\mapsto x^2$ vérifie $f(0)=0$ sans être linéaire.</p>
+</div>
+<div class="box exm"><span class="lab">Démonstration type : h(x,y) = (x+3y, 2x−y)</span>
+  <p>Soient $\vec u=(x,y)$, $\vec v=(x',y')$, $\lambda\in\mathbb R$.</p>
+  <p><i>Addition :</i> $h(\vec u+\vec v)=\big((x+x')+3(y+y'),\ 2(x+x')-(y+y')\big)=(x+3y,\ 2x-y)+(x'+3y',\ 2x'-y')=h(\vec u)+h(\vec v)$.</p>
+  <p><i>Produit :</i> $h(\lambda\vec u)=(\lambda x+3\lambda y,\ 2\lambda x-\lambda y)=\lambda(x+3y,\ 2x-y)=\lambda h(\vec u)$.</p>
+  <p>Les deux conditions sont vérifiées : $h$ est linéaire.</p>
+</div>
+<div class="box key"><span class="lab">Reconnaître une application non linéaire</span>
+  <p>$f$ est linéaire quand chaque composante ne contient que des termes du type $a\,x$. Ce qui casse la linéarité :</p>
+  <ul class="tight">
+    <li>une <b>constante</b> : $y-3$, ou une <b>translation</b> $(x+2,\ y-1)$. Test : $f(\vec 0)\neq\vec 0$ ;</li>
+    <li>un <b>carré</b> ou un <b>produit de variables</b> : $x^2$, $xy$. Contre-exemple : $f(2\vec u)\neq2f(\vec u)$ ;</li>
+    <li>$\cos x$, $e^x$ : $\cos0=1$ et $e^0=1$, donc $f(\vec 0)\neq\vec 0$.</li>
+  </ul>
+  <p>Un seul contre-exemple chiffré suffit à prouver qu'elle n'est pas linéaire.</p>
+</div>
+<div class="box exm"><span class="lab">Contre-exemple : g(x,y) = (xy, x−y)</span>
+  <p>Ici $g(0,0)=(0,0)$, le test rapide ne suffit pas. Avec $\vec u=(1,1)$ : $g(2\vec u)=g(2,2)=(4,0)$, alors que $2\,g(\vec u)=2(1,0)=(2,0)$. Donc $g(2\vec u)\neq2\,g(\vec u)$ : pas linéaire.</p>
+</div>
+
+<h3 id="c7">7. Matrice d'une application linéaire</h3>
+<div class="box key"><span class="lab">À retenir</span>
+  <p>Une fois la base fixée, <b>matrice et application linéaire, c'est la même information</b>. L'application est la transformation ; la matrice est le tableau qui la calcule.</p>
+</div>
+<div class="box def"><span class="lab">Construction</span>
+  <p>On calcule les images des vecteurs de la base canonique et on les range <b>en colonnes</b>. Pour $f:\mathbb R^n\to\mathbb R^p$, la matrice a $p$ lignes (arrivée) et $n$ colonnes (départ).</p>
+</div>
+<div class="box exm"><span class="lab">Exemple : f(x,y) = (x+4y, 3x−y)</span>
+  <p>$f(\vec e_1)=f(1,0)=(1,3)$ et $f(\vec e_2)=f(0,1)=(4,-1)$, donc $M=\begin{pmatrix}1&4\\3&-1\end{pmatrix}$ ($f(\vec e_1)$ en 1re colonne, $f(\vec e_2)$ en 2e).</p>
+  <p>Contrôle : la ligne $i$ contient les coefficients de $x,y$ dans la composante $i$. Une variable absente donne un 0 : pour $f(x,y,z)=(0,\ 2x,\ x+z)$, $M=\begin{pmatrix}0&0&0\\2&0&0\\1&0&1\end{pmatrix}$.</p>
+</div>
+<div class="box key"><span class="lab">De la matrice à la formule</span>
+  <p>$\vec u=x\vec e_1+y\vec e_2$, donc par linéarité $f(\vec u)=x\,f(\vec e_1)+y\,f(\vec e_2)$. C'est exactement le produit $M\begin{pmatrix}x\\y\end{pmatrix}$ :</p>
+  $$\begin{pmatrix}1&4\\3&-1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}x+4y\\3x-y\end{pmatrix}$$
+  <p>Connaître les images de la base suffit pour connaître $f$ partout.</p>
+</div>
+<div class="box def"><span class="lab">Produit et composition</span>
+  <p>Produit $(p\times n)\times(n\times q)=(p\times q)$ : coefficient $(i,j)$ = ligne $i$ de la 1re matrice × colonne $j$ de la 2e.</p>
+  <p><b>Matrice de $g\circ f$ = $G\times F$</b> : la dernière fonction appliquée est à gauche. Pour $f\circ f$ : $F\times F=F^2$.</p>
+</div>
+<div class="box trap"><span class="lab">Piège</span>
+  <p>Le produit n'est pas commutatif : en général $FG\neq GF$.</p>
+</div>
+
+<h3 id="c8">8. Transformations géométriques</h3>
+<p>Méthode : on dessine $\vec e_1$, $\vec e_2$ (et $\vec e_3$), on regarde où la transformation les envoie, et on met ces images en colonnes.</p>
+<div class="box key"><span class="lab">Dans le plan ℝ²</span>
+  <ul class="tight">
+    <li>Homothétie de rapport $k$ : $\begin{pmatrix}k&0\\0&k\end{pmatrix}$</li>
+    <li>Symétrie par rapport à l'axe des abscisses, $(x,y)\mapsto(x,-y)$ : $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$</li>
+    <li>Symétrie par rapport à l'axe des ordonnées, $(x,y)\mapsto(-x,y)$ : $\begin{pmatrix}-1&0\\0&1\end{pmatrix}$</li>
+    <li>Projection orthogonale sur l'axe des abscisses, $(x,y)\mapsto(x,0)$ : $\begin{pmatrix}1&0\\0&0\end{pmatrix}$</li>
+    <li>Rotation de centre $O$, d'angle $\theta$ : $\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}$. Pour $\frac\pi2$ : $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ ; pour $\frac\pi3$ : $\begin{pmatrix}\frac12&-\frac{\sqrt3}2\\ \frac{\sqrt3}2&\frac12\end{pmatrix}$.</li>
+  </ul>
+</div>
+<div class="box trap"><span class="lab">Piège</span>
+  <p>Une <b>translation</b> n'est pas linéaire : la translation de vecteur $(1,1)$ envoie $(0,0)$ sur $(1,1)\neq(0,0)$.</p>
+</div>
+<div class="box key"><span class="lab">Dans l'espace ℝ³</span>
+  <ul class="tight">
+    <li>Symétrie orthogonale par rapport à l'axe des $y$ : $(x,y,z)\mapsto(-x,y,-z)$, matrice $\begin{pmatrix}-1&0&0\\0&1&0\\0&0&-1\end{pmatrix}$</li>
+    <li>Rotation d'axe $(Ox)$, d'angle $\frac\pi2$ : $\vec e_1$ fixe, $\vec e_2\to\vec e_3$, $\vec e_3\to-\vec e_2$, matrice $\begin{pmatrix}1&0&0\\0&0&-1\\0&1&0\end{pmatrix}$</li>
+    <li>Projection orthogonale sur le plan $(xOy)$ : $(x,y,z)\mapsto(x,y,0)$, matrice $\begin{pmatrix}1&0&0\\0&1&0\\0&0&0\end{pmatrix}$</li>
+  </ul>
+</div>
+<div class="box exm"><span class="lab">Composition</span>
+  <p>$f$ : rotation d'angle $\frac\pi2$, puis $g$ : homothétie de rapport 2. Matrice de $g\circ f$ : $G\times F=\begin{pmatrix}2&0\\0&2\end{pmatrix}\begin{pmatrix}0&-1\\1&0\end{pmatrix}=\begin{pmatrix}0&-2\\2&0\end{pmatrix}$, soit $(x,y)\mapsto(-2y,\ 2x)$ : on tourne d'un quart de tour et on double les longueurs.</p>
+</div>
+
+<h3 id="c9">9. Changement de base et matrices de passage</h3>
+<div class="box def"><span class="lab">Matrice de passage de B₂ vers B₁</span>
+  <p>$B_1$ : ancienne base (souvent la canonique), $B_2$ : nouvelle base. La <b>matrice de passage de $B_2$ vers $B_1$</b>, notée $P_{B_2,B_1}$, est formée des <b>coordonnées des vecteurs de $B_2$ dans $B_1$, en colonnes</b>. C'est aussi la matrice des coefficients du système de changement de base.</p>
+  <p>Si $\vec v$ a pour coordonnées $(a,b)$ dans $B_1$ et $(x,y)$ dans $B_2$ :</p>
+  $$\begin{pmatrix}a\\b\end{pmatrix}=P_{B_2,B_1}\begin{pmatrix}x\\y\end{pmatrix}\qquad\qquad\begin{pmatrix}x\\y\end{pmatrix}=P_{B_1,B_2}\begin{pmatrix}a\\b\end{pmatrix}\quad\text{avec}\quad P_{B_1,B_2}=(P_{B_2,B_1})^{-1}$$
+  <p>Pour obtenir les <b>nouvelles</b> coordonnées, on passe toujours par l'<b>inverse</b>.</p>
+</div>
+<div class="box trap"><span class="lab">À ne pas confondre</span>
+  <p>$P_{B_2,B_1}$ (vecteurs de $B_2$ en colonnes) transforme les coordonnées dans $B_2$ en coordonnées dans $B_1$. Pour aller dans l'autre sens, on utilise $P_{B_1,B_2}=(P_{B_2,B_1})^{-1}$, formée des vecteurs de $B_1$ écrits dans $B_2$.</p>
+</div>
+<div class="box exm"><span class="lab">Exemple</span>
+  <p>$B_2=\{(1,2);(1,3)\}$, d'où $P_{B_2,B_1}=\begin{pmatrix}1&1\\2&3\end{pmatrix}$. Le système de $\vec v=(2,5)$, c'est-à-dire $x+y=2$ et $2x+3y=5$, s'écrit $P_{B_2,B_1}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}2\\5\end{pmatrix}$. Solution : $(x,y)=(1,1)$.</p>
+</div>
+<div class="box key"><span class="lab">Inverse par le pivot de Gauss</span>
+  <p>On écrit $(P\mid I)$ et on fait des opérations sur les lignes ($L_i\leftarrow L_i-kL_j$, $L_i\leftarrow L_i/k$, échange) jusqu'à obtenir $(I\mid P^{-1})$.</p>
+  $$\left(\begin{array}{cc|cc}1&1&1&0\\2&3&0&1\end{array}\right)\xrightarrow{L_2\leftarrow L_2-2L_1}\left(\begin{array}{cc|cc}1&1&1&0\\0&1&-2&1\end{array}\right)\xrightarrow{L_1\leftarrow L_1-L_2}\left(\begin{array}{cc|cc}1&0&3&-1\\0&1&-2&1\end{array}\right)$$
+  <p>Donc $P^{-1}=\begin{pmatrix}3&-1\\-2&1\end{pmatrix}$, et $P^{-1}\begin{pmatrix}2\\5\end{pmatrix}=\begin{pmatrix}1\\1\end{pmatrix}$ redonne la solution du système. Pour <b>vérifier</b> (ou pour « démontrer que $P^{-1}=\dots$ » comme dans le sujet blanc), on calcule $P\times P^{-1}$ et on doit trouver $I$.</p>
+</div>
+<div class="box key"><span class="lab">Matrice de f dans de nouvelles bases (sujet blanc)</span>
+  <p>$f:E\to F$ de matrice $A$ dans les bases canoniques. $Q=P_{B'_E,B_E}$ : matrice de passage dans l'espace de <b>départ</b> ; $P=P_{B'_F,B_F}$ : matrice de passage dans l'espace d'<b>arrivée</b> (nouveaux vecteurs en colonnes). Alors :</p>
+  $$A'=P^{-1}\,A\,Q$$
+  <p>De droite à gauche : $Q$ remet les coordonnées de départ dans l'ancienne base, $A$ applique $f$, et $P^{-1}$ exprime le résultat dans la nouvelle base d'arrivée. Contrôle : la colonne $j$ de $A'$ contient les coordonnées de $f(\vec v_j)$ dans la nouvelle base d'arrivée.</p>
+</div>
+
+<h3 id="c10">10. Application : compression d'images</h3>
+<p>Un carré de 2×2 pixels en niveaux de gris est un vecteur de $\mathbb R^4$ : (haut-gauche, haut-droite, bas-gauche, bas-droite), chaque valeur dans $[-1;1]$ (−1 noir, 0 gris, 1 blanc).</p>
+<div class="box def"><span class="lab">Compression dans la base canonique</span>
+  <p>On garde seulement la coordonnée la plus grande en valeur absolue, puis on la recopie dans les 4 pixels. On ne garde que 25 % de l'information, et les contrastes sont perdus.</p>
+  <p>Ex. : $\begin{bmatrix}0{,}6&-0{,}2\\0{,}3&0{,}1\end{bmatrix}$ devient $\begin{bmatrix}0{,}6&0{,}6\\0{,}6&0{,}6\end{bmatrix}$.</p>
+</div>
+<div class="box def"><span class="lab">Compression dans la base adaptée aux contrastes</span>
+  <p>$B'=\{(1,1,1,1),\ (1,1,-1,-1),\ (1,-1,1,-1),\ (1,-1,-1,1)\}$ : uni, contraste haut/bas, contraste gauche/droite, contraste en diagonale.</p>
+  <p>$P=P_{B',B}$ : ces 4 vecteurs en colonnes. Avec $Q=\frac14P$, on trouve $Q\times P=I$, donc <b>$Q=P^{-1}=P_{B,B'}$</b> : c'est elle qui donne les coordonnées dans $B'$.</p>
+  <ol class="tight">
+    <li>Coordonnées dans $B'$ : $X'=Q\,X=\frac14P\,X$.</li>
+    <li>On garde la plus grande coordonnée de $X'$ en valeur absolue (les autres passent à 0).</li>
+    <li>Retour dans $B$ : $X=P\,X'$, c'est-à-dire cette coordonnée multipliée par le vecteur de $B'$ correspondant.</li>
+  </ol>
+  <p>Le contraste principal du carré est conservé, d'où une image compressée bien plus fidèle.</p>
+</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= MÉTHODES ======================= -->
+<section class="page" id="methodes">
+  <h2>Méthodes pas à pas</h2>
+  <p class="lead">Les types de questions des TD et du sujet blanc : la démarche, puis la phrase de conclusion à recopier.</p>
+  <div class="recipes">
+    <div class="recipe">
+      <h3>Est-ce une base de ℝⁿ ?</h3>
+      <ol>
+        <li><b>Vérifier</b> que ce sont bien des vecteurs de $\mathbb R^n$ (bon nombre de coordonnées).</li>
+        <li><b>Compter</b> les vecteurs. S'il n'y en a pas exactement $n$ : pas une base.</li>
+        <li>Chercher une <b>combinaison évidente</b> : vecteurs colinéaires, somme de deux autres.</li>
+        <li>Sinon <b>déterminant</b> : $ad-bc$ en 2D, Sarrus en 3D. $\det\neq0$ : base ; $\det=0$ : pas une base.</li>
+      </ol>
+      <p class="phrase">« La famille contient $n$ vecteurs et $\dim\mathbb R^n=n$ ; elle est libre car $\det=\dots\neq0$. C'est donc une base de $\mathbb R^n$. »</p>
+    </div>
+    <div class="recipe">
+      <h3>Coordonnées dans une nouvelle base</h3>
+      <ol>
+        <li>Écrire $\vec x=a\vec u+b\vec v\,(+c\vec w)$.</li>
+        <li>Traduire coordonnée par coordonnée : un système.</li>
+        <li>Résoudre (substitution, ou somme des équations si le système est « circulaire »).</li>
+        <li><b>Vérifier</b> en recalculant la combinaison.</li>
+      </ol>
+      <p>Version matricielle : $X_{B_2}=(P_{B_2,B_1})^{-1}X_{B_1}$. Sens inverse : calcul direct $a\vec u+b\vec v$.</p>
+      <p class="phrase">« Les coordonnées de $\vec x$ dans $B'$ sont $(a,b)$. »</p>
+    </div>
+    <div class="recipe">
+      <h3>Linéaire ou pas ?</h3>
+      <ol>
+        <li>Repérer un terme suspect : constante, translation, $x^2$, $xy$, $\cos$, $e^x$.</li>
+        <li>Tester $f(\vec 0)$. Si $f(\vec 0)\neq\vec 0$, pas linéaire, c'est fini.</li>
+        <li>Si $f(\vec 0)=\vec 0$ malgré tout ($x^2$, $xy$) : contre-exemple $f(2\vec u)\neq2f(\vec u)$ avec $\vec u=(1,1)$ ou $(1,0)$.</li>
+        <li>Si tout est du type $a\,x$ : démonstration en 2 étapes (somme, puis produit).</li>
+      </ol>
+      <p class="phrase">« $f(0,0,0)=(0,0,3)\neq\vec 0$ ; or une application linéaire vérifie $f(\vec 0)=\vec 0$. Donc $f$ n'est pas linéaire. »</p>
+    </div>
+    <div class="recipe">
+      <h3>Matrice d'une application linéaire</h3>
+      <ol>
+        <li>Taille : (dimension d'arrivée) lignes × (dimension de départ) colonnes.</li>
+        <li>Calculer $f(\vec e_1)$, $f(\vec e_2)$… et les mettre <b>en colonnes</b>.</li>
+        <li>Contrôle : la ligne $i$ = coefficients de $x,y,z$ dans la composante $i$ (0 si la variable manque).</li>
+        <li>Si $f$ est donnée par les images de la base, ces images sont directement les colonnes.</li>
+      </ol>
+      <p class="phrase">« $f(\vec e_1)=\dots$, $f(\vec e_2)=\dots$, d'où $M=\dots$ »</p>
+    </div>
+    <div class="recipe">
+      <h3>Matrice d'une transformation géométrique</h3>
+      <ol>
+        <li>Dessiner $\vec e_1=(1,0)$ et $\vec e_2=(0,1)$ (et $\vec e_3$ en 3D).</li>
+        <li>Appliquer la transformation à chacun : symétrie, rotation, projection…</li>
+        <li>Mettre les images en colonnes.</li>
+        <li>Rotation d'angle $\theta$ : $\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}$.</li>
+      </ol>
+      <p class="phrase">« La rotation d'angle $\frac\pi2$ envoie $\vec e_1$ sur $\vec e_2$ et $\vec e_2$ sur $-\vec e_1$, d'où $M=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$. »</p>
+    </div>
+    <div class="recipe">
+      <h3>Composition</h3>
+      <ol>
+        <li>Écrire les matrices de chaque application.</li>
+        <li>$g\circ f$ (on applique $f$ puis $g$) a pour matrice $G\times F$. $p\circ r\circ s$ : $P\times R\times S$.</li>
+        <li>Faire le produit, puis relire la formule ligne par ligne.</li>
+      </ol>
+      <p class="phrase">« Matrice de $f\circ f$ : $F^2=\dots$, donc $f\circ f(x,y,z)=\dots$ »</p>
+    </div>
+    <div class="recipe">
+      <h3>Inverse par pivot de Gauss</h3>
+      <ol>
+        <li>Écrire $(P\mid I)$.</li>
+        <li>Obtenir des 0 sous la diagonale : $L_2\leftarrow L_2-kL_1$…</li>
+        <li>Rendre les pivots égaux à 1 : $L_i\leftarrow L_i/\text{pivot}$.</li>
+        <li>Obtenir des 0 au-dessus des pivots en remontant.</li>
+        <li>À droite, on lit $P^{-1}$. Vérifier que $P\times P^{-1}=I$.</li>
+      </ol>
+    </div>
+    <div class="recipe">
+      <h3>Changement de base (matrices de passage)</h3>
+      <ol>
+        <li>$P_{B_2,B_1}$ : les vecteurs de la nouvelle base $B_2$ en colonnes (écrits dans $B_1$).</li>
+        <li>Coordonnées dans $B_1$ : $X_{B_1}=P_{B_2,B_1}\,X_{B_2}$.</li>
+        <li>Coordonnées dans $B_2$ : $X_{B_2}=P_{B_1,B_2}\,X_{B_1}$, avec $P_{B_1,B_2}=(P_{B_2,B_1})^{-1}$.</li>
+        <li>Matrice de $f$ dans les nouvelles bases : $A'=P^{-1}AQ$ ($Q$ au départ, $P$ à l'arrivée).</li>
+      </ol>
+    </div>
+    <div class="recipe">
+      <h3>Compresser un carré 2×2</h3>
+      <ol>
+        <li>Écrire le carré comme vecteur $X$ : (HG, HD, BG, BD).</li>
+        <li><b>Base canonique</b> : garder la plus grande valeur en valeur absolue et la recopier dans les 4 pixels.</li>
+        <li><b>Base adaptée</b> : $X'=\frac14P\,X$ (4 sommes avec les signes des vecteurs de $B'$, divisées par 4).</li>
+        <li>Garder la plus grande coordonnée de $X'$ en valeur absolue, mettre les autres à 0.</li>
+        <li>Retour : cette coordonnée × le vecteur de $B'$ correspondant.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="box trap" style="margin-top:22px"><span class="lab">Erreurs qui coûtent des points</span>
+    <ul class="tight">
+      <li>Conclure « base » sans avoir compté les vecteurs.</li>
+      <li>Ranger les images $f(\vec e_j)$ en lignes au lieu de colonnes.</li>
+      <li>Écrire $F\times G$ pour $g\circ f$ au lieu de $G\times F$.</li>
+      <li>Utiliser $P$ au lieu de $P^{-1}$ pour obtenir les nouvelles coordonnées.</li>
+      <li>Dire « $f(\vec 0)=\vec 0$, donc linéaire ».</li>
+      <li>Croire qu'une translation est linéaire.</li>
+      <li>Oublier les parenthèses autour des négatifs dans Sarrus.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= TD ======================= -->
+<section class="page" id="td">
+  <h2>Exercices type TD</h2>
+  <p class="lead">Des exercices dans le même genre que ceux des TD, avec d'autres valeurs et d'autres contextes. Chaque exercice a sa correction rédigée : cherche avant de l'ouvrir.</p>
+  <div class="row noprint" style="margin-bottom:16px">
+    <a class="btn ghost small" href="#td1" data-jump>Série 1 — Espaces vectoriels, bases</a>
+    <a class="btn ghost small" href="#td2" data-jump>Série 2 — Applications linéaires, matrices</a>
+    <a class="btn ghost small" href="#td3" data-jump>Série 3 — Changement de base</a>
+    <a class="btn ghost small" href="#td4" data-jump>Série 4 — Compression d'images</a>
+  </div>
+
+  <!-- ================= SÉRIE 1 ================= -->
+  <div class="sheet" id="td1">
+  <h3 style="margin-top:0">Série 1 — Les espaces vectoriels ℝⁿ et leurs bases</h3>
+
+  <div class="q"><b>Exercice 1.</b> Dans le plan muni d'un repère, représenter : a. $(2,-1)$ &nbsp; b. $2\cdot(2,-1)$ &nbsp; c. $(-1)\cdot(2,-1)$ &nbsp; d. $\frac12\cdot(2,-1)$ &nbsp; e. $\{\alpha\cdot(2,-1),\ \alpha\in\mathbb R\}$
+  <details><summary>Correction</summary><div class="corr">
+    <p>a. le point $(2,-1)$ ; b. $(4,-2)$ ; c. $(-2,1)$ ; d. $(1,-\frac12)$. Tous sont <b>alignés avec $O$</b> : multiplier par un réel garde la direction (c. inverse le sens car $-1\lt0$).</p>
+    <p>e. Tous les multiples de $(2,-1)$ : la <b>droite passant par $O$ dirigée par $(2,-1)$</b>, d'équation $y=-\frac x2$. C'est $\mathrm{Vect}\big((2,-1)\big)$.</p>
+    <div class="fig" data-fig="s1e1"></div>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 2.</b> Même question : a. $(2,-1)+(1,2)$ &nbsp; b. $3\cdot(2,-1)-(1,2)$ &nbsp; c. $\frac12\cdot(2,-1)+2\cdot(1,2)$ &nbsp; d. $\{\alpha(2,-1)+\beta(1,2),\ \alpha,\beta\in\mathbb R\}$
+  <details><summary>Correction</summary><div class="corr">
+    <p>a. $(2+1,\ -1+2)=(3,1)$.</p>
+    <p>b. $(6,-3)-(1,2)=(5,-5)$.</p>
+    <p>c. $(1,-\frac12)+(2,4)=(3,\frac72)$.</p>
+    <p>d. $\det=2\times2-1\times(-1)=5\neq0$ : $(2,-1)$ et $(1,2)$ ne sont pas colinéaires. Leurs combinaisons remplissent <b>tout le plan $\mathbb R^2$</b>.</p>
+    <div class="fig" data-fig="s1e2"></div>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 3.</b> Dans $\mathbb R^3$ : a. $(0,0,1)$ &nbsp; b. $(0,1,0)+(0,0,1)$ &nbsp; c. $\{\alpha(0,0,1)\}$ &nbsp; d. $\{\alpha(0,1,0)+\beta(0,0,1)\}$ &nbsp; e. $\{\alpha(1,1,0)\}$
+  <details><summary>Correction</summary><div class="corr">
+    <p>a. Le point $(0,0,1)$, sur l'axe vertical $(Oz)$.</p>
+    <p>b. $(0,1,1)$ : dans le plan $(yOz)$.</p>
+    <p>c. Tous les $(0,0,\alpha)$ : la <b>droite</b> $(Oz)$.</p>
+    <p>d. Tous les $(0,\alpha,\beta)$ : le <b>plan</b> $(yOz)$, d'équation $x=0$.</p>
+    <p>e. Tous les $(\alpha,\alpha,0)$ : une <b>droite</b> du plan $(xOy)$, la diagonale entre l'axe des $x$ et l'axe des $y$.</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 4.</b> On considère les familles $C_1=\{\vec a_1;\vec a_2\}$, $C_2=\{\vec a_1;\vec a_3\}$, $C_3=\{\vec a_1;\vec a_2;\vec a_4\}$ (figure : une case = une unité).
+    <div class="fig" data-fig="s1e4"></div>
+    a) Écrire $\vec w_1,\vec w_2,\vec w_3,\vec w_4$ comme combinaisons des vecteurs de $C_1$. &nbsp; b) Même question avec $C_2$, puis $C_3$, si c'est possible. &nbsp; c) Pourquoi $C_3$ n'est-elle pas une base de $\mathbb R^2$ ?
+  <details><summary>Correction</summary><div class="corr">
+    <p>Lecture : $\vec a_1=(1,1)$, $\vec a_2=(-1,1)$, $\vec a_3=(2,2)$, $\vec a_4=(0,-1)$ ; $\vec w_1=(3,1)$, $\vec w_2=(0,2)$, $\vec w_3=(-2,0)$, $\vec w_4=(1,-3)$.</p>
+    <p><b>a)</b> $x\vec a_1+y\vec a_2=(x-y,\ x+y)$. Pour $(p,q)$ : $x-y=p$ et $x+y=q$, donc $x=\frac{p+q}2$, $y=\frac{q-p}2$.<br>
+      $\vec w_1=2\vec a_1-\vec a_2$ ; $\vec w_2=\vec a_1+\vec a_2$ ; $\vec w_3=-\vec a_1+\vec a_2$ ; $\vec w_4=-\vec a_1-2\vec a_2$.<br>
+      Vérification pour $\vec w_4$ : $-(1,1)-2(-1,1)=(1,-3)$ ✓</p>
+    <p><b>b)</b> Avec $C_2$ : $\vec a_3=2\vec a_1$, les deux vecteurs sont colinéaires. Leurs combinaisons restent sur la droite $y=x$ : <b>impossible</b> pour $\vec w_1,\dots,\vec w_4$, qui ne sont pas sur cette droite.<br>
+      Avec $C_3$ : <b>possible, mais pas de façon unique</b>. On a $\vec a_4=-\frac12\vec a_1-\frac12\vec a_2$, donc $\vec a_1+\vec a_2+2\vec a_4=\vec 0$. Par exemple $\vec w_1=2\vec a_1-\vec a_2+0\,\vec a_4$, mais aussi $\vec w_1=3\vec a_1+0\,\vec a_2+2\vec a_4$ (vérification : $(3,3)+(0,-2)=(3,1)$ ✓).</p>
+    <p><b>c)</b> 3 vecteurs dans $\mathbb R^2$ : la famille est liée, l'écriture n'est pas unique. Une base de $\mathbb R^2$ contient exactement 2 vecteurs non colinéaires.</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 5.</b><br>
+    1. Bases de $\mathbb R^2$ ? a. $\{(3,1)\}$ &nbsp; b. $\{(1,2);(-2,1)\}$ &nbsp; c. $\{(2,-4);(-1,2)\}$ &nbsp; d. $\{(1,0);(1,1);(0,1)\}$<br>
+    2. Bases de $\mathbb R^3$ ? a) $\{(1,1);(2,0);(0,1)\}$ &nbsp; b) $\{(1,0,1);(2,1,0)\}$ &nbsp; c) $\{(1,2,0);(3,6,0);(0,0,1)\}$ &nbsp; d) $\{(1,0,1);(1,1,0);(2,1,1)\}$ &nbsp; e) $\{(1,0,1);(0,2,1);(1,1,0)\}$<br>
+    3. Coordonnées de $(5,0)$ dans la base $\{(1,2);(-2,1)\}$ ? &nbsp; 4. Coordonnées de $(-1,8)$ dans cette même base ?
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> a. Un seul vecteur, $\dim\mathbb R^2=2$ : <b>non</b>. &nbsp; b. $\det=1\times1-(-2)\times2=5\neq0$ : <b>base</b>. &nbsp; c. $(2,-4)=-2(-1,2)$, colinéaires : <b>non</b>. &nbsp; d. 3 vecteurs dans $\mathbb R^2$, liée ($(1,1)=(1,0)+(0,1)$) : <b>non</b>.</p>
+    <p><b>2.</b> a) Vecteurs à 2 coordonnées : ils ne sont pas dans $\mathbb R^3$, <b>non</b>. &nbsp; b) 2 vecteurs, $\dim\mathbb R^3=3$ : <b>non</b>. &nbsp; c) $(3,6,0)=3(1,2,0)$, liée : <b>non</b>. &nbsp; d) $(2,1,1)=(1,0,1)+(1,1,0)$, liée : <b>non</b>.<br>
+      e) 3 vecteurs, Sarrus (vecteurs en colonnes) : $\begin{vmatrix}1&0&1\\0&2&1\\1&1&0\end{vmatrix}=(0+0+0)-(1\cdot2\cdot1+1\cdot1\cdot1+0)=-3\neq0$ : <b>base</b>.</p>
+    <p><b>3.</b> $a(1,2)+b(-2,1)=(5,0)$ donne $\begin{cases}a-2b=5\\2a+b=0\end{cases}$. La 2e donne $b=-2a$, puis $a+4a=5$ : $a=1$, $b=-2$. Coordonnées $(1,-2)$. Vérification : $(1,2)-2(-2,1)=(5,0)$ ✓</p>
+    <p><b>4.</b> $\begin{cases}a-2b=-1\\2a+b=8\end{cases}$. Avec $b=8-2a$ : $a-16+4a=-1$, donc $a=3$, $b=2$. Coordonnées $(3,2)$. Vérification : $3(1,2)+2(-2,1)=(-1,8)$ ✓</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 6 (potions).</b> Dans un jeu, une potion est un vecteur $(x,y,z)$ de doses de trois ingrédients de base : feu $\vec f=(1,0,0)$, glace $\vec g=(0,1,0)$, poison $\vec p=(0,0,1)$. Le marchand vend trois potions toutes faites : $\vec A=(1,1,0)$, $\vec B=(0,1,1)$, $\vec C=(1,1,1)$.<br>
+    1. Que représente $(0,0,0)$ ? &nbsp; 2. Que représente l'ensemble $\{(x,y,z)\mid y=0,\ x=z\}$ ? &nbsp; 3. $\vec A,\vec B,\vec C$ forment-ils une base de $\mathbb R^3$ ? &nbsp; 4. La potion « orage » contient 3 doses de feu, 4 de glace et 2 de poison. Montrer qu'on l'obtient avec 2 potions $\vec A$, 1 potion $\vec B$ et 1 potion $\vec C$, c'est-à-dire que ses coordonnées dans $\{\vec A,\vec B,\vec C\}$ sont $(2,1,1)$.
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> Aucune dose : une fiole vide (le vecteur nul).</p>
+    <p><b>2.</b> $\{(x,0,x)\}=\{x(1,0,1)\}$ : la <b>droite</b> dirigée par $(1,0,1)$. Ce sont les potions avec autant de feu que de poison, et sans glace.</p>
+    <p><b>3.</b> 3 vecteurs, $\dim\mathbb R^3=3$. $\det=\begin{vmatrix}1&0&1\\1&1&1\\0&1&1\end{vmatrix}=(1+0+1)-(0+1+0)=1\neq0$ : <b>base</b>.</p>
+    <p><b>4.</b> $a(1,1,0)+b(0,1,1)+c(1,1,1)=(3,4,2)$, soit $\begin{cases}a+c=3\\a+b+c=4\\b+c=2\end{cases}$</p>
+    <p>L2 − L1 : $b=1$. Puis L3 : $c=1$, et L1 : $a=2$. Coordonnées $(2,1,1)$. Vérification : $2(1,1,0)+(0,1,1)+(1,1,1)=(3,4,2)$ ✓</p>
+  </div></details></div>
+  </div>
+
+  <!-- ================= SÉRIE 2 ================= -->
+  <div class="sheet" id="td2" style="margin-top:22px">
+  <h3 style="margin-top:0">Série 2 — Applications linéaires et matrices</h3>
+
+  <div class="q"><b>Exercice 1.</b> Linéaires ou non ?<br>
+    1. $f(x)=3x$ &nbsp; 2. $g(x)=x+2$ &nbsp; 3. $h(x,y)=(x-y,\ 3x+2y)$ &nbsp; 4. $i(x,y)=(y^2,\ x)$ &nbsp; 5. $j(x,y,z)=(x+z,\ 2y,\ z-1)$<br>
+    6. $k$ : symétrie orthogonale par rapport à l'axe des ordonnées &nbsp; 7. $l$ : translation de vecteur $(2,-1)$ &nbsp; 8. $m$ : homothétie de centre $O$ et de rapport 3
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1. Oui.</b> $f(x+x')=3x+3x'=f(x)+f(x')$ et $f(\lambda x)=3\lambda x=\lambda f(x)$.</p>
+    <p><b>2. Non.</b> $g(0)=2\neq0$.</p>
+    <p><b>3. Oui.</b> $h(\vec u+\vec v)=\big((x+x')-(y+y'),\ 3(x+x')+2(y+y')\big)=(x-y,\ 3x+2y)+(x'-y',\ 3x'+2y')=h(\vec u)+h(\vec v)$, et $h(\lambda\vec u)=(\lambda x-\lambda y,\ 3\lambda x+2\lambda y)=\lambda h(\vec u)$.</p>
+    <p><b>4. Non.</b> Ici $i(0,0)=(0,0)$, il faut un contre-exemple. Avec $\vec u=(0,1)$ : $i(2\vec u)=i(0,2)=(4,0)$ mais $2\,i(\vec u)=2(1,0)=(2,0)$.</p>
+    <p><b>5. Non.</b> $j(0,0,0)=(0,0,-1)\neq\vec 0$.</p>
+    <p><b>6. Oui.</b> $k(x,y)=(-x,y)$ : $k(\vec u+\vec v)=(-x-x',\ y+y')=k(\vec u)+k(\vec v)$ et $k(\lambda\vec u)=(-\lambda x,\lambda y)=\lambda k(\vec u)$.</p>
+    <p><b>7. Non.</b> $l(x,y)=(x+2,\ y-1)$, donc $l(0,0)=(2,-1)\neq\vec 0$.</p>
+    <p><b>8. Oui.</b> $m(x,y)=(3x,3y)$ : chaque composante est du type $a\,x$ ; démonstration comme pour 1.</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 2.</b> Matrices dans les bases canoniques :<br>
+    1. $(x,y)\mapsto(x-4y,\ 2x+5y)$ &nbsp; 2. $(x,y,z)\mapsto(0,\ x+y,\ 2z)$ &nbsp; 3. $(x,y,z)\mapsto 2x-y+z$ &nbsp; 4. $(x,y)\mapsto(y,\ x-y,\ 4x)$
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> $f(\vec e_1)=(1,2)$, $f(\vec e_2)=(-4,5)$ : $\begin{pmatrix}1&-4\\2&5\end{pmatrix}$</p>
+    <p><b>2.</b> $f(\vec e_1)=(0,1,0)$, $f(\vec e_2)=(0,1,0)$, $f(\vec e_3)=(0,0,2)$ : $\begin{pmatrix}0&0&0\\1&1&0\\0&0&2\end{pmatrix}$</p>
+    <p><b>3.</b> $\mathbb R^3\to\mathbb R$ : 1 ligne, 3 colonnes. $\begin{pmatrix}2&-1&1\end{pmatrix}$</p>
+    <p><b>4.</b> $\mathbb R^2\to\mathbb R^3$ : 3 lignes, 2 colonnes. $f(\vec e_1)=(0,1,4)$, $f(\vec e_2)=(1,-1,0)$ : $\begin{pmatrix}0&1\\1&-1\\4&0\end{pmatrix}$</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 3.</b> Matrices des transformations du plan : 1. homothétie de centre $O$ et de rapport $-2$ &nbsp; 2. symétrie orthogonale d'axe des abscisses &nbsp; 3. projection orthogonale sur l'axe des ordonnées &nbsp; 4. rotation de centre $O$ d'angle $-\frac\pi2$ &nbsp; 5. rotation d'angle $\frac\pi6$ &nbsp; 6. rotation d'angle $\pi$
+  <details><summary>Correction</summary><div class="corr">
+    <p>On cherche les images de $\vec e_1=(1,0)$ et $\vec e_2=(0,1)$ (à tester dans l'onglet <a href="#" data-go="visu">Visualiser</a>).</p>
+    <p><b>1.</b> $\vec e_1\to(-2,0)$, $\vec e_2\to(0,-2)$ : $\begin{pmatrix}-2&0\\0&-2\end{pmatrix}$</p>
+    <p><b>2.</b> $\vec e_1\to(1,0)$, $\vec e_2\to(0,-1)$ : $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$</p>
+    <p><b>3.</b> $\vec e_1\to(0,0)$, $\vec e_2\to(0,1)$ : $\begin{pmatrix}0&0\\0&1\end{pmatrix}$</p>
+    <p><b>4.</b> Quart de tour dans le sens des aiguilles d'une montre : $\vec e_1\to(0,-1)$, $\vec e_2\to(1,0)$ : $\begin{pmatrix}0&1\\-1&0\end{pmatrix}$</p>
+    <p><b>5.</b> $\vec e_1\to(\cos\frac\pi6,\sin\frac\pi6)=(\frac{\sqrt3}2,\frac12)$, $\vec e_2\to(-\sin\frac\pi6,\cos\frac\pi6)=(-\frac12,\frac{\sqrt3}2)$ : $\begin{pmatrix}\frac{\sqrt3}2&-\frac12\\ \frac12&\frac{\sqrt3}2\end{pmatrix}$</p>
+    <p><b>6.</b> $\cos\pi=-1$, $\sin\pi=0$ : $\begin{pmatrix}-1&0\\0&-1\end{pmatrix}$, la même matrice que la symétrie de centre $O$.</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 4.</b> $M=\begin{pmatrix}1&-2\\3&0\end{pmatrix}$ est la matrice de $f$ dans la base canonique. 1. Que valent $f(1,0)$ et $f(0,1)$ ? &nbsp; 2. En écrivant $\vec u=(x,y)=x(1,0)+y(0,1)$, donner $f(\vec u)$. &nbsp; 3. Calculer $M\times\begin{pmatrix}x\\y\end{pmatrix}$ et comparer.
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> Les colonnes : $f(1,0)=(1,3)$ et $f(0,1)=(-2,0)$.</p>
+    <p><b>2.</b> Par linéarité, $f(\vec u)=x(1,3)+y(-2,0)=(x-2y,\ 3x)$.</p>
+    <p><b>3.</b> $\begin{pmatrix}1&-2\\3&0\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}x-2y\\3x\end{pmatrix}$ : même résultat.</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 5.</b> $f:\mathbb R^3\to\mathbb R^3$ est linéaire, avec $f(1,0,0)=(1,0,1)$, $f(0,1,0)=(0,2,1)$, $f(0,0,1)=(1,1,0)$. 1. Matrice $F$ de $f$. &nbsp; 2. Formule de $f(x,y,z)$. &nbsp; 3. Formule de $f\circ f(x,y,z)$ par le calcul matriciel.
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> $F=\begin{pmatrix}1&0&1\\0&2&1\\1&1&0\end{pmatrix}$ (images en colonnes).</p>
+    <p><b>2.</b> $f(x,y,z)=x(1,0,1)+y(0,2,1)+z(1,1,0)=(x+z,\ 2y+z,\ x+y)$.</p>
+    <p><b>3.</b> $F^2=\begin{pmatrix}1&0&1\\0&2&1\\1&1&0\end{pmatrix}\begin{pmatrix}1&0&1\\0&2&1\\1&1&0\end{pmatrix}=\begin{pmatrix}2&1&1\\1&5&2\\1&2&2\end{pmatrix}$</p>
+    <p>Ex. : coefficient (2,2) $=0\times0+2\times2+1\times1=5$. Donc $f\circ f(x,y,z)=(2x+y+z,\ x+5y+2z,\ x+2y+2z)$.</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 6.</b> $f$ : rotation de centre $O$ d'angle $\frac\pi2$ ; $g$ : symétrie d'axe des abscisses. 1. Matrices $F$ et $G$. &nbsp; 2. Calculer $G\times F$ et $F\times G$. &nbsp; 3. Quelles transformations obtient-on ? Que remarque-t-on ?
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> $F=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, $G=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$.</p>
+    <p><b>2.</b> $G\times F=\begin{pmatrix}0&-1\\-1&0\end{pmatrix}$ et $F\times G=\begin{pmatrix}0&1\\1&0\end{pmatrix}$.</p>
+    <p><b>3.</b> $G\times F$ est la matrice de $g\circ f$ : $(x,y)\mapsto(-y,-x)$, la symétrie par rapport à la droite $y=-x$. $F\times G$ est la matrice de $f\circ g$ : $(x,y)\mapsto(y,x)$, la symétrie par rapport à la droite $y=x$.<br>
+    Les deux résultats sont différents : <b>l'ordre compte</b>, le produit de matrices n'est pas commutatif.</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 7.</b> Dans $\mathbb R^3$ : a) $s$ symétrie orthogonale par rapport à l'axe des $z$ ; b) $r$ rotation d'axe $(Oz)$ d'angle $\frac\pi2$ ; c) $p$ projection orthogonale sur le plan $(xOz)$. 2. Expression de $p\circ r\circ s(x,y,z)$ par le calcul matriciel.
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>a)</b> L'axe des $z$ ne bouge pas, $x$ et $y$ changent de signe : $S=\begin{pmatrix}-1&0&0\\0&-1&0\\0&0&1\end{pmatrix}$.</p>
+    <p><b>b)</b> $\vec e_3$ fixe, $\vec e_1\to\vec e_2$, $\vec e_2\to-\vec e_1$ : $R=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix}$.</p>
+    <p><b>c)</b> $y$ est mis à 0 : $P=\begin{pmatrix}1&0&0\\0&0&0\\0&0&1\end{pmatrix}$.</p>
+    <p><b>2.</b> Matrice $P\times R\times S$ :</p>
+    $$R\times S=\begin{pmatrix}0&1&0\\-1&0&0\\0&0&1\end{pmatrix}\qquad P\times(R\times S)=\begin{pmatrix}0&1&0\\0&0&0\\0&0&1\end{pmatrix}$$
+    <p>Donc $p\circ r\circ s(x,y,z)=(y,\ 0,\ z)$. Vérification à la main : $s$ donne $(-x,-y,z)$, $r$ donne $(y,-x,z)$, $p$ donne $(y,0,z)$ ✓</p>
+  </div></details></div>
+  </div>
+
+  <!-- ================= SÉRIE 3 ================= -->
+  <div class="sheet" id="td3" style="margin-top:22px">
+  <h3 style="margin-top:0">Série 3 — Changement de base</h3>
+
+  <div class="q"><b>Exercice 1.</b> $B_1$ base canonique de $\mathbb R^2$, $B_2=\{\vec u_1,\vec u_2\}=\{(2,1),(1,1)\}$.<br>
+    1. Justifier que $B_2$ est une base. &nbsp; 2. Coordonnées de $\vec v=(3,1)$ dans $B_2$ ; écriture matricielle du système. &nbsp; 3. Même chose pour $\vec w=(1,4)$.<br>
+    4. Écrire $P_{B_2,B_1}$ et calculer son inverse par le pivot de Gauss. &nbsp; 5. Retrouver les résultats de 2 et 3 avec cet inverse.
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> 2 vecteurs, $\det=2\times1-1\times1=1\neq0$ : base de $\mathbb R^2$.</p>
+    <p><b>2.</b> $x(2,1)+y(1,1)=(3,1)$, soit $\begin{cases}2x+y=3\\x+y=1\end{cases}$. L1 − L2 : $x=2$, puis $y=-1$. Coordonnées $(2,-1)$.<br>
+      Écriture matricielle : $\begin{pmatrix}2&1\\1&1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}3\\1\end{pmatrix}$.</p>
+    <p><b>3.</b> $\begin{cases}2x+y=1\\x+y=4\end{cases}$ : $x=-3$, $y=7$. Coordonnées $(-3,7)$.</p>
+    <p><b>4.</b> $P_{B_2,B_1}=\begin{pmatrix}2&1\\1&1\end{pmatrix}$ (vecteurs de $B_2$ en colonnes). Pivot de Gauss :</p>
+    $$\left(\begin{array}{cc|cc}2&1&1&0\\1&1&0&1\end{array}\right)\xrightarrow{L_1\leftrightarrow L_2}\left(\begin{array}{cc|cc}1&1&0&1\\2&1&1&0\end{array}\right)\xrightarrow{L_2\leftarrow L_2-2L_1}\left(\begin{array}{cc|cc}1&1&0&1\\0&-1&1&-2\end{array}\right)\xrightarrow{L_2\leftarrow -L_2}\left(\begin{array}{cc|cc}1&1&0&1\\0&1&-1&2\end{array}\right)\xrightarrow{L_1\leftarrow L_1-L_2}\left(\begin{array}{cc|cc}1&0&1&-1\\0&1&-1&2\end{array}\right)$$
+    <p>$P_{B_1,B_2}=(P_{B_2,B_1})^{-1}=\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$.</p>
+    <p><b>5.</b> $P_{B_1,B_2}\begin{pmatrix}3\\1\end{pmatrix}=\begin{pmatrix}3-1\\-3+2\end{pmatrix}=\begin{pmatrix}2\\-1\end{pmatrix}$ et $P_{B_1,B_2}\begin{pmatrix}1\\4\end{pmatrix}=\begin{pmatrix}1-4\\-1+8\end{pmatrix}=\begin{pmatrix}-3\\7\end{pmatrix}$ ✓</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 2.</b> $B_1$ canonique, $B_2=\{(2,1),(4,3)\}$. 1. Déterminer $P_{B_2,B_1}$ et $P_{B_1,B_2}$. &nbsp; 2. Coordonnées de $\vec u=(2,2)$ dans $B_2$. &nbsp; 3. Même chose pour $\vec v=(0,1)$. &nbsp; 4. $\vec w$ a pour coordonnées $(1,-1)$ dans $B_2$ : coordonnées dans $B_1$ ?
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> $P_{B_2,B_1}=\begin{pmatrix}2&4\\1&3\end{pmatrix}$. Son inverse par Gauss :</p>
+    $$\left(\begin{array}{cc|cc}2&4&1&0\\1&3&0&1\end{array}\right)\xrightarrow{L_1\leftarrow L_1/2}\left(\begin{array}{cc|cc}1&2&\frac12&0\\1&3&0&1\end{array}\right)\xrightarrow{L_2\leftarrow L_2-L_1}\left(\begin{array}{cc|cc}1&2&\frac12&0\\0&1&-\frac12&1\end{array}\right)\xrightarrow{L_1\leftarrow L_1-2L_2}\left(\begin{array}{cc|cc}1&0&\frac32&-2\\0&1&-\frac12&1\end{array}\right)$$
+    <p>$P_{B_1,B_2}=\begin{pmatrix}\frac32&-2\\-\frac12&1\end{pmatrix}$.</p>
+    <p><b>2.</b> $P_{B_1,B_2}\begin{pmatrix}2\\2\end{pmatrix}=\begin{pmatrix}3-4\\-1+2\end{pmatrix}=\begin{pmatrix}-1\\1\end{pmatrix}$. Vérification : $-(2,1)+(4,3)=(2,2)$ ✓</p>
+    <p><b>3.</b> $P_{B_1,B_2}\begin{pmatrix}0\\1\end{pmatrix}=\begin{pmatrix}-2\\1\end{pmatrix}$. Vérification : $-2(2,1)+(4,3)=(0,1)$ ✓</p>
+    <p><b>4.</b> Sens inverse, avec $P_{B_2,B_1}$ : $\begin{pmatrix}2&4\\1&3\end{pmatrix}\begin{pmatrix}1\\-1\end{pmatrix}=\begin{pmatrix}-2\\-2\end{pmatrix}$. Donc $\vec w=(-2,-2)$ dans $B_1$.</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 3 (potions, suite).</b> On reprend $\vec A=(1,1,0)$, $\vec B=(0,1,1)$, $\vec C=(1,1,1)$ et $B=\{\vec A,\vec B,\vec C\}$ ; $B_c$ est la base canonique (feu, glace, poison). 1. Écrire $P_{B,B_c}$. &nbsp; 2. Calculer $P_{B_c,B}$. &nbsp; 3. Retrouver les coordonnées de la potion orage $(3,4,2)$ dans $B$, puis celles de $(2,2,1)$.
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> Vecteurs de $B$ en colonnes : $P_{B,B_c}=\begin{pmatrix}1&0&1\\1&1&1\\0&1&1\end{pmatrix}$.</p>
+    <p><b>2.</b> $P_{B_c,B}=(P_{B,B_c})^{-1}$, par Gauss :</p>
+    $$\left(\begin{array}{ccc|ccc}1&0&1&1&0&0\\1&1&1&0&1&0\\0&1&1&0&0&1\end{array}\right)\xrightarrow{L_2\leftarrow L_2-L_1}\left(\begin{array}{ccc|ccc}1&0&1&1&0&0\\0&1&0&-1&1&0\\0&1&1&0&0&1\end{array}\right)\xrightarrow{L_3\leftarrow L_3-L_2}\left(\begin{array}{ccc|ccc}1&0&1&1&0&0\\0&1&0&-1&1&0\\0&0&1&1&-1&1\end{array}\right)\xrightarrow{L_1\leftarrow L_1-L_3}\left(\begin{array}{ccc|ccc}1&0&0&0&1&-1\\0&1&0&-1&1&0\\0&0&1&1&-1&1\end{array}\right)$$
+    <p>$P_{B_c,B}=\begin{pmatrix}0&1&-1\\-1&1&0\\1&-1&1\end{pmatrix}$.</p>
+    <p><b>3.</b> $P_{B_c,B}\begin{pmatrix}3\\4\\2\end{pmatrix}=\begin{pmatrix}4-2\\-3+4\\3-4+2\end{pmatrix}=\begin{pmatrix}2\\1\\1\end{pmatrix}$ : on retrouve la série 1.<br>
+      $P_{B_c,B}\begin{pmatrix}2\\2\\1\end{pmatrix}=\begin{pmatrix}2-1\\-2+2\\2-2+1\end{pmatrix}=\begin{pmatrix}1\\0\\1\end{pmatrix}$ : une potion $\vec A$ et une potion $\vec C$. Vérification : $(1,1,0)+(1,1,1)=(2,2,1)$ ✓</p>
+  </div></details></div>
+  </div>
+
+  <!-- ================= SÉRIE 4 ================= -->
+  <div class="sheet" id="td4" style="margin-top:22px">
+  <h3 style="margin-top:0">Série 4 — Compression d'images</h3>
+  <p>Carré 2×2 → vecteur (haut-gauche, haut-droite, bas-gauche, bas-droite) ; −1 noir, 0 gris, 1 blanc. Base adaptée : $B'=\{(1,1,1,1),(1,1,-1,-1),(1,-1,1,-1),(1,-1,-1,1)\}$.</p>
+
+  <div class="q"><b>Exercice 1.</b> Compresser dans la base canonique (avec duplication) $\begin{bmatrix}-0{,}6&0{,}3\\0{,}8&-0{,}2\end{bmatrix}$, puis $\begin{bmatrix}0{,}4&-0{,}7\\0{,}2&0{,}6\end{bmatrix}$.
+  <details><summary>Correction</summary><div class="corr">
+    <p>1er carré : la plus grande valeur absolue est $0{,}8$. Résultat $\begin{bmatrix}0{,}8&0{,}8\\0{,}8&0{,}8\end{bmatrix}$ <span class="sq" data-v="-0.6,0.3,0.8,-0.2"></span> → <span class="sq" data-v="0.8,0.8,0.8,0.8"></span></p>
+    <p>2e carré : la plus grande valeur absolue est $|-0{,}7|$. Résultat $\begin{bmatrix}-0{,}7&-0{,}7\\-0{,}7&-0{,}7\end{bmatrix}$ <span class="sq" data-v="0.4,-0.7,0.2,0.6"></span> → <span class="sq" data-v="-0.7,-0.7,-0.7,-0.7"></span></p>
+    <p>Le 2e carré avait des pixels clairs (0,4 et 0,6) : il devient entièrement sombre. Cette méthode ignore les contrastes.</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 2.</b> 1. Donner $P=P_{B',B}$. &nbsp; 2. On pose $Q=\frac14P$. Calculer $Q\times P$ : que vaut $Q$ ? &nbsp; 3. Coordonnées dans $B'$ de $X=(\frac12,\frac14,-\frac14,-\frac12)$. &nbsp; 4. On ne garde que la plus grande coordonnée (en valeur absolue) : vecteur compressé dans $B'$, puis dans $B$ ?
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> Vecteurs de $B'$ en colonnes : $P=\begin{pmatrix}1&1&1&1\\1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{pmatrix}$.</p>
+    <p><b>2.</b> $P\times P=4I$ (une ligne fois elle-même donne $4$, deux lignes différentes donnent 0). Donc $Q\times P=I$ : $Q=P^{-1}=P_{B,B'}$, la matrice qui donne les coordonnées dans $B'$.</p>
+    <p><b>3.</b> $X'=Q\,X$ :</p>
+    <ul class="tight">
+      <li>1re : $\frac14(\frac12+\frac14-\frac14-\frac12)=0$</li>
+      <li>2e : $\frac14(\frac12+\frac14+\frac14+\frac12)=\frac14\times\frac32=\frac38$</li>
+      <li>3e : $\frac14(\frac12-\frac14-\frac14+\frac12)=\frac14\times\frac12=\frac18$</li>
+      <li>4e : $\frac14(\frac12-\frac14+\frac14-\frac12)=0$</li>
+    </ul>
+    <p>$X'=(0,\ \frac38,\ \frac18,\ 0)$.</p>
+    <p><b>4.</b> La plus grande est $\frac38$ (contraste haut/bas) : $(0,\frac38,0,0)$ dans $B'$. Dans $B$ : $\frac38(1,1,-1,-1)=(\frac38,\frac38,-\frac38,-\frac38)$. <span class="sq" data-v="0.5,0.25,-0.25,-0.5"></span> → <span class="sq" data-v="0.375,0.375,-0.375,-0.375"></span> Clair en haut, sombre en bas : le contraste est gardé.</p>
+  </div></details></div>
+
+  <div class="q"><b>Exercice 3.</b> Carré $\begin{bmatrix}\frac34&-\frac14\\-\frac12&\frac12\end{bmatrix}$ <span class="sq" data-v="0.75,-0.25,-0.5,0.5"></span>. 1. Quel vecteur de $B'$ devrait dominer ? &nbsp; 2. Vérifier par le calcul. &nbsp; 3. Vecteur compressé dans $B'$ puis dans $B$ ?
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> Haut-gauche et bas-droite sont clairs, les deux autres sombres : on s'attend au contraste en <b>diagonale</b>, $(1,-1,-1,1)$.</p>
+    <p><b>2.</b> $X'=\frac14P\,X$ :</p>
+    <ul class="tight">
+      <li>1re : $\frac14(\frac34-\frac14-\frac12+\frac12)=\frac18$</li>
+      <li>2e : $\frac14(\frac34-\frac14+\frac12-\frac12)=\frac18$</li>
+      <li>3e : $\frac14(\frac34+\frac14-\frac12-\frac12)=0$</li>
+      <li>4e : $\frac14(\frac34+\frac14+\frac12+\frac12)=\frac14\times2=\frac12$</li>
+    </ul>
+    <p>C'est bien la 4e qui domine.</p>
+    <p><b>3.</b> $(0,0,0,\frac12)$ dans $B'$, puis $\frac12(1,-1,-1,1)=(\frac12,-\frac12,-\frac12,\frac12)$ dans $B$. <span class="sq" data-v="0.5,-0.5,-0.5,0.5"></span></p>
+  </div></details></div>
+  </div>
+</section>
+
+<!-- ======================= VISUALISER ======================= -->
+<section class="page" id="visu">
+  <h2>Visualiser une matrice 2×2</h2>
+  <p class="lead">Les colonnes de la matrice sont les images de $\vec e_1$ et $\vec e_2$ (ou deux vecteurs $\vec u$, $\vec v$ dont on teste si ce sont une base). Le carré unité gris est envoyé sur le parallélogramme coloré : son aire est $|\det|$.</p>
+  <div class="visu">
+    <canvas id="cv" width="520" height="520"></canvas>
+    <div>
+      <div class="row" style="align-items:center;gap:16px">
+        <span style="font-family:var(--mono)">A =</span>
+        <div class="matin">
+          <input class="n" id="ma" type="number" step="any" value="2">
+          <input class="n" id="mb" type="number" step="any" value="1">
+          <input class="n" id="mc" type="number" step="any" value="1">
+          <input class="n" id="md" type="number" step="any" value="2">
+        </div>
+      </div>
+      <div class="legend" style="margin:12px 0">
+        <span><i style="background:var(--red)"></i>1re colonne = f(e₁)</span>
+        <span><i style="background:var(--blue)"></i>2e colonne = f(e₂)</span>
+      </div>
+      <div class="row" style="margin-bottom:14px">
+        <button class="btn ghost small" data-pre="1,0,0,1">Identité</button>
+        <button class="btn ghost small" data-pre="4,0,0,4">Homothétie ×4</button>
+        <button class="btn ghost small" data-pre="1,0,0,-1">Symétrie axe abscisses</button>
+        <button class="btn ghost small" data-pre="-1,0,0,1">Symétrie axe ordonnées</button>
+        <button class="btn ghost small" data-pre="1,0,0,0">Projection axe abscisses</button>
+        <button class="btn ghost small" data-pre="0,-1,1,0">Rotation π/2</button>
+        <button class="btn ghost small" data-pre="0.5,-0.866,0.866,0.5">Rotation π/3</button>
+        <button class="btn ghost small" data-pre="1,4,3,-1">Exemple du cours</button>
+        <button class="btn ghost small" data-pre="2,-4,-1,2">Colinéaires</button>
+      </div>
+      <div id="vout" class="box exm"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= SUJET BLANC ======================= -->
+<section class="page" id="sujet">
+  <h2>Sujet blanc corrigé</h2>
+  <p class="lead">Cherche chaque question avant d'ouvrir la correction. Pour retravailler les mêmes méthodes avec d'autres valeurs : <a href="#" data-go="entrainement">Entraînement → Sujet type DS</a>.</p>
+
+  <div class="sheet">
+  <h3 style="margin-top:0">Exercice 1 : Familles, coordonnées et sous-espaces <span class="pts">10 pts</span></h3>
+  <h4>Partie A — Reconnaissance de bases</h4>
+  <p>Pour chaque famille, indiquez si elle constitue une base de l'espace correspondant. Justifiez (dimension, colinéarité, système ou déterminant).</p>
+
+  <div class="q"><b>Dans ℝ².</b><br>1. $\mathcal F_1=\{(1,2)\}$<br>2. $\mathcal F_2=\{(1,3),(2,6)\}$<br>3. $\mathcal F_3=\{(1,-1),(2,1)\}$<br>4. $\mathcal F_4=\{(1,0),(0,1),(1,1)\}$
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> Un seul vecteur alors que $\dim\mathbb R^2=2$ : la famille n'est pas génératrice (elle engendre une droite). <b>Pas une base.</b></p>
+    <p><b>2.</b> $(2,6)=2(1,3)$ : vecteurs colinéaires ($\det=1\times6-2\times3=0$). Famille liée. <b>Pas une base.</b></p>
+    <p><b>3.</b> 2 vecteurs, $\dim\mathbb R^2=2$. $\det=\begin{vmatrix}1&2\\-1&1\end{vmatrix}=1\times1-2\times(-1)=3\neq0$ : non colinéaires, famille libre. <b>Base.</b></p>
+    <p><b>4.</b> 3 vecteurs dans un espace de dimension 2 : famille forcément liée (d'ailleurs $(1,1)=(1,0)+(0,1)$). <b>Pas une base.</b></p>
+  </div></details></div>
+
+  <div class="q"><b>Dans ℝ³.</b><br>5. $\mathcal G_1=\{(1,1,1),(1,2,3)\}$<br>6. $\mathcal G_2=\{(1,0,0),(0,1,0),(1,1,0)\}$<br>7. $\mathcal G_3=\{(1,0,1),(0,1,1),(1,1,0)\}$<br>8. $\mathcal G_4=\{(1,0,0),(0,1,0),(0,0,1),(1,1,1)\}$
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>5.</b> 2 vecteurs, $\dim\mathbb R^3=3$ : pas génératrice (ils engendrent au mieux un plan). <b>Pas une base.</b></p>
+    <p><b>6.</b> $(1,1,0)=(1,0,0)+(0,1,0)$ : famille liée. (Autre argument : la 3e coordonnée est toujours nulle, impossible d'obtenir $(0,0,1)$.) <b>Pas une base.</b></p>
+    <p><b>7.</b> 3 vecteurs, $\dim\mathbb R^3=3$. Sarrus (vecteurs en colonnes) :</p>
+    $$\begin{vmatrix}1&0&1\\0&1&1\\1&1&0\end{vmatrix}=(1\cdot1\cdot0+0\cdot1\cdot1+1\cdot0\cdot1)-(1\cdot1\cdot1+1\cdot1\cdot1+0\cdot0\cdot0)=0-2=-2\neq0$$
+    <p>Famille libre de 3 vecteurs en dimension 3. <b>Base.</b></p>
+    <p><b>8.</b> 4 vecteurs dans un espace de dimension 3 : liée ($(1,1,1)=\vec e_1+\vec e_2+\vec e_3$). <b>Pas une base.</b></p>
+  </div></details></div>
+
+  <div class="q"><b>Dans ℝ⁴.</b><br>9. $\mathcal H_1=\{(1,0,0,0),(0,1,0,0),(0,0,1,0),(1,1,1,0)\}$<br>10. $\mathcal H_2=\{(1,0,0,0),(1,1,0,0),(1,1,1,0),(1,1,1,1)\}$
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>9.</b> Le bon nombre de vecteurs (4), mais $(1,1,1,0)$ est la somme des trois premiers : famille liée. Aussi, la 4e coordonnée est toujours nulle. <b>Pas une base.</b></p>
+    <p><b>10.</b> 4 vecteurs, $\dim\mathbb R^4=4$. Montrons que la famille est libre : $a\vec v_1+b\vec v_2+c\vec v_3+d\vec v_4=\vec 0$ donne</p>
+    $$\begin{cases}a+b+c+d=0\\ b+c+d=0\\ c+d=0\\ d=0\end{cases}\implies d=0,\ c=0,\ b=0,\ a=0$$
+    <p>Famille libre de 4 vecteurs en dimension 4. <b>Base.</b></p>
+  </div></details></div>
+
+  <h4>Partie B — Calcul de coordonnées par systèmes</h4>
+  <p>Dans $\mathbb R^3$ muni de la base canonique $\mathcal B_c$, on pose $\mathcal B'=(\vec u,\vec v,\vec w)$ avec $\vec u=(1,1,0)$, $\vec v=(0,1,1)$, $\vec w=(1,0,1)$.</p>
+
+  <div class="q"><b>1.</b> Démontrez que $\mathcal B'$ est une base de $\mathbb R^3$.
+  <details><summary>Correction</summary><div class="corr">
+    <p>3 vecteurs et $\dim\mathbb R^3=3$ : il suffit de montrer que la famille est libre.</p>
+    $$\det(\vec u,\vec v,\vec w)=\begin{vmatrix}1&0&1\\1&1&0\\0&1&1\end{vmatrix}=(1\cdot1\cdot1+0\cdot0\cdot0+1\cdot1\cdot1)-(1\cdot1\cdot0+1\cdot0\cdot1+0\cdot1\cdot1)=2\neq0$$
+    <p>La famille est libre, c'est donc une base de $\mathbb R^3$.</p>
+  </div></details></div>
+
+  <div class="q"><b>2.</b> $\vec x$ a pour coordonnées $(4,5,3)$ dans $\mathcal B_c$. En posant un système, déterminez ses coordonnées dans $\mathcal B'$.
+  <details><summary>Correction</summary><div class="corr">
+    <p>On cherche $a,b,c$ tels que $a\vec u+b\vec v+c\vec w=\vec x$ :</p>
+    $$\begin{cases}a+c=4\\ a+b=5\\ b+c=3\end{cases}$$
+    <p>Somme des trois équations : $2(a+b+c)=12$, donc $a+b+c=6$. Puis $b=6-4=2$, $c=6-5=1$, $a=6-3=3$.</p>
+    <p>Vérification : $3(1,1,0)+2(0,1,1)+1(1,0,1)=(4,5,3)$ ✓. Donc $\vec x=(3,2,1)_{\mathcal B'}$.</p>
+  </div></details></div>
+
+  <div class="q"><b>3.</b> $\vec y$ a pour coordonnées $(2,-1,3)_{\mathcal B'}$. Calculez ses coordonnées dans $\mathcal B_c$.
+  <details><summary>Correction</summary><div class="corr">
+    <p>Pas de système, calcul direct : $\vec y=2\vec u-\vec v+3\vec w=(2,2,0)-(0,1,1)+(3,0,3)=(5,1,2)$.</p>
+  </div></details></div>
+
+  <h4>Partie C — Nature géométrique de sous-espaces vectoriels</h4>
+  <div class="q">1. $F_1=\mathrm{Vect}\big((3,-2)\big)$ dans $\mathbb R^2$<br>2. $F_2=\mathrm{Vect}\big((1,0,1),(0,1,1)\big)$<br>3. $F_3=\mathrm{Vect}\big((1,2,3),(2,4,6)\big)$<br>4. $F_4=\{(0,0,0)\}$
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>1.</b> Un vecteur non nul : $F_1$ est une <b>droite</b> de $\mathbb R^2$ passant par l'origine, dirigée par $(3,-2)$ (d'équation $2x+3y=0$).</p>
+    <p><b>2.</b> Deux vecteurs non colinéaires (1res coordonnées 1 et 0, 2es 0 et 1 : pas proportionnels), donc famille libre de 2 vecteurs : $F_2$ est un <b>plan</b> passant par l'origine (d'équation $z=x+y$).</p>
+    <p><b>3.</b> $(2,4,6)=2(1,2,3)$, donc $F_3=\mathrm{Vect}\big((1,2,3)\big)$ : une <b>droite</b> passant par l'origine.</p>
+    <p><b>4.</b> Dimension 0 : le <b>point</b> origine.</p>
+  </div></details></div>
+
+  <h3>Exercice 2 : Chasse aux applications linéaires <span class="pts">4 pts</span></h3>
+  <p>Lesquelles sont linéaires ? Justifiez brièvement celles qui ne le sont pas, démontrez proprement celles qui le sont.</p>
+  <div class="q">
+    1. $f_1(x,y)=(2x-y,\ 3y)$<br>2. $f_2(x,y)=(x^2,\ x+y,\ y)$<br>3. $f_3(x,y,z)=(x+y+1,\ z)$<br>
+    4. $f_4(x,y,z)=\cos(x)+y+z$<br>5. $f_5(x)=(x,\ e^x)$<br>6. $f_6(x,y)=(x+2y,\ -x)$
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>f₁ : linéaire.</b> Soient $\vec u=(x,y)$, $\vec v=(x',y')$, $\lambda\in\mathbb R$.</p>
+    <p>$f_1(\vec u+\vec v)=\big(2(x+x')-(y+y'),\ 3(y+y')\big)=(2x-y,\ 3y)+(2x'-y',\ 3y')=f_1(\vec u)+f_1(\vec v)$.</p>
+    <p>$f_1(\lambda\vec u)=(2\lambda x-\lambda y,\ 3\lambda y)=\lambda(2x-y,\ 3y)=\lambda f_1(\vec u)$.</p>
+    <p><b>f₂ : pas linéaire</b> (terme $x^2$). Contre-exemple avec $\vec u=(1,0)$ : $f_2(2\vec u)=f_2(2,0)=(4,2,0)$ mais $2f_2(\vec u)=2(1,1,0)=(2,2,0)$.</p>
+    <p><b>f₃ : pas linéaire.</b> $f_3(0,0,0)=(1,0)\neq(0,0)$.</p>
+    <p><b>f₄ : pas linéaire.</b> $f_4(0,0,0)=\cos 0=1\neq0$.</p>
+    <p><b>f₅ : pas linéaire.</b> $f_5(0)=(0,e^0)=(0,1)\neq(0,0)$.</p>
+    <p><b>f₆ : linéaire.</b> $f_6(\vec u+\vec v)=\big((x+x')+2(y+y'),\ -(x+x')\big)=(x+2y,-x)+(x'+2y',-x')=f_6(\vec u)+f_6(\vec v)$ et $f_6(\lambda\vec u)=(\lambda x+2\lambda y,\ -\lambda x)=\lambda f_6(\vec u)$.</p>
+  </div></details></div>
+
+  <h3>Exercice 3 : Matrices, composition et changement de base <span class="pts">8 pts</span></h3>
+  <p>$f:\mathbb R^3\to\mathbb R^2$, $f(x,y,z)=(x-y,\ y+z)$ et $g:\mathbb R^2\to\mathbb R^3$, $g(x,y)=(x+y,\ x-y,\ 2y)$. $\mathcal B_3$, $\mathcal B_2$ : bases canoniques.</p>
+
+  <div class="q"><b>1. a)</b> Démontrez que $f$ et $g$ sont linéaires.<br><b>b)</b> Calculez $f(\vec w)$ pour $\vec w=(1,0,1)$.
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>a)</b> Soient $\vec u=(x,y,z)$, $\vec v=(x',y',z')$, $\lambda\in\mathbb R$.</p>
+    <p>$f(\vec u+\vec v)=\big((x+x')-(y+y'),\ (y+y')+(z+z')\big)=(x-y,\ y+z)+(x'-y',\ y'+z')=f(\vec u)+f(\vec v)$ ;
+       $f(\lambda\vec u)=(\lambda x-\lambda y,\ \lambda y+\lambda z)=\lambda f(\vec u)$. $f$ est linéaire.</p>
+    <p>Avec $\vec u=(x,y)$, $\vec v=(x',y')$ : $g(\vec u+\vec v)=\big(x+x'+y+y',\ x+x'-y-y',\ 2y+2y'\big)=g(\vec u)+g(\vec v)$ ;
+       $g(\lambda\vec u)=(\lambda x+\lambda y,\ \lambda x-\lambda y,\ 2\lambda y)=\lambda g(\vec u)$. $g$ est linéaire.</p>
+    <p><b>b)</b> $f(1,0,1)=(1-0,\ 0+1)=(1,1)$.</p>
+  </div></details></div>
+
+  <div class="q"><b>2.</b> Déterminez la matrice $A$ de $f$ et la matrice $B$ de $g$ dans les bases canoniques.
+  <details><summary>Correction</summary><div class="corr">
+    <p>$f(\vec e_1)=(1,0)$, $f(\vec e_2)=(-1,1)$, $f(\vec e_3)=(0,1)$, en colonnes : $A=\begin{pmatrix}1&-1&0\\0&1&1\end{pmatrix}$ (2×3).</p>
+    <p>$g(\vec e_1)=(1,1,0)$, $g(\vec e_2)=(1,-1,2)$ : $B=\begin{pmatrix}1&1\\1&-1\\0&2\end{pmatrix}$ (3×2).</p>
+  </div></details></div>
+
+  <div class="q"><b>3.</b> $h=g\circ f$. a) Espaces de départ et d'arrivée ? b) Matrice $C$ de $h$ par produit matriciel.
+  <details><summary>Correction</summary><div class="corr">
+    <p><b>a)</b> $f$ part de $\mathbb R^3$, $g$ arrive dans $\mathbb R^3$ : $h:\mathbb R^3\to\mathbb R^3$.</p>
+    <p><b>b)</b> $C=B\times A$ (la dernière appliquée à gauche) :</p>
+    $$C=\begin{pmatrix}1&1\\1&-1\\0&2\end{pmatrix}\begin{pmatrix}1&-1&0\\0&1&1\end{pmatrix}=\begin{pmatrix}1&0&1\\1&-2&-1\\0&2&2\end{pmatrix}$$
+    <p>Contrôle : $h(x,y,z)=g(x-y,\ y+z)=(x+z,\ x-2y-z,\ 2y+2z)$ ✓.</p>
+  </div></details></div>
+
+  <div class="q"><b>4.</b> $\mathcal B'_3=(\vec v_1,\vec v_2,\vec v_3)$ avec $\vec v_1=(1,1,0)$, $\vec v_2=(0,1,1)$, $\vec v_3=(1,0,1)$ ; $\mathcal B'_2=(\vec u_1,\vec u_2)$ avec $\vec u_1=(1,0)$, $\vec u_2=(1,1)$.<br>
+    a) Matrice de passage $Q$ de $\mathcal B_3$ vers $\mathcal B'_3$.<br>b) Matrice de passage $P$ de $\mathcal B_2$ vers $\mathcal B'_2$.<br>
+    c) Montrez que $P^{-1}=\begin{pmatrix}1&-1\\0&1\end{pmatrix}$.<br>d) Exprimez $A'$ (matrice de $f$ de $\mathcal B'_3$ vers $\mathcal B'_2$) en fonction de $A$, $P^{-1}$, $Q$, puis calculez-la.
+  <details><summary>Correction</summary><div class="corr">
+    <p>Attention : l'énoncé dit « de $\mathcal B_3$ vers $\mathcal B'_3$ », mais la matrice attendue est celle qu'on note en cours $P_{\mathcal B'_3,\mathcal B_3}$ : les nouveaux vecteurs en colonnes.</p>
+    <p><b>a)</b> $Q=P_{\mathcal B'_3,\mathcal B_3}=\begin{pmatrix}1&0&1\\1&1&0\\0&1&1\end{pmatrix}$.<br><b>b)</b> $P=P_{\mathcal B'_2,\mathcal B_2}=\begin{pmatrix}1&1\\0&1\end{pmatrix}$.</p>
+    <p><b>c)</b> $PP^{-1}=\begin{pmatrix}1&1\\0&1\end{pmatrix}\begin{pmatrix}1&-1\\0&1\end{pmatrix}=\begin{pmatrix}1\cdot1+1\cdot0 & 1\cdot(-1)+1\cdot1\\ 0 & 1\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}=I$.</p>
+    <p><b>d)</b> $A'=P^{-1}AQ$ ($Q$ au départ dans $\mathbb R^3$, $P^{-1}$ à l'arrivée dans $\mathbb R^2$).</p>
+    $$AQ=\begin{pmatrix}1&-1&0\\0&1&1\end{pmatrix}\begin{pmatrix}1&0&1\\1&1&0\\0&1&1\end{pmatrix}=\begin{pmatrix}0&-1&1\\1&2&1\end{pmatrix}$$
+    $$A'=P^{-1}(AQ)=\begin{pmatrix}1&-1\\0&1\end{pmatrix}\begin{pmatrix}0&-1&1\\1&2&1\end{pmatrix}=\begin{pmatrix}-1&-3&0\\1&2&1\end{pmatrix}$$
+    <p>Contrôle : $f(\vec v_1)=f(1,1,0)=(0,1)=-1\cdot\vec u_1+1\cdot\vec u_2$ ✓ (1re colonne).</p>
+  </div></details></div>
+  </div>
+</section>
+
+<!-- ======================= ENTRAÎNEMENT ======================= -->
+<section class="page" id="entrainement">
+  <h2>Entraînement</h2>
+  <p class="lead">Questions générées avec des valeurs aléatoires : mêmes types de questions que les TD et le sujet blanc, nouveaux nombres à chaque fois. Les réponses fausses vont dans le carnet d'erreurs. Les fractions s'écrivent <code>1/2</code>.</p>
+  <div class="row noprint">
+    <button class="btn" id="ds-btn">Générer un sujet type DS (15 questions)</button>
+    <span style="color:var(--mute)">ou entraîne-toi par type :</span>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="train-area"></div>
+</section>
+
+<!-- ======================= QCM ======================= -->
+<section class="page" id="qcm">
+  <h2>QCM de cours</h2>
+  <p class="lead">Questions de compréhension, sans calcul lourd. L'explication s'affiche après chaque réponse.</p>
+  <div class="row" style="margin-bottom:16px"><button class="btn ghost" id="qcm-reset">Mélanger et recommencer</button></div>
+  <div id="qcm-score" class="scorebar"></div>
+  <div id="qcm-area"></div>
+</section>
+
+<!-- ======================= ERREURS ======================= -->
+<section class="page" id="erreurs">
+  <h2>Erreurs &amp; progression</h2>
+  <p class="lead">Enregistré dans ce navigateur uniquement.</p>
+  <h3 style="margin-top:10px">Progression par type de question</h3>
+  <div id="stats"></div>
+  <div class="row" style="justify-content:space-between">
+    <h3 style="margin:20px 0 10px">Carnet d'erreurs</h3>
+    <button class="btn ghost small" id="clear-err">Tout effacer</button>
+  </div>
+  <div id="errlist"></div>
+</section>
+</main>
+<footer>Révision d'algèbre linéaire — espaces vectoriels, bases, applications linéaires, matrices, changements de base, compression d'images.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+"use strict";
+/* ---------- rendu des maths ---------- */
+function sqSVG(v,z=44){
+  const g=x=>{const c=Math.round((Math.max(-1,Math.min(1,x))+1)/2*255);return `rgb(${c},${c},${c})`};const h=z/2;
+  return `<svg class="sqsvg" width="${z}" height="${z}" viewBox="0 0 ${z} ${z}"><rect x="0" y="0" width="${h}" height="${h}" fill="${g(v[0])}"/><rect x="${h}" y="0" width="${h}" height="${h}" fill="${g(v[1])}"/><rect x="0" y="${h}" width="${h}" height="${h}" fill="${g(v[2])}"/><rect x="${h}" y="${h}" width="${h}" height="${h}" fill="${g(v[3])}"/><rect x=".5" y=".5" width="${z-1}" height="${z-1}" fill="none" stroke="#1b2747"/></svg>`;
+}
+const FIGS={
+  s1e1:{x:[-3,5],y:[-3,2],line:{d:[2,-1],lab:"e : la droite y = −x/2"},vecs:[{v:[4,-2],lab:"b (4,−2)",c:"#2449b8"},{v:[2,-1],lab:"a (2,−1)",c:"#c4392d"},{v:[1,-0.5],lab:"d",c:"#1f7a4d"},{v:[-2,1],lab:"c (−2,1)",c:"#a8650f"}]},
+  s1e2:{x:[-1,6],y:[-6,4],fill:"d : tout le plan est atteint",vecs:[{v:[2,-1],lab:"(2,−1)",c:"#9aa3b8"},{v:[1,2],lab:"(1,2)",c:"#9aa3b8"},{v:[3,1],lab:"a (3,1)",c:"#c4392d"},{v:[5,-5],lab:"b (5,−5)",c:"#2449b8"},{v:[3,3.5],lab:"c (3, 7/2)",c:"#a8650f"}]},
+  s1e4:{x:[-3,4],y:[-4,3],vecs:[{v:[2,2],lab:"a₃",c:"#c4392d"},{v:[1,1],lab:"a₁",c:"#c4392d"},{v:[-1,1],lab:"a₂",c:"#c4392d"},{v:[0,-1],lab:"a₄",c:"#c4392d"},{v:[3,1],lab:"w₁",c:"#2449b8"},{v:[0,2],lab:"w₂",c:"#2449b8"},{v:[-2,0],lab:"w₃",c:"#2449b8"},{v:[1,-3],lab:"w₄",c:"#2449b8"}]}
+};
+function plotSVG(o){
+  const u=34,W=(o.x[1]-o.x[0])*u,H=(o.y[1]-o.y[0])*u,X=x=>(x-o.x[0])*u,Y=y=>(o.y[1]-y)*u;let s="",defs="";
+  if(o.fill) s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="rgba(36,73,184,.07)"/>`;
+  for(let k=o.x[0];k<=o.x[1];k++) s+=`<line x1="${X(k)}" y1="0" x2="${X(k)}" y2="${H}" stroke="#e3e7f0"/>`;
+  for(let k=o.y[0];k<=o.y[1];k++) s+=`<line x1="0" y1="${Y(k)}" x2="${W}" y2="${Y(k)}" stroke="#e3e7f0"/>`;
+  s+=`<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#9aa3b8" stroke-width="1.5"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="#9aa3b8" stroke-width="1.5"/>`;
+  if(o.line){const [a,b]=o.line.d,t=40;s+=`<line x1="${X(-t*a)}" y1="${Y(-t*b)}" x2="${X(t*a)}" y2="${Y(t*b)}" stroke="#1b2747" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+    s+=`<text x="${W-8}" y="${Y(0)-8}" text-anchor="end" font-size="12" fill="#1b2747">${o.line.lab}</text>`}
+  if(o.fill) s+=`<text x="${W-8}" y="${H-8}" text-anchor="end" font-size="12" fill="#2449b8">${o.fill}</text>`;
+  o.vecs.forEach((p,i)=>{const id="m"+Math.random().toString(36).slice(2);
+    defs+=`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${p.c}"/></marker>`;
+    s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(p.v[0])}" y2="${Y(p.v[1])}" stroke="${p.c}" stroke-width="2.4" marker-end="url(#${id})"/>`;
+    const dx=p.v[0]>=0?6:-6,anc=p.v[0]>=0?"start":"end";
+    s+=`<text x="${X(p.v[0])+dx}" y="${Y(p.v[1])+(p.v[1]>=0?-6:14)}" text-anchor="${anc}" font-size="13" font-weight="600" fill="${p.c}">${p.lab}</text>`});
+  return `<svg viewBox="-56 -12 ${W+112} ${H+24}" width="${W+112}" style="max-width:100%;height:auto;display:block;margin:10px 0;background:#fff;border:1px solid #dde2ee;border-radius:8px" font-family="IBM Plex Sans, sans-serif"><defs>${defs}</defs>${s}</svg>`;
+}
+function figs(el){
+  el.querySelectorAll(".sq:not([data-ok])").forEach(e=>{e.dataset.ok=1;e.innerHTML=sqSVG(e.dataset.v.split(",").map(Number))});
+  el.querySelectorAll(".fig:not([data-ok])").forEach(e=>{e.dataset.ok=1;if(FIGS[e.dataset.fig])e.innerHTML=plotSVG(FIGS[e.dataset.fig])});
+}
+function tex(el){
+  figs(el);
+  if(window.renderMathInElement){
+    renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false});
+  }
+}
+
+/* ---------- stockage (protégé) ---------- */
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const K_ERR="algline-erreurs", K_STAT="algline-stats";
+
+/* ---------- navigation ---------- */
+const pages=[...document.querySelectorAll(".page")];
+function go(id){
+  pages.forEach(p=>p.classList.toggle("on",p.id===id));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===id));
+  if(id==="erreurs") renderErrors();
+  if(id==="visu") drawVisu();
+  window.scrollTo({top:0});
+  history.replaceState(null,"","#"+id);
+}
+document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.p)));
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();go(a.dataset.go)}));
+document.querySelectorAll(".toc a").forEach(a=>a.addEventListener("click",e=>{
+  e.preventDefault();const t=document.querySelector(a.getAttribute("href"));
+  if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-120,behavior:"smooth"});
+}));
+
+/* ---------- outils maths ---------- */
+const T=String.raw;
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const Rnz=(a,b)=>{let x;do{x=R(a,b)}while(x===0);return x};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const P=x=>x<0?`(${x})`:`${x}`;               // parenthèses autour des négatifs
+const tup=v=>"("+v.join(", ")+")";
+const texMat=M=>T`\begin{pmatrix}`+M.map(r=>r.join(" & ")).join(T` \\ `)+T`\end{pmatrix}`;
+const texDet=M=>T`\begin{vmatrix}`+M.map(r=>r.join(" & ")).join(T` \\ `)+T`\end{vmatrix}`;
+const texCol=v=>texMat(v.map(x=>[x]));
+const cols2mat=cols=>cols[0].map((_,i)=>cols.map(c=>c[i]));
+const matMul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,a,k)=>s+a*B[k][j],0)));
+const matVec=(A,v)=>A.map(r=>r.reduce((s,a,k)=>s+a*v[k],0));
+function det(M){
+  const n=M.length;
+  if(n===1) return M[0][0];
+  if(n===2) return M[0][0]*M[1][1]-M[0][1]*M[1][0];
+  let s=0;
+  for(let j=0;j<n;j++){const sub=M.slice(1).map(r=>r.filter((_,k)=>k!==j));s+=(j%2?-1:1)*M[0][j]*det(sub)}
+  return s;
+}
+function fmtLin(c,vars){ // combinaison linéaire en TeX
+  let s="";
+  c.forEach((k,i)=>{
+    if(k===0) return;
+    const a=Math.abs(k), term=(a===1?"":a)+vars[i];
+    s+= s===""?(k<0?"-":"")+term:(k<0?" - ":" + ")+term;
+  });
+  return s||"0";
+}
+function sarrus(M){
+  const [[a,b,c],[d,e,f],[g,h,i]]=M;
+  const p1=a*e*i,p2=b*f*g,p3=c*d*h,m1=c*e*g,m2=a*f*h,m3=b*d*i;
+  return T`${texDet(M)} = (${P(a)}\cdot${P(e)}\cdot${P(i)} + ${P(b)}\cdot${P(f)}\cdot${P(g)} + ${P(c)}\cdot${P(d)}\cdot${P(h)}) - (${P(c)}\cdot${P(e)}\cdot${P(g)} + ${P(a)}\cdot${P(f)}\cdot${P(h)} + ${P(b)}\cdot${P(d)}\cdot${P(i)}) = ${p1+p2+p3} - ${P(m1+m2+m3)} = ${det(M)}`;
+}
+function det2tex(M){const [[a,b],[c,d]]=M;return T`${texDet(M)} = ${P(a)}\times${P(d)} - ${P(b)}\times${P(c)} = ${det(M)}`}
+const VN=["x","y","z"], VB=["a","b","c"];
+const colin=(u,v)=>u.every((_,i)=>u.every((_,j)=>u[i]*v[j]-u[j]*v[i]===0));
+const isZero=v=>v.every(x=>x===0);
+const RN=T`\mathbb R`;
+
+/* ---------- générateurs ---------- */
+function genBase2(){
+  if(Math.random()<.14){
+    const k=pick([1,3]);const vs=[];for(let i=0;i<k;i++){let v;do{v=[R(-4,4),R(-4,4)]}while(isZero(v));vs.push(v)}
+    return{type:"base2",stmt:T`La famille $\{${vs.map(tup).join(", ")}\}$ est-elle une base de $${RN}^2$ ?`,
+      input:{kind:"choice",options:["Oui, c'est une base","Non"],answer:1},
+      sol:k===1?T`Un seul vecteur alors que $\dim ${RN}^2=2$ : la famille ne peut pas être génératrice (elle engendre au mieux une droite). <b>Pas une base.</b>`
+               :T`3 vecteurs dans un espace de dimension 2 : une famille libre en a au plus 2, donc celle-ci est liée. <b>Pas une base.</b>`};
+  }
+  const u=[Rnz(-5,5),R(-5,5)];let v,k=null;
+  if(Math.random()<.45){k=pick([-3,-2,-1,2,3]);v=u.map(x=>x*k)}else{do{v=[R(-5,5),R(-5,5)]}while(det(cols2mat([u,v]))===0)}
+  const M=cols2mat([u,v]),d=det(M);
+  return{type:"base2",stmt:T`Les vecteurs $\vec u=${tup(u)}$ et $\vec v=${tup(v)}$ forment-ils une base de $${RN}^2$ ?`,
+    input:{kind:"choice",options:["Oui, c'est une base","Non"],answer:d!==0?0:1},
+    sol:T`2 vecteurs et $\dim${RN}^2=2$ : il suffit de vérifier qu'ils ne sont pas colinéaires.<br>$\det(\vec u,\vec v)=${det2tex(M)}$.<br>`+
+      (d!==0?T`$\det\neq0$ : non colinéaires, famille libre. <b>C'est une base.</b>`
+            :T`$\det=0$ : colinéaires ($\vec v=${k===1?"":k===-1?"-":k}\vec u$), famille liée. <b>Pas une base.</b>`)};
+}
+function genBase3(){
+  if(Math.random()<.14){
+    const k=pick([2,4]);const vs=[];for(let i=0;i<k;i++){let v;do{v=[R(-2,3),R(-2,3),R(-2,3)]}while(isZero(v));vs.push(v)}
+    return{type:"base3",stmt:T`La famille $\{${vs.map(tup).join(", ")}\}$ est-elle une base de $${RN}^3$ ?`,
+      input:{kind:"choice",options:["Oui, c'est une base","Non"],answer:1},
+      sol:k===2?T`2 vecteurs alors que $\dim${RN}^3=3$ : pas génératrice (au mieux un plan). <b>Pas une base.</b>`
+               :T`4 vecteurs dans un espace de dimension 3 : famille forcément liée. <b>Pas une base.</b>`};
+  }
+  let u,v;do{u=[R(-2,3),R(-2,3),R(-2,3)];v=[R(-2,3),R(-2,3),R(-2,3)]}while(isZero(u)||isZero(v)||colin(u,v));
+  let w,comb=null;
+  if(Math.random()<.42){let a,b;do{a=R(-2,2);b=R(-2,2)}while(a===0&&b===0);comb=[a,b];w=u.map((x,i)=>a*x+b*v[i])}
+  else{do{w=[R(-2,3),R(-2,3),R(-2,3)]}while(det(cols2mat([u,v,w]))===0)}
+  const M=cols2mat([u,v,w]),d=det(M);
+  return{type:"base3",stmt:T`$\vec u=${tup(u)}$, $\vec v=${tup(v)}$, $\vec w=${tup(w)}$. Forment-ils une base de $${RN}^3$ ?`,
+    input:{kind:"choice",options:["Oui, c'est une base","Non"],answer:d!==0?0:1},
+    sol:T`3 vecteurs et $\dim${RN}^3=3$ : il suffit de montrer que la famille est libre. Sarrus (vecteurs en colonnes) :$$${sarrus(M)}$$`+
+      (d!==0?T`$\det\neq0$ : famille libre. <b>C'est une base.</b>`
+            :T`$\det=0$ : famille liée. On remarque d'ailleurs que $\vec w=${fmtLin(comb,[T`\vec u`,T`\vec v`])}$. <b>Pas une base.</b>`)};
+}
+function genDet(){
+  const n=pick([2,3,3]);const M=Array.from({length:n},()=>Array.from({length:n},()=>R(-3,4)));
+  return{type:"det",stmt:T`Calculez $${texDet(M)}$.`,input:{kind:"numbers",labels:["det ="],answer:[det(M)]},
+    sol:n===2?T`$${det2tex(M)}$ (produit de la diagonale moins produit de l'antidiagonale).`:T`Règle de Sarrus :$$${sarrus(M)}$$`};
+}
+function randBase(n){
+  let M;do{M=Array.from({length:n},()=>Array.from({length:n},()=>pick([-1,0,0,1,1,1,2])))}
+  while(det(M)===0||Math.abs(det(M))>3||cols2mat(M).some(isZero));
+  return M; // colonnes = vecteurs de la base
+}
+const randCoords=n=>{let v;do{v=Array.from({length:n},()=>R(-3,3))}while(v.filter(x=>x===0).length>1);return v};
+const baseNames=n=>n===2?[T`\vec u`,T`\vec v`]:[T`\vec u`,T`\vec v`,T`\vec w`];
+function baseStmt(Pm){const cs=cols2mat(Pm),nm=baseNames(Pm.length);return cs.map((c,i)=>`$${nm[i]}=${tup(c)}$`).join(", ")}
+function genCoords(){
+  const n=pick([2,3,3]);const Pm=randBase(n);const X2=randCoords(n);const x=matVec(Pm,X2);
+  const vars=VB.slice(0,n),nm=baseNames(n);
+  const sys=T`\begin{cases}`+Pm.map((r,i)=>`${fmtLin(r,vars)} = ${x[i]}`).join(T`\\ `)+T`\end{cases}`;
+  return{type:"coords",stmt:T`Soit la base $\mathcal B'=(${nm.join(",")})$ avec ${baseStmt(Pm)}. Le vecteur $\vec x$ a pour coordonnées $${tup(x)}$ dans la base canonique. Déterminez ses coordonnées $(${vars.join(",")})$ dans $\mathcal B'$.`,
+    input:{kind:"numbers",labels:vars.map(v=>v+" ="),answer:X2},
+    sol:T`On cherche ${vars.map(v=>"$"+v+"$").join(", ")} tels que $\vec x=${fmtLin(Array(n).fill(1),vars.map((v,i)=>v+nm[i]))}$. Coordonnée par coordonnée :$$${sys}$$`+
+      T`Résolution (substitution ou combinaisons de lignes) : ${vars.map((v,i)=>`$${v}=${X2[i]}$`).join(", ")}.<br>Vérification : $${X2.map((a,i)=>P(a)+tup(cols2mat(Pm)[i])).join(" + ")} = ${tup(x)}$ ✓`};
+}
+function genCoordsInv(){
+  const n=pick([2,3,3]);const Pm=randBase(n);const X2=randCoords(n);const x=matVec(Pm,X2);const nm=baseNames(n);
+  return{type:"coordsInv",stmt:T`Soit la base $\mathcal B'=(${nm.join(",")})$ avec ${baseStmt(Pm)}. Un vecteur $\vec y$ a pour coordonnées $${tup(X2)}_{\mathcal B'}$. Donnez ses coordonnées dans la base canonique.`,
+    input:{kind:"numbers",labels:VN.slice(0,n).map(v=>v+" ="),answer:x},
+    sol:T`Pas de système : calcul direct.$$\vec y=${fmtLin(X2,nm)}=${X2.map((a,i)=>P(a)+tup(cols2mat(Pm)[i])).join(" + ")}=${tup(x)}$$`};
+}
+function genNature(){
+  const opts=["Le point {0}","Une droite passant par O","Un plan passant par O",T`Tout l'espace ℝ³`];
+  const rv=()=>{let v;do{v=[R(-3,3),R(-3,3),R(-3,3)]}while(isZero(v));return v};
+  const c=pick([0,1,1,2,2,3,3,4,5]);let vs,ans,sol;
+  if(c===0){vs=[[0,0,0]];ans=0;sol=T`Seul le vecteur nul : $\mathrm{Vect}(\vec 0)=\{\vec 0\}$, dimension 0. <b>Le point origine.</b>`}
+  else if(c===1){vs=[rv()];ans=1;sol=T`Un seul vecteur non nul : dimension 1. <b>Droite passant par O</b>, dirigée par $${tup(vs[0])}$.`}
+  else if(c===2){const u=rv(),k=pick([-3,-2,2,3]);vs=[u,u.map(x=>x*k)];ans=1;sol=T`$${tup(vs[1])}=${k}\cdot${tup(u)}$ : vecteurs colinéaires, le second n'apporte rien. Dimension 1 : <b>droite passant par O</b>.`}
+  else if(c===3){let u,v;do{u=rv();v=rv()}while(colin(u,v));vs=[u,v];ans=2;sol=T`Deux vecteurs non colinéaires (coordonnées non proportionnelles) : famille libre, dimension 2. <b>Plan passant par O.</b>`}
+  else if(c===4){let u,v;do{u=rv();v=rv()}while(colin(u,v));let a,b;do{a=R(-2,2);b=R(-2,2)}while(a===0||b===0);const w=u.map((x,i)=>a*x+b*v[i]);vs=[u,v,w];ans=2;
+    sol=T`$\vec w=${fmtLin([a,b],[T`\vec u`,T`\vec v`])}$ (ou : $\det=0$). Il reste $\vec u,\vec v$ non colinéaires : dimension 2. <b>Plan passant par O.</b>`}
+  else{let M;do{vs=[rv(),rv(),rv()];M=cols2mat(vs)}while(det(M)===0);ans=3;sol=T`Trois vecteurs avec $\det=${det(M)}\neq0$ : base de $${RN}^3$, dimension 3. <b>Tout l'espace.</b>`}
+  const names=[T`\vec u`,T`\vec v`,T`\vec w`];
+  return{type:"nature",stmt:T`Dans $${RN}^3$, quelle est la nature de $F=\mathrm{Vect}(${vs.map((_,i)=>names[i]).join(",")})$ avec ${vs.map((v,i)=>`$${names[i]}=${tup(v)}$`).join(", ")} ?`,
+    input:{kind:"choice",options:opts,answer:ans},sol};
+}
+function genLineaire(){
+  const n=pick([1,2,2,3]),m=n===1?2:pick([1,2,2,3]);const vars=VN.slice(0,n);
+  const comps=[];for(let i=0;i<m;i++){let c;do{c=vars.map(()=>R(-3,3))}while(isZero(c));comps.push(c)}
+  const traps=["const","const","sq","cos","exp"];if(n>=2)traps.push("prod","prod");
+  const trap=Math.random()<.6?pick(traps):null;const ti=R(0,m-1);
+  const vi=R(0,n-1),v=vars[vi],vj=(vi+1)%n;let k=0;if(trap==="const")k=Rnz(-4,4);
+  const trapTex={const:String(Math.abs(k)),sq:v+"^2",cos:T`\cos(${v})`,exp:`e^{${v}}`,prod:n>=2?vars[vi]+vars[vj]:""};
+  const compTex=comps.map((c,i)=>{
+    const L=fmtLin(c,vars);if(i!==ti||!trap)return L;
+    const t=trapTex[trap],neg=trap==="const"&&k<0;
+    return L==="0"?(neg?"-":"")+t:L+(neg?" - ":" + ")+t;
+  });
+  const dom=n===1?RN:`${RN}^${n}`,cod=m===1?RN:`${RN}^${m}`;
+  const fx=m===1?compTex[0]:"("+compTex.join(T`,\ `)+")";
+  const stmt=T`$f:${dom}\to${cod}$ définie par $f(${vars.join(",")})=${fx}$. Est-elle linéaire ?`;
+  let sol;
+  const zero=n===1?"0":tup(Array(n).fill(0)),num=`n°${ti+1}`;
+  if(!trap){
+    sol=T`Chaque composante est une combinaison linéaire de $${vars.join(",")}$, sans constante ni terme non linéaire : <b>linéaire</b>.<br>
+      Rédaction : soient $\vec u,\vec u'$ et $\lambda$. Chaque terme $a\,x$ vérifie $a(\lambda x+x')=\lambda(ax)+ax'$, donc $f(\lambda\vec u+\vec u')=\lambda f(\vec u)+f(\vec u')$ (ou deux étapes : somme puis produit).<br>
+      D'ailleurs $f(X)=AX$ avec $A=${texMat(comps)}$.`;
+  }else if(["const","cos","exp"].includes(trap)){
+    const val=trap==="const"?k:1;const f0=comps.map((_,i)=>i===ti?val:0);
+    sol=T`$f(${zero})=${m===1?f0[0]:tup(f0)}\neq${m===1?"0":tup(Array(m).fill(0))}$`+(trap!=="const"?T` (car ${trap==="cos"?T`$\cos 0=1$`:T`$e^0=1$`})`:"")+
+      T`. Or une application linéaire vérifie $f(\vec 0)=\vec 0$. <b>Pas linéaire.</b>`;
+  }else{
+    const c=comps[ti][vi];
+    const e=vars.map((_,i)=>i===vi?1:0);
+    let txt;
+    if(trap==="sq"){txt=T`Prenons $\vec u=${n===1?1:tup(e)}$. Composante ${num} : $f(2\vec u)$ donne $${2*c+4}$ alors que $2f(\vec u)$ donne $2\times${P(c+1)}=${2*c+2}$.`}
+    else if(trap==="prod"){const c2=comps[ti][vj];const e2=vars.map((_,i)=>i===vi||i===vj?1:0);const s=c+c2;
+      txt=T`Prenons $\vec u=${tup(e2)}$. Composante ${num} : $f(2\vec u)$ donne $${2*s+4}$ alors que $2f(\vec u)$ donne $2\times${P(s+1)}=${2*s+2}$.`}
+    sol=T`Terme non linéaire $${trapTex[trap]}$. Attention, ici $f(\vec 0)=\vec 0$ : le test rapide ne suffit pas, il faut un contre-exemple.<br>${txt} Donc $f$ ne respecte pas la linéarité. <b>Pas linéaire.</b>`;
+  }
+  return{type:"lineaire",stmt,input:{kind:"choice",options:["Linéaire","Pas linéaire"],answer:trap?1:0},sol};
+}
+function linMap(){
+  const [n,p]=pick([[2,2],[3,2],[2,3],[3,3],[3,2],[2,1]]);
+  const A=Array.from({length:p},()=>{let r;do{r=Array.from({length:n},()=>pick([-3,-2,-1,0,0,1,1,2,3]))}while(isZero(r));return r});
+  const vars=VN.slice(0,n);
+  return{n,p,A,vars,def:p===1?T`$f:${RN}^${n}\to${RN}$, $f(${vars.join(",")})=${fmtLin(A[0],vars)}$`:T`$f:${RN}^${n}\to${RN}^${p}$, $f(${vars.join(",")})=(${A.map(r=>fmtLin(r,vars)).join(T`,\ `)})$`};
+}
+function genMatrice(){
+  const L=linMap();const cs=cols2mat(L.A);
+  return{type:"matrice",stmt:`Soit ${L.def}. Donnez la matrice $A$ de $f$ dans les bases canoniques.`,
+    input:{kind:"matrix",rows:L.p,cols:L.n,answer:L.A},
+    sol:T`Taille : ${L.p} lignes (arrivée) × ${L.n} colonnes (départ). Images de la base en colonnes : ${cs.map((c,j)=>`$f(\\vec e_${j+1})=${tup(c)}$`).join(", ")}.$$A=${texMat(L.A)}$$`};
+}
+function genImage(){
+  const L=linMap();const x=L.vars.map(()=>R(-3,3));const y=matVec(L.A,x);
+  const detail=L.A.map((r,i)=>{const t=r.map((a,j)=>a?`${a}\\times${P(x[j])}`:null).filter(Boolean);return `${t.join(" + ")} = ${y[i]}`});
+  return{type:"image",stmt:T`Soit ${L.def}. Calculez $f${tup(x)}$.`,
+    input:{kind:"numbers",labels:y.map((_,i)=>`comp. ${i+1} =`),answer:y},
+    sol:T`On remplace :<br>${detail.map((d,i)=>`composante ${i+1} : $${d}$`).join("<br>")}<br>Donc $f${tup(x)}=${tup(y)}$. (Même résultat avec $A\times X$.)`};
+}
+function genCompo(){
+  const rm=(r,c)=>Array.from({length:r},()=>Array.from({length:c},()=>R(-2,2)));
+  if(Math.random()<.35){
+    const n=pick([2,3]);const F=rm(n,n),C=matMul(F,F);
+    return{type:"compo",stmt:T`$f:${RN}^${n}\to${RN}^${n}$ a pour matrice $F=${texMat(F)}$. Donnez la matrice de $f\circ f$.`,
+      input:{kind:"matrix",rows:n,cols:n,answer:C},
+      sol:T`$f\circ f$ : on applique $f$ deux fois, donc la matrice est $F\times F=F^2$.$$F^2=${texMat(F)}${texMat(F)}=${texMat(C)}$$Ex. : coefficient $(1,1)$ $=${F[0].map((b,k)=>`${P(b)}\\times${P(F[k][0])}`).join(" + ")}=${C[0][0]}$ (ligne 1 × colonne 1).`};
+  }
+  const [n,p,q]=pick([[2,2,2],[3,2,2],[2,3,2],[2,2,3],[3,2,3],[2,3,3]]);
+  const A=rm(p,n),B=rm(q,p),C=matMul(B,A);
+  const c11=B[0].map((b,k)=>`${P(b)}\\times${P(A[k][0])}`).join(" + ");
+  return{type:"compo",stmt:T`$f:${RN}^${n}\to${RN}^${p}$ a pour matrice $F=${texMat(A)}$ et $g:${RN}^${p}\to${RN}^${q}$ a pour matrice $G=${texMat(B)}$. Donnez la matrice de $g\circ f$.`,
+    input:{kind:"matrix",rows:q,cols:n,answer:C},
+    sol:T`$g\circ f$ : on applique $f$ puis $g$, donc la matrice est $G\times F$ (la dernière appliquée à gauche). Taille $(${q}\times${p})\times(${p}\times${n})=${q}\times${n}$.$$G\times F=${texMat(B)}${texMat(A)}=${texMat(C)}$$Ex. : coefficient $(1,1)$ $=${c11}=${C[0][0]}$ (ligne 1 de $G$ × colonne 1 de $F$).`};
+}
+/* fractions exactes pour le pivot de Gauss */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+class Fr{
+  constructor(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);this.n=n/g;this.d=d/g}
+  add(o){return new Fr(this.n*o.d+o.n*this.d,this.d*o.d)} sub(o){return new Fr(this.n*o.d-o.n*this.d,this.d*o.d)}
+  mul(o){return new Fr(this.n*o.n,this.d*o.d)} div(o){return new Fr(this.n*o.d,this.d*o.n)}
+  get zero(){return this.n===0} get one(){return this.n===1&&this.d===1} get v(){return this.n/this.d}
+  tex(){return this.d===1?String(this.n):(this.n<0?"-":"")+T`\frac{${Math.abs(this.n)}}{${this.d}}`}
+}
+function texAug(A,n){return T`\left(\begin{array}{${"c".repeat(n)}|${"c".repeat(A[0].length-n)}}`+A.map(r=>r.map(x=>x.tex()).join(" & ")).join(T` \\ `)+T`\end{array}\right)`}
+function gaussInv(M){
+  const n=M.length;let A=M.map((r,i)=>[...r.map(x=>new Fr(x)),...r.map((_,j)=>new Fr(i===j?1:0))]);
+  const steps=[];const snap=op=>steps.push({op,A:A.map(r=>r.slice())});
+  for(let c=0;c<n;c++){
+    if(A[c][c].zero){let k=c+1;while(A[k][c].zero)k++;[A[c],A[k]]=[A[k],A[c]];snap(T`L_${c+1}\leftrightarrow L_${k+1}`)}
+    if(!A[c][c].one){const p=A[c][c];A[c]=A[c].map(x=>x.div(p));
+      snap(p.n===-1&&p.d===1?T`L_${c+1}\leftarrow -L_${c+1}`:p.d===1?T`L_${c+1}\leftarrow L_${c+1}/${P(p.n)}`:T`L_${c+1}\leftarrow L_${c+1}\times${P(new Fr(p.d,p.n).tex())}`)}
+    for(let r=0;r<n;r++){
+      if(r===c||A[r][c].zero)continue;const k=A[r][c];A[r]=A[r].map((x,j)=>x.sub(k.mul(A[c][j])));
+      const ak=new Fr(Math.abs(k.n),k.d);snap(T`L_${r+1}\leftarrow L_${r+1}${k.n>0?"-":"+"}${ak.one?"":ak.tex()}L_${c+1}`);
+    }
+  }
+  return{inv:A.map(r=>r.slice(n)),start:M.map((r,i)=>[...r.map(x=>new Fr(x)),...r.map((_,j)=>new Fr(i===j?1:0))]),steps};
+}
+function gaussTex(g,n){return `$$${texAug(g.start,n)}$$`+g.steps.map(s=>T`$$\xrightarrow{${s.op}}\ ${texAug(s.A,n)}$$`).join("")}
+const frTex=M=>texMat(M.map(r=>r.map(x=>x.tex())));
+function randInvertible2(dets){let M;do{M=[[R(-3,3),R(-3,3)],[R(-3,3),R(-3,3)]]}while(!dets.includes(det(M))||M.flat().filter(x=>x===0).length>1);return M}
+function genInverse2(){
+  const M=randInvertible2([1,-1,2,-2]);const g=gaussInv(M);
+  return{type:"inverse2",stmt:T`Calculez $P^{-1}$ par le pivot de Gauss, avec $P=${texMat(M)}$. (Fractions : 1/2)`,
+    input:{kind:"matrix",rows:2,cols:2,answer:g.inv.map(r=>r.map(x=>x.v))},
+    sol:T`On part de $(P\mid I)$ et on vise $(I\mid P^{-1})$ :${gaussTex(g,2)}Donc $P^{-1}=${frTex(g.inv)}$. Vérification : $P\times P^{-1}=I$ ✓`};
+}
+function genChgt(){
+  const A=[[R(-2,3),R(-2,3)],[R(-2,3),R(-2,3)]];const Pm=randInvertible2([1,-1]);const g=gaussInv(Pm);const Pi=g.inv.map(r=>r.map(x=>x.v));
+  const AP=matMul(A,Pm),Ap=matMul(Pi,AP);const cs=cols2mat(Pm);
+  return{type:"chgt",stmt:T`$f$ est l'application linéaire de $${RN}^2$ dans $${RN}^2$ de matrice $A=${texMat(A)}$ dans la base canonique. On pose $\mathcal B'=(\vec u_1,\vec u_2)$ avec $\vec u_1=${tup(cs[0])}$, $\vec u_2=${tup(cs[1])}$. Calculez la matrice $A'$ de $f$ dans $\mathcal B'$ (au départ et à l'arrivée).`,
+    input:{kind:"matrix",rows:2,cols:2,answer:Ap},
+    sol:T`Formule $A'=P^{-1}AQ$ avec ici la même base au départ et à l'arrivée, donc $Q=P$ : $A'=P^{-1}AP$.<br>$P=${texMat(Pm)}$ (nouveaux vecteurs en colonnes), et par le pivot de Gauss $P^{-1}=${texMat(Pi)}$.$$AP=${texMat(A)}${texMat(Pm)}=${texMat(AP)}$$$$A'=P^{-1}(AP)=${texMat(Pi)}${texMat(AP)}=${texMat(Ap)}$$Contrôle : $f(\vec u_1)=${tup(AP.map(r=>r[0]))}=${fmtLin([Ap[0][0],Ap[1][0]],[T`\vec u_1`,T`\vec u_2`])}$ ✓`};
+}
+const TRANSFOS=[
+  {n:"l'homothétie de centre $O$ et de rapport 2",M:[[2,0],[0,2]],w:T`$\vec e_1\to(2,0)$, $\vec e_2\to(0,2)$ : tout est multiplié par 2.`},
+  {n:"l'homothétie de centre $O$ et de rapport 3",M:[[3,0],[0,3]],w:T`$\vec e_1\to(3,0)$, $\vec e_2\to(0,3)$.`},
+  {n:"l'homothétie de centre $O$ et de rapport $-2$",M:[[-2,0],[0,-2]],w:T`$\vec e_1\to(-2,0)$, $\vec e_2\to(0,-2)$.`},
+  {n:"la symétrie orthogonale par rapport à l'axe des abscisses",M:[[1,0],[0,-1]],w:T`$\vec e_1$ est sur l'axe : il ne bouge pas. $\vec e_2\to-\vec e_2=(0,-1)$.`},
+  {n:"la symétrie orthogonale par rapport à l'axe des ordonnées",M:[[-1,0],[0,1]],w:T`$\vec e_1\to(-1,0)$, $\vec e_2$ est sur l'axe : il ne bouge pas.`},
+  {n:"la symétrie de centre $O$",M:[[-1,0],[0,-1]],w:T`$\vec e_1\to(-1,0)$, $\vec e_2\to(0,-1)$.`},
+  {n:"la projection orthogonale sur l'axe des abscisses",M:[[1,0],[0,0]],w:T`$\vec e_1$ reste lui-même, $\vec e_2$ est écrasé en $(0,0)$.`},
+  {n:"la projection orthogonale sur l'axe des ordonnées",M:[[0,0],[0,1]],w:T`$\vec e_1$ est écrasé en $(0,0)$, $\vec e_2$ reste lui-même.`},
+  {n:T`la rotation de centre $O$ et d'angle $\frac\pi2$`,M:[[0,-1],[1,0]],w:T`Quart de tour direct : $\vec e_1\to(0,1)$, $\vec e_2\to(-1,0)$.`},
+  {n:T`la rotation de centre $O$ et d'angle $-\frac\pi2$`,M:[[0,1],[-1,0]],w:T`Quart de tour indirect : $\vec e_1\to(0,-1)$, $\vec e_2\to(1,0)$.`},
+  {n:T`la rotation de centre $O$ et d'angle $\pi$`,M:[[-1,0],[0,-1]],w:T`Demi-tour : $\vec e_1\to(-1,0)$, $\vec e_2\to(0,-1)$ (c'est la symétrie de centre $O$).`},
+  {n:"(dans $\\mathbb R^3$) la symétrie orthogonale par rapport à l'axe des $x$",M:[[1,0,0],[0,-1,0],[0,0,-1]],w:T`$\vec e_1$ fixe, $\vec e_2\to-\vec e_2$, $\vec e_3\to-\vec e_3$.`},
+  {n:"(dans $\\mathbb R^3$) la symétrie orthogonale par rapport à l'axe des $y$",M:[[-1,0,0],[0,1,0],[0,0,-1]],w:T`$\vec e_2$ fixe, $\vec e_1\to-\vec e_1$, $\vec e_3\to-\vec e_3$.`},
+  {n:"(dans $\\mathbb R^3$) la symétrie orthogonale par rapport à l'axe des $z$",M:[[-1,0,0],[0,-1,0],[0,0,1]],w:T`$\vec e_3$ fixe, $\vec e_1\to-\vec e_1$, $\vec e_2\to-\vec e_2$.`},
+  {n:"(dans $\\mathbb R^3$) la projection orthogonale sur le plan $(xOy)$",M:[[1,0,0],[0,1,0],[0,0,0]],w:T`$\vec e_1,\vec e_2$ sont dans le plan (fixes), $\vec e_3\to\vec 0$.`},
+  {n:"(dans $\\mathbb R^3$) la projection orthogonale sur le plan $(xOz)$",M:[[1,0,0],[0,0,0],[0,0,1]],w:T`$\vec e_1,\vec e_3$ fixes, $\vec e_2\to\vec 0$.`},
+  {n:"(dans $\\mathbb R^3$) la projection orthogonale sur le plan $(yOz)$",M:[[0,0,0],[0,1,0],[0,0,1]],w:T`$\vec e_2,\vec e_3$ fixes, $\vec e_1\to\vec 0$.`},
+  {n:T`(dans $\mathbb R^3$) la rotation d'axe $(Ox)$ et d'angle $\frac\pi2$`,M:[[1,0,0],[0,0,-1],[0,1,0]],w:T`$\vec e_1$ est sur l'axe (fixe), $\vec e_2\to\vec e_3$, $\vec e_3\to-\vec e_2$.`},
+  {n:T`(dans $\mathbb R^3$) la rotation d'axe $(Oz)$ et d'angle $\frac\pi2$`,M:[[0,-1,0],[1,0,0],[0,0,1]],w:T`$\vec e_3$ est sur l'axe (fixe), $\vec e_1\to\vec e_2$, $\vec e_2\to-\vec e_1$.`}
+];
+function genTransfo(){
+  const t=pick(TRANSFOS),n=t.M.length;const cs=cols2mat(t.M);
+  return{type:"transfo",stmt:`Donnez la matrice, dans la base canonique, de ${t.n}.`,input:{kind:"matrix",rows:n,cols:n,answer:t.M},
+    sol:T`On regarde où vont les vecteurs de base. ${t.w}<br>Images en colonnes : ${cs.map((c,j)=>`$f(\\vec e_${j+1})=${tup(c)}$`).join(", ")}.$$M=${texMat(t.M)}$$`};
+}
+function genImagesBase(){
+  const n=pick([2,3,3]),m=pick([2,3]);let F;do{F=Array.from({length:m},()=>Array.from({length:n},()=>R(-3,4)))}while(cols2mat(F).some(isZero));
+  const cs=cols2mat(F),x=VN.slice(0,n).map(()=>R(-2,3)),y=matVec(F,x);
+  const E=n===2?["(1,0)","(0,1)"]:["(1,0,0)","(0,1,0)","(0,0,1)"];
+  return{type:"imagesBase",stmt:T`$f:${RN}^${n}\to${RN}^${m}$ est linéaire, avec ${cs.map((c,j)=>`$f${E[j]}=${tup(c)}$`).join(", ")}. Calculez $f${tup(x)}$.`,
+    input:{kind:"numbers",labels:y.map((_,i)=>`comp. ${i+1} =`),answer:y},
+    sol:T`$${tup(x)}=${fmtLin(x,["\\vec e_1","\\vec e_2","\\vec e_3"].slice(0,n))}$, donc par linéarité :$$f${tup(x)}=${x.map((a,j)=>P(a)+tup(cs[j])).join(" + ")}=${tup(y)}$$Autre méthode : la matrice $F=${texMat(F)}$ (images en colonnes) multipliée par $${texCol(x)}$.`};
+}
+/* compression d'images */
+const HAAR=[[1,1,1,1],[1,1,-1,-1],[1,-1,1,-1],[1,-1,-1,1]];
+const HAARNAME=["uni","contraste haut/bas","contraste gauche/droite","contraste en diagonale"];
+function fx(x){for(const d of [1,2,4,8,16,32]){const n=Math.round(x*d);if(Math.abs(n-x*d)<1e-9)return new Fr(n,d).tex()}return String(+x.toFixed(3))}
+const dec=x=>String(+x.toFixed(2)).replace(".","{,}");
+const PIX=["HG","HD","BG","BD"];
+const sqTex=(v,f)=>T`\begin{bmatrix}${f(v[0])} & ${f(v[1])} \\ ${f(v[2])} & ${f(v[3])}\end{bmatrix}`;
+function genCompAdapt(){
+  const V=[-1,-.75,-.5,-.25,0,.25,.5,.75,1];let X,Xp,k;
+  do{X=[pick(V),pick(V),pick(V),pick(V)];Xp=HAAR.map(b=>b.reduce((s,bi,i)=>s+bi*X[i],0)/4);
+    const m=Math.max(...Xp.map(Math.abs));k=Xp.findIndex(v=>Math.abs(v)===m);
+    var ok=m>0&&Xp.filter(v=>Math.abs(v)===m).length===1&&k>0}while(!ok);
+  const res=HAAR[k].map(b=>b*Xp[k]);
+  const lines=HAAR.map((b,i)=>T`$x'_${i+1}=\frac14(${b.map((bi,j)=>(j===0?(bi<0?"-":""):(bi<0?" - ":" + "))+(X[j]<0?`(${fx(X[j])})`:fx(X[j]))).join("")})=${fx(Xp[i])}$`).join("<br>");
+  return{type:"compAdapt",stmt:T`Compressez le carré $${sqTex(X,fx)}$ <span class="sq" data-v="${X}"></span> dans la base adaptée $B'$. Donnez le carré compressé dans la base canonique (HG, HD, BG, BD).`,
+    input:{kind:"numbers",labels:PIX.map(p=>p+" ="),answer:res},
+    sol:T`$X=(${X.map(fx).join(", ")})$. Coordonnées dans $B'$ : $X'=\frac14P\,X$ (signes des vecteurs de $B'$).<br>${lines}<br>
+      La plus grande en valeur absolue est $x'_${k+1}=${fx(Xp[k])}$ (${HAARNAME[k]}). On garde $(${Xp.map((v,i)=>i===k?fx(v):"0").join(", ")})$ dans $B'$.<br>
+      Retour dans $B$ : $${fx(Xp[k])}\times${tup(HAAR[k])}=(${res.map(fx).join(", ")})$ <span class="sq" data-v="${res}"></span>`};
+}
+function genCompCanon(){
+  let X,m;do{X=[0,0,0,0].map(()=>Rnz(-9,9)/10);m=Math.max(...X.map(Math.abs))}while(X.filter(v=>Math.abs(v)===m).length!==1);
+  const v=X.find(x=>Math.abs(x)===m);const res=[v,v,v,v];
+  return{type:"compCanon",stmt:T`Compressez dans la base canonique, avec duplication, le carré $${sqTex(X,dec)}$ <span class="sq" data-v="${X}"></span>. Donnez les 4 pixels obtenus.`,
+    input:{kind:"numbers",labels:PIX.map(p=>p+" ="),answer:res},
+    sol:T`La plus grande valeur absolue est $|${dec(v)}|=${dec(m)}$. On garde $${dec(v)}$ et on la recopie dans les 4 pixels : $${sqTex(res,dec)}$ <span class="sq" data-v="${res}"></span>`};
+}
+const GEN={
+  base2:{label:"Base de ℝ²",f:genBase2}, base3:{label:"Base de ℝ³",f:genBase3}, det:{label:"Déterminant",f:genDet},
+  coords:{label:"Coordonnées dans B′",f:genCoords}, coordsInv:{label:"Retour en base canonique",f:genCoordsInv},
+  nature:{label:"Nature d'un Vect",f:genNature}, lineaire:{label:"Linéaire ou pas ?",f:genLineaire},
+  matrice:{label:"Matrice de f",f:genMatrice}, image:{label:"Image d'un vecteur",f:genImage}, imagesBase:{label:"f donnée par les images de la base",f:genImagesBase},
+  transfo:{label:"Transformation géométrique",f:genTransfo}, compo:{label:"Composition",f:genCompo},
+  inverse2:{label:"Inverse (pivot de Gauss)",f:genInverse2}, chgt:{label:"Matrice dans une nouvelle base",f:genChgt},
+  compCanon:{label:"Compression (base canonique)",f:genCompCanon}, compAdapt:{label:"Compression (base adaptée)",f:genCompAdapt}
+};
+
+/* ---------- saisie / correction ---------- */
+function parseNum(s){
+  s=String(s).trim().replace("−","-").replace(",",".");
+  if(s==="") return NaN;
+  if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)){const [a,b]=s.split("/").map(Number);return b===0?NaN:a/b}
+  return /^-?\d+(\.\d+)?$/.test(s)?Number(s):NaN;
+}
+const near=(a,b)=>Math.abs(a-b)<1e-9;
+function stat(type,ok){const s=store.get(K_STAT,{});s[type]=s[type]||{ok:0,total:0};s[type].total++;if(ok)s[type].ok++;store.set(K_STAT,s)}
+function logError(label,stmt,sol){const e=store.get(K_ERR,[]);e.unshift({label,stmt,sol,date:new Date().toLocaleDateString("fr-FR")});store.set(K_ERR,e.slice(0,80))}
+
+function renderEx(ex,idx,onDone){
+  const card=document.createElement("div");card.className="ex";
+  const label=GEN[ex.type].label;
+  card.innerHTML=`<div>${idx?`<span class="num">${idx}.</span>`:""}<span class="tag">${label}</span></div><div class="ex-stmt">${ex.stmt}</div><div class="ex-input"></div>
+    <div class="row"><button class="btn small" data-a="check">Vérifier</button><button class="btn ghost small" data-a="sol">Voir la correction</button></div>
+    <div class="feedback"></div><div class="ex-sol corr">${ex.sol}</div>`;
+  const zone=card.querySelector(".ex-input");let sel=null,done=false;const inputs=[];
+  if(ex.input.kind==="choice"){
+    ex.input.options.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;
+      b.onclick=()=>{if(done)return;sel=i;zone.querySelectorAll(".opt").forEach((x,j)=>x.classList.toggle("sel",j===i))};zone.appendChild(b)});
+  }else if(ex.input.kind==="numbers"){
+    const w=document.createElement("div");w.className="nums";
+    ex.input.labels.forEach(l=>{const lb=document.createElement("label");lb.innerHTML=`<span>${l}</span>`;const inp=document.createElement("input");inp.className="n";inp.inputMode="decimal";lb.appendChild(inp);w.appendChild(lb);inputs.push(inp)});
+    zone.appendChild(w);
+  }else{
+    const g=document.createElement("div");g.className="mat";g.style.gridTemplateColumns=`repeat(${ex.input.cols},64px)`;
+    for(let i=0;i<ex.input.rows*ex.input.cols;i++){const inp=document.createElement("input");inp.className="n";inp.inputMode="decimal";g.appendChild(inp);inputs.push(inp)}
+    const lab=document.createElement("div");lab.className="row";lab.innerHTML=`<span style="font-family:var(--mono)">=</span>`;lab.prepend(g);zone.appendChild(lab);
+  }
+  inputs.forEach(inp=>inp.addEventListener("keydown",e=>{if(e.key==="Enter")check()}));
+  const fb=card.querySelector(".feedback"),solEl=card.querySelector(".ex-sol");
+  function finish(ok){
+    done=true;solEl.classList.add("on");
+    fb.className="feedback "+(ok?"good":"bad");fb.textContent=ok?"Juste !":"Pas tout à fait : regarde la correction.";
+    stat(ex.type,ok);if(!ok)logError(label,ex.stmt,ex.sol);
+    card.querySelector('[data-a="check"]').disabled=true;
+    if(onDone)onDone(ok);
+  }
+  function check(){
+    if(done)return;
+    if(ex.input.kind==="choice"){
+      if(sel===null){fb.className="feedback bad";fb.textContent="Choisis une réponse.";return}
+      const btns=zone.querySelectorAll(".opt");btns.forEach((b,i)=>{b.disabled=true;if(i===ex.input.answer)b.classList.add("good");else if(i===sel)b.classList.add("bad")});
+      finish(sel===ex.input.answer);
+    }else{
+      const exp=ex.input.kind==="numbers"?ex.input.answer:ex.input.answer.flat();
+      const vals=inputs.map(i=>parseNum(i.value));
+      if(vals.some(isNaN)){fb.className="feedback bad";fb.textContent="Remplis toutes les cases avec des nombres (fractions : 1/2).";return}
+      let ok=true;vals.forEach((v,i)=>{const g=near(v,exp[i]);ok=ok&&g;inputs[i].classList.add(g?"good":"bad");inputs[i].readOnly=true});
+      finish(ok);
+    }
+  }
+  card.querySelector('[data-a="check"]').onclick=check;
+  card.querySelector('[data-a="sol"]').onclick=()=>{if(!done){finish(false);fb.textContent="Correction affichée (comptée comme erreur)."}else solEl.classList.toggle("on")};
+  tex(card);return card;
+}
+
+/* ---------- entraînement ---------- */
+const area=document.getElementById("train-area"),chips=document.getElementById("chips");
+let curType=null;
+function newQ(type){
+  curType=type;
+  chips.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.t===type));
+  const t=type==="rand"?pick(Object.keys(GEN)):type;
+  area.innerHTML="";area.appendChild(renderEx(GEN[t].f(),0));
+  const nb=document.createElement("button");nb.className="btn";nb.textContent="Question suivante →";nb.onclick=()=>newQ(curType);area.appendChild(nb);
+}
+const rc=document.createElement("button");rc.className="chip rand";rc.dataset.t="rand";rc.textContent="Au hasard";rc.onclick=()=>newQ("rand");chips.appendChild(rc);
+Object.entries(GEN).forEach(([k,g])=>{const c=document.createElement("button");c.className="chip";c.dataset.t=k;c.textContent=g.label;c.onclick=()=>newQ(k);chips.appendChild(c)});
+document.getElementById("ds-btn").onclick=()=>{
+  curType=null;chips.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));
+  const order=["base2","base3","base3","coords","coordsInv","nature","lineaire","lineaire","matrice","transfo","imagesBase","compo","inverse2","chgt","compAdapt"];
+  area.innerHTML="";const bar=document.createElement("div");bar.className="scorebar";area.appendChild(bar);
+  let ok=0,dn=0;const upd=()=>bar.innerHTML=`<span>Sujet type DS</span><span>${dn}/${order.length} faites · ${ok} justes</span>`;upd();
+  const titles={0:"Bases, coordonnées, Vect",6:"Applications linéaires",8:"Matrices, transformations, composition",12:"Changement de base",14:"Compression d'images"};
+  order.forEach((t,i)=>{
+    if(titles[i]){const h=document.createElement("h3");h.textContent=titles[i];area.appendChild(h)}
+    area.appendChild(renderEx(GEN[t].f(),i+1,r=>{dn++;if(r)ok++;upd()}));
+  });
+  const nb=document.createElement("button");nb.className="btn";nb.textContent="Générer un autre sujet";nb.onclick=()=>{document.getElementById("ds-btn").click();window.scrollTo({top:0})};area.appendChild(nb);
+};
+
+/* ---------- QCM ---------- */
+const QCM=[
+  {q:T`Combien de vecteurs contient une base de $\mathbb R^3$ ?`,o:["3","2","4","Ça dépend des vecteurs"],e:T`Toutes les bases d'un espace ont le même nombre de vecteurs : la dimension. $\dim\mathbb R^3=3$.`},
+  {q:T`Une famille de 4 vecteurs de $\mathbb R^3$ est…`,o:["Toujours liée","Toujours libre","Toujours une base","Libre si aucun vecteur n'est nul"],e:T`En dimension 3, une famille libre a au plus 3 vecteurs. Avec 4, elle est forcément liée.`},
+  {q:T`$\mathrm{Vect}(\vec u,\vec v)$ est…`,o:["Toujours un sous-espace vectoriel","Toujours un plan","Toujours une base","Un SEV seulement si u et v sont libres"],e:T`Un Vect est toujours un SEV. C'est un plan seulement si $\vec u,\vec v$ sont non colinéaires.`},
+  {q:T`On trouve $f(\vec 0)\neq\vec 0$. Que peut-on conclure ?`,o:["f n'est pas linéaire","f est linéaire","On ne peut rien conclure","f est bijective"],e:T`Toute application linéaire vérifie $f(\vec 0)=\vec 0$. Si ce n'est pas le cas, elle n'est pas linéaire.`},
+  {q:T`On trouve $f(\vec 0)=\vec 0$. Que peut-on conclure ?`,o:["On ne peut rien conclure","f est linéaire","f n'est pas linéaire","f est injective"],e:T`Condition nécessaire mais pas suffisante : $f(x)=x^2$ vérifie $f(0)=0$ sans être linéaire.`},
+  {q:T`$f:\mathbb R^3\to\mathbb R^2$ linéaire. Taille de sa matrice ?`,o:["2 lignes × 3 colonnes","3 lignes × 2 colonnes","3 × 3","2 × 2"],e:T`Lignes = dimension d'arrivée (2), colonnes = dimension de départ (3).`},
+  {q:T`$f$ a pour matrice $A$, $g$ pour matrice $B$. La matrice de $g\circ f$ est…`,o:["B × A","A × B","A + B","A × B ou B × A, c'est pareil"],e:T`On applique $f$ d'abord : sa matrice est à droite. Le produit n'est pas commutatif.`},
+  {q:T`Trois vecteurs de $\mathbb R^3$ ont un déterminant nul. Alors…`,o:["Ils sont coplanaires (famille liée)","Ils forment une base","L'un d'eux est forcément nul","Ils sont deux à deux colinéaires"],e:T`$\det=0$ signifie famille liée : les trois vecteurs sont dans un même plan. Aucun n'est forcément nul.`},
+  {q:T`Nature de $\mathrm{Vect}\big((1,2,3),(2,4,6)\big)$ ?`,o:["Une droite","Un plan","Tout ℝ³","Un point"],e:T`$(2,4,6)=2(1,2,3)$ : un seul vecteur utile, dimension 1.`},
+  {q:T`$B_1$ ancienne base, $B_2$ nouvelle base. Les coordonnées dans $B_2$ s'obtiennent par…`,o:["(P_{B₂,B₁})⁻¹ × X_{B₁}","P_{B₂,B₁} × X_{B₁}","X_{B₁} × P_{B₂,B₁}","P_{B₂,B₁} × X_{B₂}"],e:T`$X_{B_1}=P_{B_2,B_1}X_{B_2}$, donc $X_{B_2}=(P_{B_2,B_1})^{-1}X_{B_1}=P_{B_1,B_2}X_{B_1}$.`},
+  {q:T`Les colonnes de $P_{B_2,B_1}$ (matrice de passage de $B_2$ vers $B_1$) contiennent…`,o:["Les vecteurs de B₂, écrits dans B₁","Les vecteurs de B₁, écrits dans B₂","Les images des vecteurs par f","Les coordonnées de x"],e:T`$P_{B_2,B_1}$ est formée des coordonnées des vecteurs de $B_2$ dans $B_1$, rangées en colonnes.`},
+  {q:T`Taille de $A\times B$ si $A$ est 2×3 et $B$ est 3×4 ?`,o:["2 × 4","3 × 3","4 × 2","Produit impossible"],e:T`$(2\times3)\times(3\times4)$ : les 3 « internes » se simplifient, il reste $2\times4$.`},
+  {q:T`$\{(x,y)\mid y=2x+1\}$ est-il un SEV de $\mathbb R^2$ ?`,o:["Non, il ne contient pas (0,0)","Oui, c'est une droite","Oui, c'est un Vect","Non, car ce n'est pas un plan"],e:T`$(0,0)$ ne vérifie pas $0=2\cdot0+1$. Un SEV contient toujours $\vec 0$.`},
+  {q:"Une famille qui contient le vecteur nul est…",o:["Liée","Libre","Une base","Génératrice"],e:T`$1\cdot\vec 0=\vec 0$ est une combinaison nulle à coefficient non nul : la famille est liée.`},
+  {q:T`Inverse de $P=\begin{pmatrix}2&1\\1&1\end{pmatrix}$ ?`,o:["((1,−1),(−1,2))","((1,1),(1,2))","((2,−1),(−1,1))","((−1,1),(1,−2))"],e:T`Par le pivot de Gauss, ou en vérifiant : $\begin{pmatrix}2&1\\1&1\end{pmatrix}\begin{pmatrix}1&-1\\-1&2\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}=I$.`},
+  {q:T`$f:E\to F$ de matrice $A$. Avec $Q$ (passage au départ) et $P$ (passage à l'arrivée), la nouvelle matrice est…`,o:["A′ = P⁻¹ A Q","A′ = Q⁻¹ A P","A′ = P A Q⁻¹","A′ = A P⁻¹ Q"],e:T`De droite à gauche : $Q$ passe en anciennes coordonnées, $A$ applique $f$, $P^{-1}$ ramène dans la nouvelle base d'arrivée.`},
+  {q:"La translation de vecteur (1,1) est-elle linéaire ?",o:["Non, elle envoie (0,0) sur (1,1)","Oui, c'est une transformation du plan","Oui, car elle conserve les longueurs","Seulement en dimension 2"],e:T`Une application linéaire vérifie $f(\vec 0)=\vec 0$. Ici $l(0,0)=(1,1)$ : pas linéaire.`},
+  {q:T`Matrice de la rotation de centre $O$ d'angle $\frac\pi2$ ?`,o:["((0,−1),(1,0))","((0,1),(−1,0))","((−1,0),(0,−1))","((1,0),(0,−1))"],e:T`$\vec e_1\to(0,1)$ (1re colonne) et $\vec e_2\to(-1,0)$ (2e colonne) : $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$.`},
+  {q:"Matrice de la symétrie orthogonale par rapport à l'axe des abscisses ?",o:["((1,0),(0,−1))","((−1,0),(0,1))","((0,1),(1,0))","((1,0),(0,0))"],e:T`$(x,y)\mapsto(x,-y)$ : $\vec e_1$ fixe, $\vec e_2\to(0,-1)$.`},
+  {q:T`Compression d'images : pourquoi utilise-t-on $Q=\frac14P$ ?`,o:["Q = P⁻¹ : elle donne les coordonnées dans la base adaptée B′","Q divise la luminosité par 4","Q garde 25 % de l'information","Q est la matrice de passage de B′ vers B"],e:T`$Q\times P=I$, donc $Q=P^{-1}$ : $X'=Q\,X$ donne les coordonnées dans $B'$.`},
+  {q:"f(1,0,0), f(0,1,0), f(0,0,1) sont connus. Que sait-on de f ?",o:["Tout : f(x,y,z) = x f(e₁) + y f(e₂) + z f(e₃)","Seulement ces 3 valeurs","f(x,y,z) pour x, y, z entiers uniquement","Rien sans la formule"],e:"Par linéarité, l'image de la base suffit à connaître f partout. Les 3 images sont les colonnes de la matrice."},
+  {q:T`Les colonnes de la matrice de $f$ dans la base canonique sont…`,o:["Les images f(e₁), f(e₂), …","Les vecteurs de la base canonique","Les coefficients de chaque composante","Les antécédents de 0"],e:T`On range $f(\vec e_j)$ dans la colonne $j$. Les lignes, elles, donnent les coefficients de chaque composante.`}
+];
+let qOk=0,qDone=0;
+function renderQCM(){
+  const zone=document.getElementById("qcm-area");zone.innerHTML="";qOk=0;qDone=0;
+  const qs=shuffle(QCM);const sc=document.getElementById("qcm-score");
+  const upd=()=>sc.innerHTML=`<span>QCM de cours</span><span>${qDone}/${qs.length} · ${qOk} justes</span>`;upd();
+  qs.forEach((q,n)=>{
+    const card=document.createElement("div");card.className="ex";
+    const opts=shuffle(q.o.map((t,i)=>({t,good:i===0})));
+    card.innerHTML=`<div><span class="num">${n+1}.</span></div><div class="ex-stmt">${q.q}</div><div class="ex-input"></div><div class="feedback"></div><div class="ex-sol corr">${q.e}</div>`;
+    const z=card.querySelector(".ex-input");
+    opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o.t;
+      b.onclick=()=>{
+        z.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(opts[j].good)x.classList.add("good")});
+        if(!o.good)b.classList.add("bad");
+        const fb=card.querySelector(".feedback");fb.className="feedback "+(o.good?"good":"bad");fb.textContent=o.good?"Juste !":"Raté.";
+        card.querySelector(".ex-sol").classList.add("on");
+        qDone++;if(o.good)qOk++;else logError("QCM de cours",q.q,`Bonne réponse : <b>${q.o[0]}</b>. ${q.e}`);
+        stat("qcm",o.good);upd();
+      };z.appendChild(b)});
+    zone.appendChild(card);
+  });
+  tex(zone);
+}
+document.getElementById("qcm-reset").onclick=renderQCM;
+
+/* ---------- erreurs & progression ---------- */
+function renderErrors(){
+  const s=store.get(K_STAT,{});const labels=Object.assign({},...Object.entries(GEN).map(([k,g])=>({[k]:g.label})),{qcm:"QCM de cours"});
+  const rows=Object.keys(labels).filter(k=>s[k]).map(k=>{const r=s[k],pc=Math.round(100*r.ok/r.total);
+    return `<tr><td>${labels[k]}</td><td>${r.ok}/${r.total}</td><td style="width:40%"><div class="bar"><i style="width:${pc}%"></i></div></td><td>${pc} %</td></tr>`});
+  document.getElementById("stats").innerHTML=rows.length?`<table class="stats"><tr><th>Type</th><th>Justes</th><th>Réussite</th><th></th></tr>${rows.join("")}</table>`:`<p class="empty">Aucune question faite pour l'instant.</p>`;
+  const e=store.get(K_ERR,[]);const list=document.getElementById("errlist");
+  list.innerHTML=e.length?"":`<p class="empty">Carnet vide. Les questions ratées en entraînement et au QCM arrivent ici.</p>`;
+  e.forEach((x,i)=>{const d=document.createElement("div");d.className="err";
+    d.innerHTML=`<div class="meta"><span>${x.label} · ${x.date}</span><button class="btn ghost small">Retirer</button></div><div class="ex-stmt">${x.stmt}</div><details><summary>Correction</summary><div class="corr">${x.sol}</div></details>`;
+    d.querySelector("button").onclick=()=>{const a=store.get(K_ERR,[]);a.splice(i,1);store.set(K_ERR,a);renderErrors()};list.appendChild(d)});
+  tex(list);
+}
+document.getElementById("clear-err").onclick=()=>{if(confirm("Effacer tout le carnet d'erreurs et la progression ?")){store.set(K_ERR,[]);store.set(K_STAT,{});renderErrors()}};
+
+/* ---------- visualiseur ---------- */
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const mids=["ma","mb","mc","md"].map(id=>document.getElementById(id));
+function drawVisu(){
+  const dpr=window.devicePixelRatio||1,S=cv.clientWidth||520;cv.width=S*dpr;cv.height=S*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const [a,b,c,d]=mids.map(i=>parseFloat(i.value)||0);const D=a*d-b*c;
+  const U=S/12,O=S/2,X=x=>O+x*U,Y=y=>O-y*U;
+  ctx.clearRect(0,0,S,S);
+  ctx.lineWidth=1;ctx.strokeStyle="#edf0f6";
+  for(let k=-6;k<=6;k++){ctx.beginPath();ctx.moveTo(X(k),0);ctx.lineTo(X(k),S);ctx.stroke();ctx.beginPath();ctx.moveTo(0,Y(k));ctx.lineTo(S,Y(k));ctx.stroke()}
+  if(D!==0){ctx.strokeStyle="rgba(36,73,184,.16)";
+    for(let k=-12;k<=12;k++){
+      ctx.beginPath();ctx.moveTo(X(k*a-20*b),Y(k*c-20*d));ctx.lineTo(X(k*a+20*b),Y(k*c+20*d));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(X(k*b-20*a),Y(k*d-20*c));ctx.lineTo(X(k*b+20*a),Y(k*d+20*c));ctx.stroke()}}
+  ctx.strokeStyle="#9aa3b8";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,O);ctx.lineTo(S,O);ctx.moveTo(O,0);ctx.lineTo(O,S);ctx.stroke();
+  ctx.setLineDash([5,4]);ctx.strokeStyle="#7a8399";ctx.strokeRect(X(0),Y(1),U,U);ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(a),Y(c));ctx.lineTo(X(a+b),Y(c+d));ctx.lineTo(X(b),Y(d));ctx.closePath();
+  ctx.fillStyle=D>0?"rgba(36,73,184,.18)":D<0?"rgba(168,101,15,.22)":"rgba(196,57,45,.1)";ctx.fill();
+  const arrow=(x,y,col,lab)=>{
+    ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(x),Y(y));ctx.stroke();
+    const ang=Math.atan2(Y(y)-Y(0),X(x)-X(0));if(x||y){ctx.beginPath();ctx.moveTo(X(x),Y(y));
+      ctx.lineTo(X(x)-12*Math.cos(ang-.4),Y(y)-12*Math.sin(ang-.4));ctx.lineTo(X(x)-12*Math.cos(ang+.4),Y(y)-12*Math.sin(ang+.4));ctx.closePath();ctx.fill()}
+    ctx.font="600 14px IBM Plex Sans, sans-serif";ctx.fillText(lab,X(x)+8,Y(y)-8)};
+  arrow(b,d,"#2449b8","f(e₂)");arrow(a,c,"#c4392d","f(e₁)");
+  const fmt=x=>Number.isInteger(x)?String(x):String(+x.toFixed(2));
+  let msg;
+  if(D===0) msg=T`$\det=0$ : les deux colonnes sont <b>colinéaires</b>, le parallélogramme est aplati. Ce n'est pas une base, et $A$ n'est pas inversible : le plan est écrasé sur une droite (ou un point), $f$ perd de l'information.`;
+  else msg=T`$\det\neq0$ : colonnes <b>non colinéaires</b>. Elles forment une base de $\mathbb R^2$, et $A$ est inversible. Les aires sont multipliées par $|\det|=${fmt(Math.abs(D))}$`+(D<0?T`, et l'orientation est <b>inversée</b> (det négatif, effet miroir).`:".");
+  document.getElementById("vout").innerHTML=T`<span class="lab">Lecture</span>$$A=${texMat([[fmt(a),fmt(b)],[fmt(c),fmt(d)]])}\qquad \det A=${P(fmt(a))}\times${P(fmt(d))}-${P(fmt(b))}\times${P(fmt(c))}=${fmt(D)}$$<p>${msg}</p>`;
+  tex(document.getElementById("vout"));
+}
+mids.forEach(i=>i.addEventListener("input",drawVisu));
+document.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{b.dataset.pre.split(",").forEach((v,i)=>mids[i].value=v);drawVisu()});
+window.addEventListener("resize",()=>{if(document.getElementById("visu").classList.contains("on"))drawVisu()});
+
+/* ---------- démarrage ---------- */
+["cours","methodes","td","sujet","visu"].forEach(id=>tex(document.getElementById(id)));
+document.querySelectorAll("[data-jump]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=document.querySelector(a.getAttribute("href"));if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-110,behavior:"smooth"})}));
+renderQCM();newQ("rand");
+const h=location.hash.slice(1);if(h&&document.getElementById(h)&&document.getElementById(h).classList.contains("page"))go(h);
+</script>
+</body>
+</html>
