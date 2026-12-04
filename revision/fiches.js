@@ -105,8 +105,8 @@ window.REVISION_FICHES = [
     href: "revision-sql/index.html",
     semestres: ["S3"],
     domaine: "bdd",
-    description: "Bases du cours et des TP, QCM blanc PL/SQL (blocs anonymes, exceptions, curseurs), les 10 pièges classiques, flashcards, quiz, exercices et mémento PDF.",
-    notions: ["SQL", "PL/SQL", "Blocs anonymes", "Curseurs", "Procédures", "Fonctions", "Exceptions", "PRAGMA EXCEPTION_INIT", "Triggers", "Pièges classiques", "Mémento"],
+    description: "Le cours en 5 chapitres suivis de leurs TP corrigés, des tests généraux sur toutes les notions (QCM, lignes à écrire, blocs à placer, ordre, erreur à trouver, résultat à prédire), un carnet d'erreurs, des vidéos par fiche, flashcards et mémento PDF.",
+    notions: ["SQL", "Jointures", "Sous-requêtes", "GROUP BY", "Requêtes hiérarchiques", "Contraintes", "Vues", "Privilèges", "Index", "Transactions", "PL/SQL", "Curseurs", "Procédures", "Fonctions", "EXECUTE IMMEDIATE", "Exceptions", "PRAGMA EXCEPTION_INIT", "Triggers", "Pièges classiques", "Mémento"],
     activites: ["cours", "tp", "fiche", "flash", "quiz", "exos"]
   },
   {

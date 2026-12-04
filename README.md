@@ -195,3 +195,9 @@ Si un élément fixé en bas de la fiche gêne la barre d'outils, la remonter av
 - Les résultats sont enregistrés dans le `localStorage` (clé `tests-semestre-v1`) ; l'index des révisions les lit pour afficher « Ma progression ».
 
 `revision/fiches-a4/index.html` : une fiche A4 imprimable par matière du S3 (contenu dans `fiches-s3.js`, une page maximum par fiche). `index.html#msi` ouvre directement une fiche.
+
+## Site SQL & PL/SQL (`revision/revision-sql/`)
+
+- **Cours** : les fiches sont rangées en 5 chapitres dans `js/organisation.js` (`CHAPTERS` : fiches de cours puis TP du chapitre). Les codes des TP (TP 1-2, TP 3…) et les **vidéos YouTube** de fin de fiche (`VIDEOS`) sont aussi dans ce fichier.
+- **Tests** : `js/tests.js` tire des questions dans `QUIZ`, `GAPS`, `ORDERS` et `TESTQ` (`js/data-tests.js`). Formats de `TESTQ` : `ligne`, `trous`, `blocs`, `ordre`, `bug`, `sortie`, `qcm`, `multi` (décrits en haut du fichier). Liens directs : `#tests-general`, `#tests-express`, `#tests-exam`, `#test-<id fiche>`, `#test-chap-<id chapitre>`.
+- Thème et bouton Accueil : `styles/tokens.css`, `scripts/theme.js` et `scripts/revision.js`, comme les autres fiches.

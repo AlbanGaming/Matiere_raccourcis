@@ -1,32 +1,35 @@
-/* ============ Carnet de vol SQL : logique ============ */
+/* ============ Carnet de vol SQL : navigation, cours, flashcards, exercices, mémento ============
+   Les tests sont dans tests.js (chargé après ce fichier).
+   Thème et bouton Accueil : ../../scripts/theme.js et ../../scripts/revision.js (communs au site). */
 (function () {
 "use strict";
 
 /* ---------- utilitaires ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const store = {
   get(k, d) { try { const v = localStorage.getItem("cvsql_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("cvsql_" + k, JSON.stringify(v)); } catch (e) {} },
 };
 const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const modById = Object.fromEntries(MODULES.map((m) => [m.id, m]));
+const chapById = Object.fromEntries(CHAPTERS.map((c) => [c.id, c]));
 let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2200); }
 
 /* ---------- coloration SQL ---------- */
 const KW = ("SELECT FROM WHERE AND OR NOT IN IS NULL LIKE BETWEEN EXISTS ANY ALL DISTINCT AS ON JOIN INNER LEFT RIGHT FULL OUTER " +
-  "GROUP BY HAVING ORDER ASC DESC UNION INTERSECT MINUS INSERT INTO VALUES UPDATE SET DELETE TRUNCATE TABLE CREATE OR REPLACE " +
+  "GROUP BY HAVING ORDER ASC DESC UNION INTERSECT MINUS INSERT INTO VALUES UPDATE SET DELETE TRUNCATE TABLE CREATE REPLACE " +
   "VIEW INDEX DROP ALTER ADD MODIFY RENAME COLUMN TO CONSTRAINT CONSTRAINTS PRIMARY KEY FOREIGN REFERENCES UNIQUE CHECK DEFAULT " +
   "CASCADE WITH OPTION GRANT REVOKE PUBLIC ROLE CONNECT PRIOR START LEVEL DECLARE BEGIN END IF THEN ELSIF ELSE CASE WHEN LOOP " +
   "EXIT WHILE FOR REVERSE CURSOR OPEN FETCH CLOSE EXCEPTION RAISE PRAGMA EXCEPTION_INIT OTHERS RETURN RETURNING PROCEDURE FUNCTION " +
-  "PACKAGE BODY TRIGGER BEFORE AFTER INSTEAD OF EACH ROW STATEMENT COMPOUND FOLLOWS REFERENCING NEW OLD IS TYPE RECORD SUBTYPE " +
+  "PACKAGE BODY TRIGGER BEFORE AFTER INSTEAD OF EACH ROW STATEMENT COMPOUND FOLLOWS REFERENCING NEW OLD TYPE RECORD SUBTYPE " +
   "CONSTANT EXECUTE VARIABLE PRINT ACCEPT PROMPT COMMIT ROLLBACK TRANSACTION ISOLATION SERIALIZABLE READ COMMITTED " +
-  "GENERATED ALWAYS VIRTUAL NOCYCLE SIBLINGS CURRENT UPDATE ENABLE DISABLE TRIGGERS SCHEMA DATABASE EXPLAIN PLAN STORAGE " +
-  "NUMBER VARCHAR2 CHAR INTEGER DATE BOOLEAN NOT SERVEROUTPUT VERIFY OFF").split(" ");
+  "GENERATED ALWAYS VIRTUAL NOCYCLE SIBLINGS CURRENT ENABLE DISABLE TRIGGERS SCHEMA DATABASE EXPLAIN PLAN STORAGE " +
+  "NUMBER VARCHAR2 CHAR INTEGER DATE BOOLEAN SERVEROUTPUT VERIFY OFF INSERTING UPDATING DELETING SHOW ERRORS").split(" ");
 const KWSET = new Set(KW);
-const FN = new Set("COUNT SUM AVG MIN MAX NVL NVL2 DECODE SUBSTR LPAD UPPER LENGTH TRUNC ROUND TO_DATE TO_CHAR SYSDATE MONTHS_BETWEEN EXTRACT ROWNUM DBMS_OUTPUT PUT_LINE RAISE_APPLICATION_ERROR SQLCODE SQLERRM NO_DATA_FOUND TOO_MANY_ROWS DUP_VAL_ON_INDEX ZERO_DIVIDE VALUE_ERROR INVALID_NUMBER INVALID_CURSOR CURSOR_ALREADY_OPEN SQL USER DUAL".split(" "));
+const FN = new Set("COUNT SUM AVG MIN MAX NVL NVL2 DECODE SUBSTR LPAD UPPER LENGTH TRUNC ROUND TO_DATE TO_CHAR SYSDATE MONTHS_BETWEEN EXTRACT ROWNUM DBMS_OUTPUT PUT_LINE RAISE_APPLICATION_ERROR SQLCODE SQLERRM NO_DATA_FOUND TOO_MANY_ROWS DUP_VAL_ON_INDEX ZERO_DIVIDE VALUE_ERROR INVALID_NUMBER INVALID_CURSOR CURSOR_ALREADY_OPEN SQL USER DUAL SYS_CONNECT_BY_PATH CONNECT_BY_ROOT CONNECT_BY_ISLEAF".split(" "));
 function hl(src) {
   const re = /(--[^\n]*)|('(?:[^']|'')*')|(%(?:TYPE|ROWTYPE|NOTFOUND|FOUND|ROWCOUNT|ISOPEN))|(:(?:NEW|OLD|new|old)\b)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_$#]*)|([\s\S])/g;
   let out = "", m;
@@ -48,105 +51,118 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest(".copy"); if (!b) return;
   const txt = b.previousElementSibling.textContent;
   const done = () => { b.textContent = "Copié"; setTimeout(() => (b.textContent = "Copier"), 1200); };
-  try {
-    navigator.clipboard.writeText(txt).then(done, () => { selectText(b.previousElementSibling); b.textContent = "Ctrl+C"; });
-  } catch (err) { selectText(b.previousElementSibling); }
+  try { navigator.clipboard.writeText(txt).then(done, () => { selectText(b.previousElementSibling); b.textContent = "Ctrl+C"; }); }
+  catch (err) { selectText(b.previousElementSibling); }
 });
 function selectText(el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
 
-/* ---------- thème ---------- */
-const THEMES = ["auto", "light", "dark"];
-function applyTheme(t) {
-  if (t === "auto") document.documentElement.removeAttribute("data-theme");
-  else document.documentElement.setAttribute("data-theme", t);
-  $("#themeBtn").textContent = "Thème : " + ({ auto: "auto", light: "clair", dark: "sombre" })[t];
-}
-let theme = store.get("theme", "auto"); applyTheme(theme);
-$("#themeBtn").addEventListener("click", () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; store.set("theme", theme); applyTheme(theme); });
-
 /* ---------- progression ---------- */
 let done = store.get("done", {});
-function setDone(id, v) { done[id] = v; store.set("done", done); renderBoard(); renderToc(); }
+function setDone(id, v) { done[id] = v; store.set("done", done); renderHome(); renderToc(); }
+const chapMods = (ch) => ch.cours.concat(ch.tp).map((id) => modById[id]).filter(Boolean);
+
+/* ---------- options de sélection groupées par chapitre ---------- */
+function moduleOptions(withAll, filter) {
+  let h = withAll ? '<option value="all">Tous les chapitres</option>' : "";
+  CHAPTERS.forEach((ch) => {
+    const ms = chapMods(ch).filter((m) => !filter || filter(m));
+    if (!ms.length) return;
+    h += '<optgroup label="' + ch.n + ". " + esc(ch.title) + '">' + ms.map((m) => '<option value="' + m.id + '">' + esc(m.code + " · " + m.title) + "</option>").join("") + "</optgroup>";
+  });
+  return h;
+}
 
 /* ---------- navigation ---------- */
-const QUIZ_LINKS = { "quiz-type": "type", "quiz-tp": "tpexam", "quiz-exam": "exam", "quiz-qcm3": "qcm3" };
-const VIEWS = ["accueil", "fiches", "flashcards", "quiz", "exercices", "memento"];
+const VIEWS = ["accueil", "cours", "tests", "flashcards", "exercices", "memento"];
+const LEGACY = { fiches: "cours", quiz: "tests", "quiz-exam": "tests-exam", "quiz-qcm3": "tests-general", "quiz-tp": "tests-general", "quiz-type": "tests-general" };
+let lastView = null;
 function route() {
-  let h = (location.hash || "#accueil").slice(1);
-  let view = h, fiche = null;
-  if (h.startsWith("fiche-")) { view = "fiches"; fiche = h.slice(6); }
-  const qmode = QUIZ_LINKS[h];
-  if (qmode) view = "quiz";
+  let h = decodeURIComponent((location.hash || "#accueil").slice(1));
+  if (LEGACY[h]) { history.replaceState(null, "", "#" + LEGACY[h]); h = LEGACY[h]; }
+  let view = h, fiche = null, testCmd = null;
+  if (h.startsWith("fiche-")) { view = "cours"; fiche = h.slice(6); }
+  else if (h === "tests" || h.startsWith("tests-") || h.startsWith("test-")) { view = "tests"; testCmd = h; }
   if (!VIEWS.includes(view)) view = "accueil";
   VIEWS.forEach((v) => ($("#view-" + v).hidden = v !== view));
   $$(".nav a").forEach((a) => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  if (view === "fiches") openFiche(fiche && modById[fiche] ? fiche : store.get("lastFiche", MODULES[0].id), !!fiche);
+  if (view === "accueil") renderHome();
+  if (view === "cours") openFiche(fiche && modById[fiche] ? fiche : store.get("lastFiche", MODULES[0].id));
   if (view === "flashcards") renderCard();
-  if (qmode) startQuiz(qmode);
-  window.scrollTo(0, 0);
+  if (view === "tests" && window.SQLTests) window.SQLTests.route(testCmd);
+  if (!(view === "tests" && testCmd && testCmd !== "tests") || lastView !== "tests") window.scrollTo(0, 0);
+  lastView = view;
+  const titles = { accueil: "SQL & PL/SQL", cours: "Cours", tests: "Tests", flashcards: "Flashcards", exercices: "Exercices", memento: "Mémento" };
+  document.title = (view === "cours" && modById[currentFiche] ? modById[currentFiche].title : titles[view]) + " — Carnet de vol SQL";
 }
 window.addEventListener("hashchange", route);
 
 /* ---------- accueil ---------- */
-function renderBoard() {
+function renderHome() {
   const n = MODULES.filter((m) => done[m.id]).length;
-  $("#boardCount").textContent = n + " / " + MODULES.length + " maîtrisées";
-  $("#boardMeter").style.width = (100 * n / MODULES.length) + "%";
-  $("#boardRows").innerHTML = MODULES.map((m) =>
-    '<div class="board-row" data-go="' + m.id + '" tabindex="0"><span class="code">' + m.code + "</span><span>" + m.title +
-    '</span><span class="st ' + (done[m.id] ? "st-ok" : "st-todo") + '">' + (done[m.id] ? "MAÎTRISÉ" : "À RÉVISER") + "</span></div>").join("");
+  $("#stDone").textContent = n + " / " + MODULES.length;
+  const best = store.get("bestGeneral", null);
+  $("#stBest").textContent = best === null ? "—" : best + " %";
+  const nc = window.SQLTests ? window.SQLTests.carnetCount() : 0;
+  $("#stCarnet").textContent = nc;
+  const nb = $("#navCarnet"); nb.hidden = !nc; nb.textContent = nc;
+  const last = store.get("lastFiche", null);
+  if (last && modById[last]) {
+    $("#continueBox").hidden = false; $("#continueBox").href = "#fiche-" + last;
+    $("#continueTitle").textContent = modById[last].code + " · " + modById[last].title;
+    $("#heroCours").textContent = "Reprendre le cours"; $("#heroCours").href = "#fiche-" + last;
+  }
+  $("#chapterGrid").innerHTML = CHAPTERS.map((ch) => {
+    const ms = chapMods(ch), k = ms.filter((m) => done[m.id]).length;
+    const next = ms.find((m) => !done[m.id]) || ms[0];
+    return '<article class="chap' + (k === ms.length ? " full" : "") + '"><span class="chap-n">' + (k === ms.length ? "✓" : ch.n) + "</span>" +
+      "<div><h3>" + esc(ch.title) + "</h3><p>" + esc(ch.desc) + "</p></div>" +
+      '<div class="chap-list">' + ms.map((m) => '<a href="#fiche-' + m.id + '" class="' + (done[m.id] ? "done " : "") + (m.isTP ? "tp" : "") + '" title="' + esc(m.title) + '">' + esc(m.code) + "</a>").join("") + "</div>" +
+      '<div class="chap-side"><div class="chap-foot"><div class="bar" aria-hidden="true"><i style="width:' + (100 * k / ms.length) + '%"></i></div><span>' + k + " / " + ms.length + " maîtrisées</span></div>" +
+      '<div class="btn-row"><a class="btn small primary" href="#fiche-' + next.id + '">' + (k === ms.length ? "Revoir" : k ? "Continuer" : "Commencer") + '</a><a class="btn small" href="#test-chap-' + ch.id + '">Tester</a></div></div></article>';
+  }).join("");
 }
-$("#boardRows").addEventListener("click", (e) => { const r = e.target.closest("[data-go]"); if (r) location.hash = "fiche-" + r.dataset.go; });
-$("#boardRows").addEventListener("keydown", (e) => { const r = e.target.closest("[data-go]"); if (r && e.key === "Enter") location.hash = "fiche-" + r.dataset.go; });
 $("#trapList").innerHTML = TRAPS.map((t) => "<li><span>" + t + "</span></li>").join("");
 function schemaHTML(list) {
   return (list || SCHEMA).map(([t, cols]) => '<div class="tbl"><b>' + t + "</b><ul>" + cols.map(([c, k]) =>
     "<li><span>" + c + '</span><span class="k">' + k + "</span></li>").join("") + "</ul></div>").join("");
 }
 $("#schemaHome").innerHTML = schemaHTML();
-$("#schemaEx").innerHTML = schemaHTML();
 $("#schemaTP").innerHTML = schemaHTML(SCHEMA_TP);
-$("#statCards").textContent = CARDS.length + " cartes";
-$("#statQuiz").textContent = QUIZ.length + " questions";
-$("#statQ3").textContent = QUIZ.filter((q) => QCM3_EXAM.includes(q.m)).length + " questions";
-$("#statExos").textContent = (EXOS.length + GAPS.length + ORDERS.length) + " exercices";
 
-/* ---------- options de module (selects) ---------- */
-function moduleOptions(withAll) {
-  let h = withAll ? '<option value="all">Tous les thèmes</option>' : "";
-  Object.entries(GROUPS).forEach(([g, label]) => {
-    h += '<optgroup label="' + label + '">' + MODULES.filter((m) => m.group === g).map((m) => '<option value="' + m.id + '">' + m.code + " · " + m.title + "</option>").join("") + "</optgroup>";
-  });
-  return h;
-}
-
-/* ---------- fiches ---------- */
+/* ---------- cours : sommaire ---------- */
 let currentFiche = null;
-function renderToc() {
-  const q = $("#tocSearch").value.trim().toLowerCase();
-  let h = "";
-  Object.entries(GROUPS).forEach(([g, label]) => {
-    const ms = MODULES.filter((m) => m.group === g && (!q || ficheText(m).includes(q)));
-    if (!ms.length) return;
-    h += '<div class="toc-group">' + label + "</div>" + ms.map((m) =>
-      '<a href="#fiche-' + m.id + '" class="' + (m.id === currentFiche ? "on" : "") + '"><span class="c">' + m.code + "</span><span>" + m.title +
-      '</span><span class="d ' + (done[m.id] ? "done" : "") + '" title="' + (done[m.id] ? "Maîtrisée" : "À réviser") + '"></span></a>').join("");
-  });
-  $("#tocList").innerHTML = h || '<p style="color:var(--muted);font-size:14px">Aucune fiche ne contient ce terme.</p>';
-}
 const textCache = {};
 function ficheText(m) {
   if (!textCache[m.id]) {
-    const parts = [m.title, m.retenir.join(" ")];
+    const parts = [m.code, m.title, m.retenir.join(" ")];
     m.blocks.forEach((b) => { parts.push(b.h); b.items.forEach((it) => parts.push(JSON.stringify(it))); });
     textCache[m.id] = parts.join(" ").replace(/<[^>]+>/g, " ").toLowerCase();
   }
   return textCache[m.id];
 }
+function tocLink(m) {
+  return '<a href="#fiche-' + m.id + '" class="' + (m.id === currentFiche ? "on " : "") + (m.isTP ? "tp" : "") + '"' + (m.id === currentFiche ? ' aria-current="page"' : "") +
+    '><span class="c">' + esc(m.code) + "</span><span>" + esc(m.title) + '</span><span class="d ' + (done[m.id] ? "done" : "") + '" title="' + (done[m.id] ? "Maîtrisée" : "À réviser") + '"></span></a>';
+}
+function renderToc() {
+  const q = $("#tocSearch").value.trim().toLowerCase();
+  let h = "";
+  CHAPTERS.forEach((ch) => {
+    const match = (id) => modById[id] && (!q || ficheText(modById[id]).includes(q));
+    const cs = ch.cours.filter(match), ts = ch.tp.filter(match);
+    if (!cs.length && !ts.length) return;
+    h += '<div class="toc-ch"><b><span>' + ch.n + "</span>" + esc(ch.short) + "</b>" + cs.map((id) => tocLink(modById[id])).join("") +
+      (ts.length ? '<div class="toc-sub">Travaux pratiques</div>' + ts.map((id) => tocLink(modById[id])).join("") : "") + "</div>";
+  });
+  $("#tocList").innerHTML = h || '<p class="muted" style="font-size:14px;padding:8px">Aucune fiche ne contient ce terme.</p>';
+  const on = $("#tocList a.on"), toc = $(".toc");
+  if (on && toc && !q) { const t = on.offsetTop - toc.clientHeight / 2; if (on.offsetTop < toc.scrollTop || on.offsetTop > toc.scrollTop + toc.clientHeight - 40) toc.scrollTop = Math.max(0, t); }
+}
 $("#tocSearch").addEventListener("input", renderToc);
 $("#tocSelect").innerHTML = moduleOptions(false);
 $("#tocSelect").addEventListener("change", (e) => (location.hash = "fiche-" + e.target.value));
 
+/* ---------- cours : fiche ---------- */
 function renderItem(it) {
   switch (it[0]) {
     case "p": return "<p>" + it[1] + "</p>";
@@ -163,7 +179,7 @@ function renderItem(it) {
 function isolationHTML() {
   const A = ["Lecture sale", "Lecture non répétable", "Perte de mise à jour", "Lecture fantôme"];
   const L = [["READ UNCOMMITTED", [1, 1, 1, 1], ""], ["READ COMMITTED", [0, 1, 1, 1], "Oracle, défaut"], ["REPEATABLE READ", [0, 0, 0, 1], ""], ["SERIALIZABLE", [0, 0, 0, 0], "Oracle"]];
-  return '<div class="toolbar" style="margin:8px 0 0"><button class="btn small" type="button" data-iso-toggle>Masquer les réponses pour s\'entraîner</button></div>' +
+  return '<div class="btn-row" style="margin:8px 0 0"><button class="btn small" type="button" data-iso-toggle>Masquer les réponses pour s\'entraîner</button></div>' +
     '<div class="tbl-wrap"><table class="data iso"><thead><tr><th>Niveau</th>' + A.map((a) => "<th>" + a + "</th>").join("") + "</tr></thead><tbody>" +
     L.map(([n, v, o]) => "<tr><td><code>" + n + "</code>" + (o ? ' <span class="chip">' + o + "</span>" : "") + "</td>" +
       v.map((x) => '<td class="' + (x ? "y" : "n") + '" data-iso="' + (x ? "Possible" : "Évitée") + '">' + (x ? "Possible" : "Évitée") + "</td>").join("") + "</tr>").join("") +
@@ -183,45 +199,65 @@ document.addEventListener("click", (e) => {
   if (td) td.textContent = td.dataset.iso;
 });
 
-function openFiche(id, fromHash) {
+const YT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#ff0033"/><path d="M10 9.2v5.6l4.8-2.8z" fill="#fff"/></svg>';
+function videosHTML(m) {
+  const list = VIDEOS[m.id] || [];
+  if (!list.length) return "";
+  return '<section class="videos" aria-labelledby="vid-h"><h2 id="vid-h">' + YT_ICON + "Pour aller plus loin en vidéo</h2>" +
+    "<p>Des vidéos choisies pour ce chapitre. Elles s'ouvrent sur YouTube. Quand une vidéo n'utilise pas Oracle, la différence est indiquée.</p>" +
+    '<div class="vgrid">' + list.map((v) =>
+      '<a class="vcard" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">' +
+      '<span class="vthumb"><img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" alt="" loading="lazy" width="320" height="180" onerror="this.remove()"><span class="play" aria-hidden="true"></span><span class="lang">' + v.lang + "</span></span>" +
+      '<span class="vbody"><b>' + esc(v.title) + "</b>" + (v.note ? "<span>" + esc(v.note) + "</span>" : "") + "</span></a>").join("") +
+    "</div></section>";
+}
+function readMinutes(m) { return Math.max(2, Math.round(ficheText(m).split(/\s+/).length / 130)); }
+
+function openFiche(id) {
   const m = modById[id] || MODULES[0];
   currentFiche = m.id; store.set("lastFiche", m.id);
   $("#tocSelect").value = m.id;
+  const ch = chapById[m.chapter];
   const i = MODULES.indexOf(m), prev = MODULES[i - 1], next = MODULES[i + 1];
+  const nq = window.SQLTests ? window.SQLTests.countFor(m.id) : 0;
+  const nc = CARDS.filter((c) => c[0] === m.id).length;
   $("#ficheBody").innerHTML =
-    '<div class="fiche-head"><div><div class="eyebrow">' + m.code + " · " + GROUPS[m.group] + "</div><h1>" + m.title + '</h1><div class="src">Source : ' + m.src + "</div></div>" +
-    '<button class="btn ' + (done[m.id] ? "" : "primary") + '" type="button" id="doneBtn">' + (done[m.id] ? "✓ Maîtrisée (annuler)" : "Marquer comme maîtrisée") + "</button></div>" +
-    '<div class="retenir"><h3>À retenir</h3><ul>' + m.retenir.map((r) => "<li>" + r + "</li>").join("") + "</ul></div>" +
-    m.blocks.map((b) => '<section class="block"><h2>' + b.h + "</h2>" + b.items.map(renderItem).join("") + "</section>").join("") +
-    '<div class="fiche-foot">' + (prev ? '<a class="btn" href="#fiche-' + prev.id + '">← ' + prev.title + "</a>" : "<span></span>") +
-    '<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-train="cards">Flashcards du thème</button><button class="btn small" type="button" data-train="quiz">Quiz du thème</button></span>' +
-    (next ? '<a class="btn" href="#fiche-' + next.id + '">' + next.title + " →</a>" : "<span></span>") + "</div>";
-  $("#doneBtn").addEventListener("click", () => { setDone(m.id, !done[m.id]); openFiche(m.id); });
-  $$("[data-train]", $("#ficheBody")).forEach((b) => b.addEventListener("click", () => {
-    if (b.dataset.train === "cards") { $("#fcModule").value = m.id; buildDeck(); location.hash = "flashcards"; }
-    else { $("#quizModule").value = m.id; location.hash = "quiz"; setTimeout(() => startQuiz(m.id), 0); }
-  }));
+    '<div class="fiche-head"><div><div class="eyebrow">Chapitre ' + ch.n + " · " + esc(ch.title) + "</div><h1>" + esc(m.title) + "</h1>" +
+    '<div class="fiche-meta"><span class="chip ' + (m.isTP ? "tp" : "brand") + '">' + esc(m.code) + "</span><span>" + (m.isTP ? "TP corrigé" : "Cours") + " · " + esc(m.src) + "</span><span>· " + readMinutes(m) + " min de lecture</span></div></div>" +
+    '<button class="btn ' + (done[m.id] ? "" : "primary") + '" type="button" id="doneBtn" aria-pressed="' + !!done[m.id] + '">' + (done[m.id] ? "✓ Maîtrisée" : "Marquer comme maîtrisée") + "</button></div>" +
+    '<ul class="onpage" aria-label="Sur cette fiche">' + m.blocks.map((b, k) => '<li><a href="#" data-goto="b' + k + '">' + b.h.replace(/<[^>]+>/g, "") + "</a></li>").join("") + (VIDEOS[m.id] ? '<li><a href="#" data-goto="vid-h">Vidéos</a></li>' : "") + "</ul>" +
+    '<div class="retenir"><h2>À retenir</h2><ul>' + m.retenir.map((r) => "<li>" + r + "</li>").join("") + "</ul></div>" +
+    m.blocks.map((b, k) => '<section class="block" id="b' + k + '"><h2>' + b.h + "</h2>" + b.items.map(renderItem).join("") + "</section>").join("") +
+    '<div class="train"><div><h2>Vérifier ce qui est acquis</h2><p>' + nq + " questions de test sur cette fiche" + (nc ? " · " + nc + " flashcards" : "") + "</p></div>" +
+    '<div class="btn-row"><a class="btn primary" href="#test-' + m.id + '">Tester cette fiche</a>' + (nc ? '<button class="btn" type="button" id="toCards">Flashcards</button>' : "") + "</div></div>" +
+    videosHTML(m) +
+    '<nav class="fiche-foot" aria-label="Fiches voisines">' + (prev ? '<a class="pn" href="#fiche-' + prev.id + '"><small>← Précédente · ' + esc(prev.code) + "</small><b>" + esc(prev.title) + "</b></a>" : "") +
+    (next ? '<a class="pn next" href="#fiche-' + next.id + '"><small>Suivante · ' + esc(next.code) + " →</small><b>" + esc(next.title) + "</b></a>" : "") + "</nav>";
+  $("#doneBtn").addEventListener("click", () => { setDone(m.id, !done[m.id]); openFiche(m.id); toast(done[m.id] ? "Fiche marquée comme maîtrisée" : "Fiche remise à réviser"); });
+  const tc = $("#toCards"); if (tc) tc.addEventListener("click", () => { $("#fcModule").value = m.id; buildDeck(); location.hash = "flashcards"; });
+  $$("[data-goto]", $("#ficheBody")).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const t = document.getElementById(a.dataset.goto); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }));
   renderToc();
+  document.title = m.title + " — Carnet de vol SQL";
 }
 
 /* ---------- flashcards ---------- */
 let known = store.get("known", {});      // index carte -> 1 (sait) / 0 (à revoir)
 let deck = [], pos = 0;
-$("#fcModule").innerHTML = moduleOptions(true);
+$("#fcModule").innerHTML = moduleOptions(true, (m) => CARDS.some((c) => c[0] === m.id));
+function idsOf(mod) { return CARDS.map((c, i) => i).filter((i) => mod === "all" || CARDS[i][0] === mod); }
 function buildDeck(doShuffle) {
   const mod = $("#fcModule").value, f = $("#fcFilter").value;
-  deck = CARDS.map((c, i) => i).filter((i) => (mod === "all" || CARDS[i][0] === mod) && (f === "all" || known[i] !== 1));
+  deck = idsOf(mod).filter((i) => f === "all" || known[i] !== 1);
   if (doShuffle) deck = shuffle(deck);
   pos = 0; renderCard();
 }
 function renderCard() {
   const card = $("#fcCard"); card.classList.remove("flip");
-  const total = CARDS.filter((c, i) => $("#fcModule").value === "all" || c[0] === $("#fcModule").value);
-  const ids = CARDS.map((c, i) => i).filter((i) => $("#fcModule").value === "all" || CARDS[i][0] === $("#fcModule").value);
+  const ids = idsOf($("#fcModule").value);
   const k = ids.filter((i) => known[i] === 1).length, r = ids.filter((i) => known[i] === 0).length;
-  $("#fcStats").innerHTML = k + " sues · " + r + " à revoir · " + (total.length - k - r) + " jamais vues";
+  $("#fcStats").textContent = k + " sues · " + r + " à revoir · " + (ids.length - k - r) + " jamais vues";
   if (!deck.length) {
-    $("#fcTagF").textContent = ""; $("#fcQ").innerHTML = "Aucune carte à afficher. Toutes les cartes de ce thème sont marquées comme sues.";
+    $("#fcTagF").textContent = ""; $("#fcQ").innerHTML = "Toutes les cartes de ce thème sont marquées comme sues.";
     $("#fcA").innerHTML = ""; $("#fcCount").textContent = ""; return;
   }
   const c = CARDS[deck[pos]], m = modById[c[0]];
@@ -254,202 +290,36 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "ArrowLeft") step(-1);
 });
 
-/* ---------- quiz ---------- */
-$("#quizModule").innerHTML = moduleOptions(true);
-let qz = null, qTimer = null;
-const LET = "ABCDEFGH";
-const isMulti = (q) => Array.isArray(q.a);
-const fmtTime = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-function bestLabel() {
-  const b = store.get("bestExam", null), t = store.get("bestExamTP", null), q3 = store.get("bestQCM3", null);
-  $("#quizBest").textContent = "QCM blanc n°3 : " + (q3 === null ? "—" : q3 + " / 30") + " · Examen blanc : " + (b === null ? "—" : b + " / 20") + " · QCM blanc TP : " + (t === null ? "—" : t + " / 30");
-}
-bestLabel();
-function startQuiz(mode) {
-  clearInterval(qTimer);
-  let pool;
-  if (mode === "exam") pool = shuffle(QUIZ).slice(0, 20);
-  else if (mode === "tpexam") pool = shuffle(QUIZ.filter((q) => TP_EXAM.includes(q.m))).slice(0, 30);
-  else if (mode === "qcm3") pool = qcm3Pool();
-  else if (mode === "type") pool = QUIZ.filter((q) => q.t);
-  else { const mod = mode || $("#quizModule").value; pool = shuffle(QUIZ.filter((q) => mod === "all" || q.m === mod)); mode = undefined; }
-  qz = { label: MODE_LABELS[mode] || ("Quiz · " + (modById[$("#quizModule").value] ? modById[$("#quizModule").value].code + " · " + modById[$("#quizModule").value].title : "tous les thèmes")), mode, exam: mode === "exam" || mode === "tpexam" || mode === "qcm3", list: pool.map((q) => ({ q, order: q.keep ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)) })), i: 0, score: 0, wrong: [], left: null };
-  if (mode === "tpexam" || mode === "qcm3") {
-    qz.left = 45 * 60;
-    qTimer = setInterval(() => {
-      qz.left--;
-      const t = $("#qTimer"); if (t) t.textContent = fmtTime(Math.max(qz.left, 0));
-      if (qz.left <= 0) { clearInterval(qTimer); qz.timeout = true; qz.i = qz.list.length; renderQ(); }
-    }, 1000);
-  }
-  renderQ();
-  window.scrollTo(0, 0);
-}
-$("#quizStart").addEventListener("click", () => startQuiz());
-$$("[data-mode]").forEach((b) => b.addEventListener("click", () => startQuiz(b.dataset.mode)));
-$("#quizQuit").addEventListener("click", () => {
-  clearInterval(qTimer); qz = null; renderQ();
-  if (location.hash !== "#quiz") location.hash = "quiz"; else window.scrollTo(0, 0);
-});
-const MODE_LABELS = { exam: "Examen blanc · 20 questions", tpexam: "QCM blanc TP03 + TP04 · 30 questions · 45 min", type: "Questions type · 8 questions", qcm3: "QCM blanc n°3 · PL/SQL, exceptions, curseurs · 30 questions · 45 min" };
-// QCM n°3 : 30 questions, au moins 5 par thème, le reste au hasard
-function qcm3Pool() {
-  const byMod = QCM3_EXAM.map((m) => shuffle(QUIZ.filter((q) => q.m === m)));
-  const base = byMod.flatMap((l) => l.slice(0, 5));
-  const rest = shuffle(byMod.flatMap((l) => l.slice(5)));
-  return shuffle(base.concat(rest).slice(0, 30));
-}
-const CODE_RX = /SELECT|WHERE|FROM|CONNECT|PRAGMA|RAISE|:new|:old|new\.|GRANT|REVOKE|INSERT INTO|ALTER |CHECK \(|PUT_LINE|FETCH|EXIT WHEN|%ROWCOUNT|%NOTFOUND|%ROWTYPE|ELSIF|ELSEIF|ELIF|:=/i;
-// Toutes les options d'une question en code, ou aucune : la mise en forme ne doit pas trahir la réponse
-function codeOpts(q) { return q.o.filter((o) => CODE_RX.test(o)).length * 2 >= q.o.length; }
-function optHTML(txt, asCode) { return asCode ? "<code>" + esc(txt) + "</code>" : esc(txt); }
-function renderQ() {
-  const box = $("#quizBox");
-  $("#quizPicker").hidden = !!qz; $("#quizRun").hidden = !qz;
-  if (!qz) { box.innerHTML = ""; return; }
-  $("#quizModeLabel").textContent = qz.label;
-  if (qz.i >= qz.list.length) return renderScore();
-  const { q, order } = qz.list[qz.i], m = modById[q.m], multi = isMulti(q), asCode = codeOpts(q);
-  box.innerHTML = '<div class="q-progress"><span>Question ' + (qz.i + 1) + " / " + qz.list.length + "</span><span>" + m.code + " · " + m.title + "</span><span>" +
-    (qz.left !== null ? '<span class="q-timer" id="qTimer">' + fmtTime(qz.left) + "</span> · " : "") + "Score " + qz.score + "</span></div>" +
-    '<div class="q-bar"><i style="width:' + (100 * qz.i / qz.list.length) + '%"></i></div>' +
-    (multi ? '<div class="eyebrow" style="margin-bottom:6px">Plusieurs réponses possibles</div>' : "") +
-    '<div class="q-text">' + esc(q.q) + "</div>" + (q.c ? codeBox(q.c) : "") + '<div class="opts">' +
-    order.map((oi, k) => '<button class="opt" type="button" data-o="' + oi + '"><span class="l">' + LET[k] + "</span><span>" + optHTML(q.o[oi], asCode) + "</span></button>").join("") +
-    "</div>" + (multi ? '<div class="card-ctrl" style="justify-content:flex-end" id="qValidRow"><button class="btn primary" type="button" id="qValid">Valider</button></div>' : "") +
-    '<div id="qFeedback"></div>';
-  if (multi) {
-    $$(".opt", box).forEach((b) => b.addEventListener("click", () => b.classList.toggle("picked")));
-    $("#qValid").addEventListener("click", () => {
-      const sel = $$(".opt.picked", box).map((b) => +b.dataset.o);
-      if (sel.length) answer(sel);
-    });
-  } else $$(".opt", box).forEach((b) => b.addEventListener("click", () => answer(+b.dataset.o)));
-}
-function goodList(q) { return isMulti(q) ? q.a : [q.a]; }
-function answer(sel) {
-  const { q } = qz.list[qz.i], good = goodList(q), picked = Array.isArray(sel) ? sel : [sel];
-  const ok = picked.length === good.length && picked.every((v) => good.includes(v));
-  if (ok) qz.score++; else qz.wrong.push(q);
-  $$(".opt").forEach((b) => { b.disabled = true; b.classList.remove("picked"); const v = +b.dataset.o; if (good.includes(v)) b.classList.add("good"); else if (picked.includes(v)) b.classList.add("wrong"); });
-  const row = $("#qValidRow"); if (row) row.remove();
-  $("#qFeedback").innerHTML = '<div class="explain"><b style="color:' + (ok ? "var(--ok)" : "var(--bad)") + '">' + (ok ? "BONNE RÉPONSE" : "RÉPONSE INCORRECTE") + "</b><br>" + esc(q.e) +
-    ' <a href="#fiche-' + q.m + '">Revoir la fiche</a></div><div class="card-ctrl" style="justify-content:flex-end"><button class="btn primary" type="button" id="qNext">' + (qz.i + 1 < qz.list.length ? "Question suivante →" : "Voir le résultat") + "</button></div>";
-  $("#qNext").addEventListener("click", () => { qz.i++; renderQ(); });
-  $("#qNext").focus();
-}
-function renderScore() {
-  clearInterval(qTimer);
-  const n = qz.list.length, pct = Math.round(100 * qz.score / n), note = Math.round(20 * qz.score / n * 10) / 10;
-  if (qz.mode === "exam") { const b = store.get("bestExam", null); if (b === null || qz.score > b) store.set("bestExam", qz.score); }
-  if (qz.mode === "tpexam") { const b = store.get("bestExamTP", null); if (b === null || qz.score > b) store.set("bestExamTP", qz.score); }
-  if (qz.mode === "qcm3") { const b = store.get("bestQCM3", null); if (b === null || qz.score > b) store.set("bestQCM3", qz.score); }
-  bestLabel();
-  const label = { exam: "Examen blanc", tpexam: "QCM blanc TP03 + TP04", type: "Questions type", qcm3: "QCM blanc n°3" }[qz.mode] || "Résultat";
-  const msg = pct >= 85 ? "Très solide. Passez aux exercices pour vérifier l'écriture." : pct >= 60 ? "Bonne base. Relisez les fiches des questions ratées." : "Reprenez les fiches concernées puis les flashcards avant de retenter.";
-  $("#quizBox").innerHTML = '<div class="panel"><div class="eyebrow">' + label + (qz.timeout ? " · temps écoulé" : "") + '</div><div class="score-big">' + qz.score + "<span style=\"font-size:.4em;color:var(--muted)\"> / " + n + "</span></div>" +
-    "<p>Soit <b>" + note + " / 20</b> (" + pct + " %). " + msg + "</p>" +
-    '<div class="card-ctrl" style="justify-content:flex-start"><button class="btn primary" type="button" id="qAgain">Recommencer</button><button class="btn" type="button" id="qQ32">Nouveau QCM blanc n°3</button><button class="btn" type="button" id="qExam2">Nouvel examen blanc</button><button class="btn" type="button" id="qTP2">Nouveau QCM blanc TP</button></div>' +
-    (qz.wrong.length ? '<h3 style="margin-top:var(--s5)">Questions à revoir</h3><div class="review-list">' + qz.wrong.map((q) =>
-      '<div class="review-item"><b>' + esc(q.q) + "</b><br>Réponse : <code>" + esc(goodList(q).map((i) => q.o[i]).join(" + ")) + "</code><br><span style=\"color:var(--muted)\">" + esc(q.e) + '</span> <a href="#fiche-' + q.m + '">Fiche</a></div>').join("") + "</div>" : "") + "</div>";
-  const again = qz.mode;
-  $("#qAgain").addEventListener("click", () => startQuiz(again));
-  $("#qExam2").addEventListener("click", () => startQuiz("exam"));
-  $("#qQ32").addEventListener("click", () => startQuiz("qcm3"));
-  $("#qTP2").addEventListener("click", () => startQuiz("tpexam"));
-}
-renderQ();
-
-/* ---------- exercices : onglets ---------- */
-$$(".tabs button").forEach((b) => b.addEventListener("click", () => {
-  $$(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
-  ["req", "gap", "ord"].forEach((t) => ($("#tab-" + t).hidden = t !== b.dataset.tab));
-}));
-
-/* requêtes */
+/* ---------- exercices : requêtes et blocs à écrire ---------- */
 let drafts = store.get("drafts", {});
-const usedMods = MODULES.filter((m) => EXOS.some((x) => x.m === m.id));
-$("#exModule").innerHTML = '<option value="all">Tous les thèmes</option>' + usedMods.map((m) => '<option value="' + m.id + '">' + m.code + " · " + m.title + "</option>").join("");
-const PL_MODS = ["plsql", "exceptions", "curseurs", "sousprog", "triggers", "tp06", "tp07"];
+$("#exModule").innerHTML = moduleOptions(true, (m) => EXOS.some((x) => x.m === m.id));
+const PL_CH = ["plsql", "stocke"];
 function renderExos() {
   const mod = $("#exModule").value;
-  const hotel = mod !== "all" && modById[mod] && modById[mod].group === "tp";
+  const hotel = mod !== "all" && modById[mod] && modById[mod].isTP;
   $("#schemaEx").innerHTML = schemaHTML(hotel ? SCHEMA_TP : SCHEMA);
-  $("#schemaExTitle").textContent = hotel ? "Schéma de la base hôtel" : "Schéma de référence";
-  $("#exList").innerHTML = EXOS.map((x, i) => ({ x, i })).filter(({ x }) => mod === "all" || x.m === mod).map(({ x, i }) =>
-    '<div class="ex-item"><h3><span>Exercice ' + (i + 1) + '</span><span class="chip">' + modById[x.m].code + '</span><span class="chip">' + "●".repeat(x.lvl) + "○".repeat(3 - x.lvl) + "</span>" + (modById[x.m].group === "tp" ? '<span class="chip">base hôtel</span>' : "") + "</h3>" +
-    "<p style=\"margin:0 0 10px\">" + esc(x.q) + "</p>" +
-    '<label class="eyebrow" for="ex-' + i + '">Votre réponse</label><textarea id="ex-' + i + '" spellcheck="false" placeholder="' + (PL_MODS.includes(x.m) ? "DECLARE …" : "SELECT …") + '">' + esc(drafts[i] || "") + "</textarea>" +
-    '<div class="ex-actions"><button class="btn small primary" type="button" data-sol="' + i + '">Voir la correction</button></div>' +
-    '<div class="sol" id="sol-' + i + '" hidden>' + (x.n ? '<div class="tip"><span>' + esc(x.n) + "</span></div>" : "") + x.s.map(([t, c]) => "<h4>" + esc(t) + "</h4>" + codeBox(c)).join("") + "</div></div>").join("");
+  $("#schemaExTitle").textContent = hotel ? "Base hôtel (TP)" : "Base du cours";
+  const order = MODULES.map((m) => m.id);
+  const list = EXOS.map((x, i) => ({ x, i })).filter(({ x }) => mod === "all" || x.m === mod)
+    .sort((a, b) => order.indexOf(a.x.m) - order.indexOf(b.x.m) || a.x.lvl - b.x.lvl);
+  $("#exList").innerHTML = list.map(({ x, i }, k) => {
+    const m = modById[x.m];
+    return '<div class="ex-item"><h3><span>Exercice ' + (k + 1) + '</span><span class="chip ' + (m.isTP ? "tp" : "brand") + '">' + esc(m.code) + '</span><span class="chip" title="Difficulté">' + "●".repeat(x.lvl) + "○".repeat(3 - x.lvl) + "</span>" + (m.isTP ? '<span class="chip">base hôtel</span>' : "") + "</h3>" +
+      '<p style="margin:0 0 10px">' + esc(x.q) + "</p>" +
+      '<label class="sr" for="ex-' + i + '">Votre réponse</label><textarea id="ex-' + i + '" spellcheck="false" placeholder="' + (PL_CH.includes(m.chapter) ? "DECLARE …" : "SELECT …") + '">' + esc(drafts[i] || "") + "</textarea>" +
+      '<div class="ex-actions"><button class="btn small primary" type="button" data-sol="' + i + '" aria-expanded="false">Voir la correction</button><a class="btn small ghost" href="#fiche-' + m.id + '">Revoir la fiche</a></div>' +
+      '<div class="sol" id="sol-' + i + '" hidden>' + (x.n ? '<div class="tip"><span>' + esc(x.n) + "</span></div>" : "") + x.s.map(([t, c]) => "<h4>" + esc(t) + "</h4>" + codeBox(c)).join("") + "</div></div>";
+  }).join("");
 }
 $("#exModule").addEventListener("change", renderExos);
 $("#exList").addEventListener("click", (e) => {
   const b = e.target.closest("[data-sol]"); if (!b) return;
-  const s = $("#sol-" + b.dataset.sol); s.hidden = !s.hidden; b.textContent = s.hidden ? "Voir la correction" : "Masquer la correction";
+  const s = $("#sol-" + b.dataset.sol); s.hidden = !s.hidden; b.textContent = s.hidden ? "Voir la correction" : "Masquer la correction"; b.setAttribute("aria-expanded", !s.hidden);
 });
 $("#exList").addEventListener("input", (e) => { if (e.target.id.startsWith("ex-")) { drafts[e.target.id.slice(3)] = e.target.value; store.set("drafts", drafts); } });
 renderExos();
 
-/* code à trous */
-function renderGaps() {
-  $("#tab-gap").innerHTML = '<p class="lead" style="margin-top:0">Complétez les mots-clés manquants puis cliquez sur « Vérifier ». La casse n\'a pas d\'importance.</p>' +
-    GAPS.map((g, gi) => {
-      let k = 0;
-      const html = esc(g.c).replace(/\[\[([^\]]+)\]\]/g, (_, ans) => {
-        const w = Math.max(...ans.split("|").map((a) => a.length)) + 1;
-        return '<input type="text" id="gap-' + gi + "-" + k++ + '" data-ans="' + ans.replace(/"/g, "&quot;") + '" size="' + w + '" autocomplete="off" spellcheck="false" aria-label="Mot manquant">';
-      });
-      return '<div class="ex-item"><h3><span>' + esc(g.t) + '</span><span class="chip">' + modById[g.m].code + '</span></h3><div class="gap-code">' + html +
-        '</div><div class="ex-actions"><button class="btn small primary" type="button" data-gap="' + gi + '">Vérifier</button><button class="btn small" type="button" data-show="' + gi + '">Afficher les réponses</button><span class="chip" id="gapres-' + gi + '"></span></div></div>';
-    }).join("");
-}
-renderGaps();
-$("#tab-gap").addEventListener("click", (e) => {
-  const v = e.target.closest("[data-gap]"), s = e.target.closest("[data-show]");
-  if (!v && !s) return;
-  const gi = (v || s).dataset.gap ?? (v || s).dataset.show;
-  const inputs = $$('input[id^="gap-' + gi + '-"]');
-  let ok = 0;
-  inputs.forEach((inp) => {
-    const answers = inp.dataset.ans.split("|").map((a) => a.toUpperCase().replace(/\s+/g, " ").trim());
-    if (s) inp.value = inp.dataset.ans.split("|")[0];
-    const good = answers.includes(inp.value.toUpperCase().replace(/\s+/g, " ").trim());
-    if (good) ok++;
-    inp.classList.toggle("good", good); inp.classList.toggle("wrong", !good);
-  });
-  const r = $("#gapres-" + gi);
-  r.textContent = ok + " / " + inputs.length; r.className = "chip " + (ok === inputs.length ? "ok" : "bad");
-});
-
-/* ordre */
-let ordState = [];
-function renderOrders() {
-  ordState = ORDERS.map((o) => ({ pool: shuffle(o.items.map((_, i) => i)), picked: [] }));
-  drawOrders();
-}
-function drawOrders() {
-  $("#tab-ord").innerHTML = '<p class="lead" style="margin-top:0">Cliquez les éléments dans le bon ordre. Cliquez un élément placé pour le retirer.</p>' +
-    ORDERS.map((o, oi) => {
-      const st = ordState[oi], complete = st.picked.length === o.items.length;
-      const target = st.picked.map((idx, p) => '<button type="button" class="order-chip ' + (complete ? (idx === p ? "good" : "wrong") : "") + '" data-oi="' + oi + '" data-un="' + p + '">' + esc(o.items[idx]) + "</button>").join("");
-      const pool = st.pool.filter((i) => !st.picked.includes(i)).map((i) => '<button type="button" class="order-chip" data-oi="' + oi + '" data-pick="' + i + '">' + esc(o.items[i]) + "</button>").join("");
-      const res = complete ? (st.picked.every((v, p) => v === p) ? '<span class="chip ok">Correct</span>' : '<span class="chip bad">Ordre incorrect</span>') : "";
-      return '<div class="ex-item"><h3><span>' + esc(o.t) + "</span>" + res + '</h3><div class="order-target" aria-label="Votre ordre">' + (target || '<span style="color:var(--muted);font-size:13px">Votre ordre apparaîtra ici</span>') + '</div><div class="order-pool">' + pool +
-        '</div><div class="ex-actions"><button class="btn small" type="button" data-oreset="' + oi + '">Recommencer</button></div></div>';
-    }).join("");
-}
-$("#tab-ord").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.oreset !== undefined) { const oi = +b.dataset.oreset; ordState[oi] = { pool: shuffle(ORDERS[oi].items.map((_, i) => i)), picked: [] }; return drawOrders(); }
-  const oi = +b.dataset.oi, st = ordState[oi]; if (isNaN(oi)) return;
-  if (b.dataset.pick !== undefined) st.picked.push(+b.dataset.pick);
-  else if (b.dataset.un !== undefined) st.picked.splice(+b.dataset.un, 1);
-  drawOrders();
-});
-renderOrders();
-
-/* ---------- memento ---------- */
+/* ---------- mémento ---------- */
 const MEMENTO = [
 ["Ordre SELECT", "SELECT [DISTINCT] col1 [[AS] alias_col1] [, col2 ...]\nFROM tab1 [alias1] [, tab2 ...]\n[WHERE conditions]\n[GROUP BY col1 [, col2 ...]]\n[HAVING condition_de_sélection_groupes]\n[ORDER BY col1 [DESC] [, col2 [DESC]]];\n-- Opérateurs : = < > <= >= <> !=\n-- [NOT] LIKE, BETWEEN .. AND .., IN (...), IS [NOT] NULL\n-- AND OR NOT ; % (n car.) _ (1 car.) ; concaténation ||"],
 ["Fonctions Oracle", "SYSDATE                    -- date du jour (avec l'heure)\nMONTHS_BETWEEN(date1, date2)\nTO_DATE(ch, format)\nSUBSTR(ch, pos, lg)\n-- Agrégats\nCOUNT(colonne)  COUNT(*)  COUNT(DISTINCT colonne)\nSUM(colonne)  AVG(colonne)  MAX(colonne)  MIN(colonne)"],
@@ -467,7 +337,6 @@ $("#mementoBody").innerHTML = MEMENTO.map(([t, c]) => '<div class="panel"><h3>' 
 async function downloadMemento() {
   const status = $("#dlStatus");
   if (!(window.claude && window.claude.use)) {
-    // Site ouvert en local ou hébergé ailleurs : lien de téléchargement classique
     const a = document.createElement("a"); a.href = "docs/memento.pdf"; a.download = "memento-sql-plsql.pdf";
     document.body.appendChild(a); a.click(); a.remove();
     status.textContent = "Téléchargement lancé."; return;
@@ -479,22 +348,19 @@ async function downloadMemento() {
   let dl = null;
   try { dl = await window.claude.use("downloads"); } catch (e) { dl = null; }
   if (dl) {
-    try { await dl.save({ filename: "memento-sql-plsql.pdf", data: blob }); status.textContent = "Memento enregistré."; }
-    catch (err) {
-      status.textContent = err && err.code === "declined" ? "Téléchargement annulé." :
-        err && err.code === "rate_limited" ? "Une demande est déjà ouverte, réessayez dans un instant." : "Téléchargement indisponible ici. Utilisez « Ouvrir dans un onglet ».";
-    }
+    try { await dl.save({ filename: "memento-sql-plsql.pdf", data: blob }); status.textContent = "Mémento enregistré."; }
+    catch (err) { status.textContent = err && err.code === "declined" ? "Téléchargement annulé." : "Téléchargement indisponible ici. Utilisez « Ouvrir dans un onglet »."; }
     return;
   }
-  // Hors du lecteur Claude (site ouvert en local) : téléchargement classique
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "memento-sql-plsql.pdf";
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   status.textContent = "Téléchargement lancé.";
 }
 $("#dlBtn").addEventListener("click", downloadMemento);
 
-/* ---------- démarrage ---------- */
-renderBoard();
-buildDeck();
-route();
+/* ---------- partagé avec tests.js ---------- */
+window.SQLR = { $, $$, esc, hl, codeBox, store, shuffle, modById, chapById, toast, renderHome };
+
+/* ---------- démarrage (après le chargement de tests.js) ---------- */
+document.addEventListener("DOMContentLoaded", () => { buildDeck(); route(); });
 })();
